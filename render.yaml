@@ -42,5 +42,7 @@ services:
       - key: QOSHNI_DATABASE_MAX_OVERFLOW
         value: "2"
       # Browser origins of the Vercel frontend (production + previews).
+      - key: QOSHNI_CORS_ALLOWED_ORIGINS
+        value: https://qoshni-sigma.vercel.app
       - key: QOSHNI_CORS_ALLOWED_ORIGIN_REGEX
         value: ^https://qoshni(-[a-z0-9-]+)?-jahongir-ai\.vercel\.app$
