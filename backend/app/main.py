@@ -3,6 +3,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.auth_responses import auth_error_response
 from app.api.authorization_responses import authorization_error_response
@@ -45,6 +46,23 @@ def create_app() -> FastAPI:
         exc: AuthorizationDenied,
     ):
         return authorization_error_response(exc.error)
+
+    if settings.cors_origins or settings.cors_allowed_origin_regex:
+        # Bearer-token auth only: no cookies, so credentials stay disabled.
+        application.add_middleware(
+            CORSMiddleware,
+            allow_origins=settings.cors_origins,
+            allow_origin_regex=settings.cors_allowed_origin_regex,
+            allow_credentials=False,
+            allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+            allow_headers=[
+                "Authorization",
+                "Content-Type",
+                "Idempotency-Key",
+                "X-Correlation-ID",
+            ],
+            max_age=600,
+        )
 
     application.include_router(health_router)
     application.include_router(api_router, prefix=settings.api_v1_prefix)
