@@ -23,7 +23,8 @@ Any host that builds a Dockerfile works (for example Render or Railway
 web service, `qoshni-backend` (Frankfurt, free plan, health check
 `/api/v1/health`, rebuilds only on `backend/**` changes). It sets the
 non-secret production variables and lets Render generate
-`QOSHNI_AUTH_SECRET_DIGEST_KEY`. No database is attached.
+`QOSHNI_AUTH_SECRET_DIGEST_KEY`. `QOSHNI_DATABASE_URL` is declared with
+`sync: false`: its value is entered in the dashboard.
 
 To deploy (done by the account owner in the Render dashboard):
 
@@ -62,6 +63,17 @@ Set these in the hosting platform's secret/env settings. Never commit values.
 | `QOSHNI_OBJECT_STORAGE_PROVIDER` (`s3`), `_BUCKET`, `_REGION`, `_ENDPOINT` | no | Private bucket for onboarding documents. `local` is rejected in production. |
 | `QOSHNI_OBJECT_STORAGE_ACCESS_KEY_ID`, `QOSHNI_OBJECT_STORAGE_SECRET_ACCESS_KEY` | yes | Bucket credentials. |
 
+### CORS (browser frontends)
+
+| Variable | Example | Notes |
+|---|---|---|
+| `QOSHNI_CORS_ALLOWED_ORIGINS` | `https://app.example.com,https://admin.example.com` | Comma-separated exact origins (`scheme://host[:port]`, no path, no trailing slash, no `*`). Production accepts only `https://`. Empty (default) disables CORS. |
+| `QOSHNI_CORS_ALLOWED_ORIGIN_REGEX` | `^https://qoshni(-[a-z0-9-]+)?-jahongir-ai\.vercel\.app$` | Optional anchored regex for preview deployments. Must start with `^https://` and end with `$`. |
+
+Credentials (cookies) are not allowed: the API uses bearer tokens. Allowed
+request headers: `Authorization`, `Content-Type`, `Idempotency-Key`,
+`X-Correlation-ID`.
+
 ### Optional (safe defaults)
 
 `QOSHNI_APP_NAME`, `QOSHNI_SERVICE_NAME`, `QOSHNI_APP_VERSION`,
@@ -79,9 +91,9 @@ Set these in the hosting platform's secret/env settings. Never commit values.
 
 ## Known gaps before the web app can call this API
 
-- **CORS is not configured.** The app has no `CORSMiddleware`, so browsers on
-  the Vercel domain cannot call it yet. This needs a code change with an
-  allow-list of frontend origins.
+- **CORS needs the frontend origins.** Set `QOSHNI_CORS_ALLOWED_ORIGINS`
+  (and optionally the preview regex) to the Vercel domains before the web
+  app calls the API.
 - **`/docs` and `/openapi.json` are public.** Decide whether to keep them in
   production.
 - **Wallet and payment routes are mounted without a feature flag.** They need

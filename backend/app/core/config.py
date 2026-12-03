@@ -1,5 +1,6 @@
 """Environment-based application configuration."""
 
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -11,6 +12,7 @@ from sqlalchemy.engine import make_url
 
 
 _ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
+_CORS_ORIGIN_PATTERN = re.compile(r"https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?")
 
 
 def redact_database_url(url: str) -> str:
@@ -102,6 +104,20 @@ class Settings(BaseSettings):
         min_length=1,
         max_length=64,
     )
+    cors_allowed_origins: str = Field(
+        default="",
+        description=(
+            "Comma-separated browser origins allowed to call the API, e.g. "
+            "'https://app.example.com,https://admin.example.com'. Empty disables CORS."
+        ),
+    )
+    cors_allowed_origin_regex: str | None = Field(
+        default=None,
+        description=(
+            "Optional anchored regex for extra allowed origins, such as preview "
+            "deployments. Must start with '^https://' and end with '$'."
+        ),
+    )
 
     model_config = SettingsConfigDict(
         env_file=_ENV_FILE,
@@ -131,6 +147,54 @@ class Settings(BaseSettings):
             )
 
         return SecretStr(raw)
+
+    @field_validator("cors_allowed_origins", mode="before")
+    @classmethod
+    def validate_cors_allowed_origins(cls, value: object) -> str:
+        if value is None:
+            return ""
+        origins = [item.strip() for item in str(value).split(",") if item.strip()]
+        for origin in origins:
+            if not _CORS_ORIGIN_PATTERN.fullmatch(origin):
+                raise PydanticCustomError(
+                    "cors_origin_invalid",
+                    "Invalid CORS origin {origin!r}: use scheme://host[:port] with no "
+                    "path, trailing slash or wildcard.",
+                    {"origin": origin},
+                )
+        return ",".join(origins)
+
+    @field_validator("cors_allowed_origin_regex", mode="before")
+    @classmethod
+    def validate_cors_allowed_origin_regex(cls, value: object) -> str | None:
+        if value is None or str(value).strip() == "":
+            return None
+        pattern = str(value).strip()
+        if not pattern.startswith("^https://") or not pattern.endswith("$"):
+            raise PydanticCustomError(
+                "cors_origin_regex_invalid",
+                "CORS origin regex must start with '^https://' and end with '$'.",
+            )
+        try:
+            re.compile(pattern)
+        except re.error:
+            raise PydanticCustomError(
+                "cors_origin_regex_invalid",
+                "CORS origin regex does not compile.",
+            )
+        return pattern
+
+    @property
+    def cors_origins(self) -> list[str]:
+        return [item for item in self.cors_allowed_origins.split(",") if item]
+
+    @model_validator(mode="after")
+    def validate_cors_policy(self) -> "Settings":
+        if self.environment == "production":
+            insecure = [o for o in self.cors_origins if not o.startswith("https://")]
+            if insecure:
+                raise ValueError("Production CORS origins must use https://.")
+        return self
 
     @model_validator(mode="after")
     def validate_object_storage_policy(self) -> "Settings":
