@@ -21,7 +21,7 @@ from app.db.models.identity import AuthSession, OtpChallenge, User
 from app.domain.identity import AccountStatus, AuthAuditEventType, OtpPurpose
 from app.services.auth.audit import record_auth_event
 from app.services.auth.errors import AuthServiceError, AuthServiceErrorCode, OtpChallengeCreated, SessionIssued
-from app.services.auth.otp_provider import OtpDeliveryProvider
+from app.services.auth.otp_provider import OtpDeliveryProvider, OtpDeliveryResult
 from app.services.profile.provisioning import ensure_user_profile_resources
 
 _DIGEST_DOMAIN_OTP = "otp"
@@ -85,7 +85,12 @@ async def request_otp_challenge(
             retry_after_seconds=settings.auth_otp_request_window_seconds,
         )
 
-    code = generate_numeric_otp(settings.auth_otp_code_length)
+    is_test_phone = phone_e164 in settings.test_otp_phones and settings.auth_test_otp_code is not None
+    if is_test_phone:
+        # Pre-launch test account: fixed code, no SMS. Rate limits and attempts still apply.
+        code = settings.auth_test_otp_code.get_secret_value()
+    else:
+        code = generate_numeric_otp(settings.auth_otp_code_length)
     code_digest = compute_secret_digest(
         key=digest_key,
         secret=code,
@@ -103,12 +108,15 @@ async def request_otp_challenge(
     session.add(challenge)
     session.flush()
 
-    delivery = await provider.send_otp(
-        phone_e164=phone_e164,
-        purpose=purpose.value,
-        code_length=settings.auth_otp_code_length,
-        code=code,
-    )
+    if is_test_phone:
+        delivery = OtpDeliveryResult(accepted=True)
+    else:
+        delivery = await provider.send_otp(
+            phone_e164=phone_e164,
+            purpose=purpose.value,
+            code_length=settings.auth_otp_code_length,
+            code=code,
+        )
 
     if not delivery.accepted:
         challenge.consumed_at = now
@@ -132,7 +140,7 @@ async def request_otp_challenge(
         target_type="otp_challenge",
         target_id=challenge.id,
         correlation_id=correlation_id,
-        details={"delivery": "accepted"},
+        details={"delivery": "test_account" if is_test_phone else "accepted"},
     )
     session.commit()
 

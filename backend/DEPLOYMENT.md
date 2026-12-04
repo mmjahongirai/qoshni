@@ -63,6 +63,18 @@ Set these in the hosting platform's secret/env settings. Never commit values.
 | `QOSHNI_OBJECT_STORAGE_PROVIDER` (`s3`), `_BUCKET`, `_REGION`, `_ENDPOINT` | no | Private bucket for onboarding documents. `local` is rejected in production. |
 | `QOSHNI_OBJECT_STORAGE_ACCESS_KEY_ID`, `QOSHNI_OBJECT_STORAGE_SECRET_ACCESS_KEY` | yes | Bucket credentials. |
 
+### Test sign-in accounts (before an SMS gateway exists)
+
+| Variable | Secret | Notes |
+|---|---|---|
+| `QOSHNI_AUTH_TEST_OTP_PHONES` | no | Up to 10 comma-separated E.164 numbers. Only these numbers skip SMS. |
+| `QOSHNI_AUTH_TEST_OTP_CODE` | yes | Fixed code for those numbers, exactly `QOSHNI_AUTH_OTP_CODE_LENGTH` digits. Required when numbers are set. |
+
+Every other number still needs the SMS provider. Rate limits and the attempt
+lock still apply to test numbers. Use these accounts for pre-launch testing and
+App Store / Play review only, keep no real data in them, and remove the
+variables (or rotate the code) once SMS is live.
+
 ### CORS (browser frontends)
 
 | Variable | Example | Notes |

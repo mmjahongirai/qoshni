@@ -13,6 +13,8 @@ from sqlalchemy.engine import make_url
 
 _ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 _CORS_ORIGIN_PATTERN = re.compile(r"https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?")
+_E164_PATTERN = re.compile(r"\+[1-9]\d{7,14}")
+_MAX_TEST_OTP_PHONES = 10
 
 
 def redact_database_url(url: str) -> str:
@@ -70,6 +72,17 @@ class Settings(BaseSettings):
             "Server-only HMAC key for OTP and refresh-token digests. Required "
             "before authentication endpoints are enabled; never ship to clients."
         ),
+    )
+    auth_test_otp_phones: str = Field(
+        default="",
+        description=(
+            "Comma-separated E.164 test numbers that sign in with QOSHNI_AUTH_TEST_OTP_CODE "
+            "instead of SMS (pre-launch testing, store review accounts). Empty disables it."
+        ),
+    )
+    auth_test_otp_code: SecretStr | None = Field(
+        default=None,
+        description="Fixed OTP for the test numbers only. Never logged or returned.",
     )
     object_storage_provider: Literal["local", "s3"] | None = None
     object_storage_bucket: str | None = None
@@ -183,6 +196,42 @@ class Settings(BaseSettings):
                 "CORS origin regex does not compile.",
             )
         return pattern
+
+    @field_validator("auth_test_otp_phones", mode="before")
+    @classmethod
+    def validate_auth_test_otp_phones(cls, value: object) -> str:
+        if value is None:
+            return ""
+        phones = [item.strip() for item in str(value).split(",") if item.strip()]
+        if len(phones) > _MAX_TEST_OTP_PHONES:
+            raise PydanticCustomError(
+                "auth_test_otp_phones_invalid",
+                "At most {limit} test OTP phone numbers are allowed.",
+                {"limit": _MAX_TEST_OTP_PHONES},
+            )
+        for phone in phones:
+            if not _E164_PATTERN.fullmatch(phone):
+                raise PydanticCustomError(
+                    "auth_test_otp_phones_invalid",
+                    "Test OTP phone numbers must be E.164, e.g. +998900000001.",
+                )
+        return ",".join(dict.fromkeys(phones))
+
+    @property
+    def test_otp_phones(self) -> frozenset[str]:
+        return frozenset(item for item in self.auth_test_otp_phones.split(",") if item)
+
+    @model_validator(mode="after")
+    def validate_auth_test_otp_policy(self) -> "Settings":
+        if not self.test_otp_phones:
+            return self
+        code = self.auth_test_otp_code.get_secret_value() if self.auth_test_otp_code else ""
+        if not code.isdigit() or len(code) != self.auth_otp_code_length:
+            raise ValueError(
+                "QOSHNI_AUTH_TEST_OTP_PHONES requires QOSHNI_AUTH_TEST_OTP_CODE with exactly "
+                "QOSHNI_AUTH_OTP_CODE_LENGTH digits.",
+            )
+        return self
 
     @property
     def cors_origins(self) -> list[str]:
