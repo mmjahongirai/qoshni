@@ -317,10 +317,10 @@
   "checkoutUnsupportedFulfillmentTitle": "Fulfillment not supported",
   "checkoutUnsupportedFulfillmentBody": "This fulfillment choice is not supported for the items in your cart.",
   "checkoutMultiBusinessNotice": "Items from multiple demo businesses are grouped separately. One parent checkout may create multiple business orders in a future release.",
-  "checkoutServerOrderSectionTitle": "Server order (not demo)",
-  "checkoutServerOrderUnavailableBody": "Backend consumer catalog and inventory are not available yet. Server placement stays disabled until authoritative pricing and stock exist.",
-  "checkoutServerOrderTryAction": "Check server placement",
-  "checkoutServerOrderCatalogUnavailable": "Server rejected placement: authoritative catalog is not available.",
+  "checkoutServerOrderSectionTitle": "Server order",
+  "checkoutServerOrderUnavailableBody": "Price and stock come from the server catalog. Only “Namuna” sample businesses exist for now; payment and delivery are not connected yet.",
+  "checkoutServerOrderTryAction": "Place order on server",
+  "checkoutServerOrderCatalogUnavailable": "The server catalog is not available right now. Try again later.",
   "checkoutServerOrderSuccess": "Server accepted placement (order {orderId}). Payment and fulfilment are still separate.",
   "@checkoutServerOrderSuccess": {
     "placeholders": {

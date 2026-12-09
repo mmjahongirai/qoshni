@@ -3,6 +3,7 @@ import 'package:qoshni/core/config/app_config.dart';
 import 'package:qoshni/core/network/api_client.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_controller.dart';
 import 'package:qoshni/features/checkout/data/checkout_quote_dtos.dart';
+import 'package:qoshni/features/checkout/data/demo_catalog_backend_ids.dart';
 import 'package:qoshni/features/checkout/data/order_placement_dtos.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_fulfillment_type.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_session.dart';
@@ -49,7 +50,7 @@ class QoshniOrderPlacementService {
     final lines = pricedCartSnapshot.lines
         .map(
           (line) => PlaceOrderLineRequestDto(
-            businessStableId: line.businessStableId,
+            businessStableId: backendBusinessStableId(line.businessStableId),
             catalogItemStableId: line.catalogItemStableId,
             quantity: line.quantity,
           ),

@@ -231,3 +231,21 @@ def test_cli_seeds_configured_database(engine: Engine, capsys: pytest.CaptureFix
     assert '"businesses_created": 9' in capsys.readouterr().out
     with Session(engine) as session:
         assert _count(session, ConsumerCatalogItem) == _OFFERING_COUNT
+
+
+def test_flutter_bridge_ids_match_seed() -> None:
+    """lib/features/checkout/data/demo_catalog_backend_ids.dart must match the seed."""
+    import re
+
+    dart = (
+        Path(__file__).resolve().parents[2]
+        / "lib/features/checkout/data/demo_catalog_backend_ids.dart"
+    ).read_text(encoding="utf-8")
+    pairs = dict(re.findall(r"MockBusinessId\.(\w+):\s*'(business:onboarding:[0-9a-f-]+)'", dart))
+
+    def camel(key: str) -> str:
+        head, *rest = key.split("-")
+        return head + "".join(part.capitalize() for part in rest)
+
+    expected = {camel(b.key): demo_business_stable_id(b.key) for b in DEMO_BUSINESSES}
+    assert pairs == expected

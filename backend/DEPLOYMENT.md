@@ -98,7 +98,6 @@ request headers: `Authorization`, `Content-Type`, `Idempotency-Key`,
 
 | Variable | Keep | Why |
 |---|---|---|
-| `QOSHNI_CONSUMER_CATALOG_ENABLED` | `false` | Only after catalog migrations are applied and approved. |
 | `QOSHNI_RESERVATION_MAINTENANCE_ENABLED` | `false` | Separate worker process; not deployed. |
 
 ## Demo catalog (pre-launch only)
@@ -113,7 +112,8 @@ otherwise. Running it again updates the same rows and never resets stock.
 With `QOSHNI_CONSUMER_CATALOG_ENABLED=true`, signed-in users can read a
 business's active offerings at
 `GET /api/v1/catalog/businesses/{business_stable_id}/items`, and checkout
-prices lines from these rows. Remove the demo businesses before real
+prices lines from these rows. Render runs with the flag on (see `render.yaml`) since the
+demo catalog was seeded. Remove the demo businesses before real
 merchants go live.
 
 ## Known gaps before the web app can call this API

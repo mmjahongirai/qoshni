@@ -825,18 +825,18 @@ class AppLocalizationsUz extends AppLocalizations {
       'Turli demo bizneslar alohida guruhlangan. Kelajakda bitta checkout bir nechta buyurtma yaratishi mumkin.';
 
   @override
-  String get checkoutServerOrderSectionTitle => 'Server buyurtma (demo emas)';
+  String get checkoutServerOrderSectionTitle => 'Serverga buyurtma';
 
   @override
   String get checkoutServerOrderUnavailableBody =>
-      'Backendda iste’molchi katalogi va qoldiq hali yo‘q. Server joylash hali o‘chirilgan.';
+      'Narx va qoldiq server katalogidan olinadi. Hozircha faqat “Namuna” bizneslar bor; to‘lov va yetkazish hali ulanmagan.';
 
   @override
-  String get checkoutServerOrderTryAction => 'Server joylashni tekshirish';
+  String get checkoutServerOrderTryAction => 'Serverga buyurtma berish';
 
   @override
   String get checkoutServerOrderCatalogUnavailable =>
-      'Server rad etdi: authoritative catalog mavjud emas.';
+      'Server katalogi hozir mavjud emas. Keyinroq urinib ko‘ring.';
 
   @override
   String checkoutServerOrderSuccess(String orderId) {

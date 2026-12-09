@@ -170,6 +170,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
       _ => l10n.checkoutPricingErrorBody,
     };
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    if (result.outcome == QoshniOrderPlacementOutcome.success) {
+      // The server now holds the order; an emptied cart prevents a second one.
+      cartController.clear();
+    }
   }
 
   void _confirmDemoOrder(
