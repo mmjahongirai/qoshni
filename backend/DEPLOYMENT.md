@@ -101,6 +101,21 @@ request headers: `Authorization`, `Content-Type`, `Idempotency-Key`,
 | `QOSHNI_CONSUMER_CATALOG_ENABLED` | `false` | Only after catalog migrations are applied and approved. |
 | `QOSHNI_RESERVATION_MAINTENANCE_ENABLED` | `false` | Separate worker process; not deployed. |
 
+## Demo catalog (pre-launch only)
+
+`python -m app.jobs.seed_demo_catalog --yes-demo-data` (run from `backend/`
+with `QOSHNI_DATABASE_URL` set) creates nine verified sample businesses whose
+names start with "Namuna", their offerings (same IDs and prices as the Flutter
+samples) and 100 units of opening stock per offering, then refreshes the
+search index. They are owned by `+998900000002` unless `--owner-phone` says
+otherwise. Running it again updates the same rows and never resets stock.
+
+With `QOSHNI_CONSUMER_CATALOG_ENABLED=true`, signed-in users can read a
+business's active offerings at
+`GET /api/v1/catalog/businesses/{business_stable_id}/items`, and checkout
+prices lines from these rows. Remove the demo businesses before real
+merchants go live.
+
 ## Known gaps before the web app can call this API
 
 - **CORS needs the frontend origins.** Set `QOSHNI_CORS_ALLOWED_ORIGINS`
