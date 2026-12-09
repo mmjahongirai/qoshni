@@ -823,18 +823,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Items from multiple demo businesses are grouped separately. One parent checkout may create multiple business orders in a future release.';
 
   @override
-  String get checkoutServerOrderSectionTitle => 'Server order (not demo)';
+  String get checkoutServerOrderSectionTitle => 'Server order';
 
   @override
   String get checkoutServerOrderUnavailableBody =>
-      'Backend consumer catalog and inventory are not available yet. Server placement stays disabled until authoritative pricing and stock exist.';
+      'Price and stock come from the server catalog. Only “Namuna” sample businesses exist for now; payment and delivery are not connected yet.';
 
   @override
-  String get checkoutServerOrderTryAction => 'Check server placement';
+  String get checkoutServerOrderTryAction => 'Place order on server';
 
   @override
   String get checkoutServerOrderCatalogUnavailable =>
-      'Server rejected placement: authoritative catalog is not available.';
+      'The server catalog is not available right now. Try again later.';
 
   @override
   String checkoutServerOrderSuccess(String orderId) {

@@ -817,18 +817,18 @@ class AppLocalizationsRu extends AppLocalizations {
       'Позиции от разных демо-бизнесов сгруппированы отдельно. В будущем один checkout может создать несколько заказов.';
 
   @override
-  String get checkoutServerOrderSectionTitle => 'Серверный заказ (не демо)';
+  String get checkoutServerOrderSectionTitle => 'Заказ на сервер';
 
   @override
   String get checkoutServerOrderUnavailableBody =>
-      'На backend пока нет каталога и остатков для потребителя. Размещение на сервере отключено.';
+      'Цена и остаток берутся из серверного каталога. Пока есть только бизнесы-образцы («Namuna»); оплата и доставка ещё не подключены.';
 
   @override
-  String get checkoutServerOrderTryAction => 'Проверить размещение на сервере';
+  String get checkoutServerOrderTryAction => 'Оформить заказ на сервере';
 
   @override
   String get checkoutServerOrderCatalogUnavailable =>
-      'Сервер отклонил: авторitative catalog недоступен.';
+      'Серверный каталог сейчас недоступен. Попробуйте позже.';
 
   @override
   String checkoutServerOrderSuccess(String orderId) {

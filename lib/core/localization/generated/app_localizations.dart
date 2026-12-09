@@ -1561,25 +1561,25 @@ abstract class AppLocalizations {
   /// No description provided for @checkoutServerOrderSectionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Server order (not demo)'**
+  /// **'Server order'**
   String get checkoutServerOrderSectionTitle;
 
   /// No description provided for @checkoutServerOrderUnavailableBody.
   ///
   /// In en, this message translates to:
-  /// **'Backend consumer catalog and inventory are not available yet. Server placement stays disabled until authoritative pricing and stock exist.'**
+  /// **'Price and stock come from the server catalog. Only “Namuna” sample businesses exist for now; payment and delivery are not connected yet.'**
   String get checkoutServerOrderUnavailableBody;
 
   /// No description provided for @checkoutServerOrderTryAction.
   ///
   /// In en, this message translates to:
-  /// **'Check server placement'**
+  /// **'Place order on server'**
   String get checkoutServerOrderTryAction;
 
   /// No description provided for @checkoutServerOrderCatalogUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Server rejected placement: authoritative catalog is not available.'**
+  /// **'The server catalog is not available right now. Try again later.'**
   String get checkoutServerOrderCatalogUnavailable;
 
   /// No description provided for @checkoutServerOrderSuccess.

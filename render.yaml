@@ -28,8 +28,9 @@ services:
         value: clamav
       - key: QOSHNI_AUTH_SECRET_DIGEST_KEY
         generateValue: true
+      # Demo catalog is seeded (app.jobs.seed_demo_catalog); checkout prices from SQL.
       - key: QOSHNI_CONSUMER_CATALOG_ENABLED
-        value: "false"
+        value: "true"
       - key: QOSHNI_RESERVATION_MAINTENANCE_ENABLED
         value: "false"
       - key: QOSHNI_DATABASE_ECHO
