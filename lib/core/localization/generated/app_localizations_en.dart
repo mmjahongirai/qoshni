@@ -1401,7 +1401,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authErrorNetwork =>
-      'Network connection failed. Check your connection and try again.';
+      'Could not reach the server. It may be waking up — wait about a minute and try again.';
 
   @override
   String get authErrorGeneric => 'Sign-in failed. Please try again.';
@@ -1477,7 +1477,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get userProfileErrorNetwork =>
-      'Network connection failed. Check your connection and try again.';
+      'Could not reach the server. It may be waking up — wait about a minute and try again.';
 
   @override
   String get userProfileErrorServiceUnavailable =>
@@ -2024,7 +2024,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingErrorNetwork =>
-      'Network connection failed. Check your connection and try again.';
+      'Could not reach the server. It may be waking up — wait about a minute and try again.';
 
   @override
   String get onboardingErrorUnexpected =>

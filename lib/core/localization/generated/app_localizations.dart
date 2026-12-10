@@ -2532,7 +2532,7 @@ abstract class AppLocalizations {
   /// No description provided for @authErrorNetwork.
   ///
   /// In en, this message translates to:
-  /// **'Network connection failed. Check your connection and try again.'**
+  /// **'Could not reach the server. It may be waking up — wait about a minute and try again.'**
   String get authErrorNetwork;
 
   /// No description provided for @authErrorGeneric.
@@ -2676,7 +2676,7 @@ abstract class AppLocalizations {
   /// No description provided for @userProfileErrorNetwork.
   ///
   /// In en, this message translates to:
-  /// **'Network connection failed. Check your connection and try again.'**
+  /// **'Could not reach the server. It may be waking up — wait about a minute and try again.'**
   String get userProfileErrorNetwork;
 
   /// No description provided for @userProfileErrorServiceUnavailable.
@@ -3588,7 +3588,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingErrorNetwork.
   ///
   /// In en, this message translates to:
-  /// **'Network connection failed. Check your connection and try again.'**
+  /// **'Could not reach the server. It may be waking up — wait about a minute and try again.'**
   String get onboardingErrorNetwork;
 
   /// No description provided for @onboardingErrorUnexpected.

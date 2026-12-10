@@ -1399,7 +1399,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get authErrorNetwork =>
-      'Ошибка сети. Проверьте подключение и повторите.';
+      'Не удалось связаться с сервером. Возможно, он просыпается — подождите около минуты и повторите.';
 
   @override
   String get authErrorGeneric => 'Не удалось выполнить вход. Попробуйте снова.';
@@ -1474,7 +1474,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get userProfileErrorNetwork =>
-      'Ошибка сети. Проверьте подключение и повторите.';
+      'Не удалось связаться с сервером. Возможно, он просыпается — подождите около минуты и повторите.';
 
   @override
   String get userProfileErrorServiceUnavailable =>
@@ -2015,7 +2015,8 @@ class AppLocalizationsRu extends AppLocalizations {
       'Сервер регистрации не настроен. Укажите QOSHNI_API_BASE_URL при сборке.';
 
   @override
-  String get onboardingErrorNetwork => 'Ошибка сети. Проверьте подключение.';
+  String get onboardingErrorNetwork =>
+      'Не удалось связаться с сервером. Возможно, он просыпается — подождите около минуты и повторите.';
 
   @override
   String get onboardingErrorUnexpected =>

@@ -6,6 +6,8 @@ import 'package:qoshni/core/config/app_config.dart';
 import 'package:qoshni/core/config/app_environment.dart';
 import 'package:qoshni/core/logging/app_logger.dart';
 import 'package:qoshni/core/mapbox/mapbox_initializer.dart';
+import 'package:qoshni/core/network/api_client.dart';
+import 'package:qoshni/core/network/backend_warmup.dart';
 import 'package:qoshni/di/injection.dart';
 
 Future<void> bootstrap(AppEnvironment environment) async {
@@ -17,6 +19,15 @@ Future<void> bootstrap(AppEnvironment environment) async {
 
   final logger = getIt<AppLogger>();
   logger.info('Bootstrapping QO\'SHNI (${config.environment.label})');
+
+  // Wake a sleeping backend in the background; never blocks startup.
+  unawaited(
+    warmUpBackend(
+      apiClient: getIt<ApiClient>(),
+      config: config,
+      logger: logger,
+    ),
+  );
 
   FlutterError.onError = (details) {
     logger.error(
