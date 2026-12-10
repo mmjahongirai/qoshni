@@ -1402,7 +1402,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get authErrorNetwork =>
-      'Tarmoq xatosi. Ulanishni tekshirib qayta urinib ko‘ring.';
+      'Server bilan bog‘lanib bo‘lmadi. Server uyg‘onayotgan bo‘lishi mumkin — taxminan bir daqiqa kutib, qayta urinib ko‘ring.';
 
   @override
   String get authErrorGeneric => 'Kirish amalga oshmadi. Qayta urinib ko‘ring.';
@@ -1478,7 +1478,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get userProfileErrorNetwork =>
-      'Tarmoq xatosi. Ulanishni tekshirib qayta urining.';
+      'Server bilan bog‘lanib bo‘lmadi. Server uyg‘onayotgan bo‘lishi mumkin — taxminan bir daqiqa kutib, qayta urinib ko‘ring.';
 
   @override
   String get userProfileErrorServiceUnavailable =>
@@ -2027,7 +2027,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get onboardingErrorNetwork =>
-      'Tarmoq xatosi. Ulanishni tekshirib qayta urining.';
+      'Server bilan bog‘lanib bo‘lmadi. Server uyg‘onayotgan bo‘lishi mumkin — taxminan bir daqiqa kutib, qayta urinib ko‘ring.';
 
   @override
   String get onboardingErrorUnexpected => 'Xatolik yuz berdi. Qayta urining.';
