@@ -438,14 +438,14 @@ class _Lookup implements VerifiedApplicationLookup {
   final OnboardingFailure? failure;
 
   @override
-  Future<List<String>> verifiedApplicationIds({
+  Future<List<VerifiedApplicationSummary>> verifiedApplications({
     required String accessToken,
   }) async {
     final failure = this.failure;
     if (failure != null) {
       throw failure;
     }
-    return ids;
+    return [for (final id in ids) VerifiedApplicationSummary(id: id, title: id)];
   }
 }
 

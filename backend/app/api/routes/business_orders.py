@@ -1,10 +1,11 @@
-"""Business-owner order decisions that already exist on the state machine."""
+"""Business-owner order inbox and decisions on the order state machine."""
 
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
@@ -17,7 +18,15 @@ from app.api.schemas.order_placement import (
 )
 from app.core.database import get_db
 from app.services.auth.principal import AuthenticatedPrincipal
+from app.domain.order_lifecycle import (
+    ConsumerOrderFulfillmentStatus,
+    ConsumerOrderPaymentStatus,
+    ConsumerOrderStatus,
+)
+from app.services.checkout.reservation_maintenance import sweep_stale_reservations
 from app.services.checkout.sql_order_repository import (
+    BUSINESS_ORDER_LIST_MAX,
+    OrderAcceptanceOutcome,
     OrderRejectionOutcome,
     SqlOrderLifecycleService,
 )
@@ -32,6 +41,131 @@ class OrderRejectionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     reason: str | None = Field(default=None, max_length=256)
+
+
+class BusinessOrderView(BaseModel):
+    order_id: uuid.UUID
+    status: ConsumerOrderStatus
+    payment_status: ConsumerOrderPaymentStatus
+    fulfillment_status: ConsumerOrderFulfillmentStatus
+    currency_code: str
+    subtotal_minor: int
+    total_minor: int
+    created_at: datetime
+    updated_at: datetime
+    lines: list[OrderLineSnapshotView]
+
+
+class BusinessOrderListResponse(BaseModel):
+    orders: list[BusinessOrderView]
+
+
+def _lines(record) -> list[OrderLineSnapshotView]:
+    return [
+        OrderLineSnapshotView(
+            business_stable_id=line.business_stable_id,
+            catalog_item_stable_id=line.catalog_item_stable_id,
+            title_snapshot=line.title_snapshot,
+            quantity=line.quantity,
+            unit_price_minor=line.unit_price_minor,
+            line_subtotal_minor=line.line_subtotal_minor,
+            currency_code=line.currency_code,
+        )
+        for line in record.lines
+    ]
+
+
+def _not_found() -> JSONResponse:
+    return JSONResponse(
+        status_code=404,
+        content=OrderPlacementErrorResponse(
+            code="not_found",
+            message="Business not found.",
+        ).model_dump(),
+    )
+
+
+@router.get(
+    "",
+    response_model=BusinessOrderListResponse,
+    responses={404: {"model": OrderPlacementErrorResponse}},
+)
+def get_business_orders(
+    application_id: uuid.UUID,
+    limit: int = Query(default=50, ge=1, le=BUSINESS_ORDER_LIST_MAX),
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    session: Session = Depends(get_db),
+) -> BusinessOrderListResponse | JSONResponse:
+    """Orders containing this business's items, newest first.
+
+    Stale holds are expired first, so an order nobody accepted in time shows
+    as ``expired`` instead of waiting forever.
+    """
+    sweep_stale_reservations(session, worker_id="business-order-inbox", record=False)
+    records = SqlOrderLifecycleService(session).list_business_orders(
+        owner_user_id=principal.user_id,
+        business_application_id=application_id,
+        limit=limit,
+    )
+    if records is None:
+        session.rollback()
+        return _not_found()
+    session.commit()
+    return BusinessOrderListResponse(
+        orders=[
+            BusinessOrderView(
+                order_id=record.order_id,
+                status=record.status,
+                payment_status=record.payment_status,
+                fulfillment_status=record.fulfillment_status,
+                currency_code=record.currency_code,
+                subtotal_minor=record.subtotal_minor,
+                total_minor=record.total_minor,
+                created_at=record.created_at,
+                updated_at=record.updated_at,
+                lines=_lines(record),
+            )
+            for record in records
+        ]
+    )
+
+
+@router.post(
+    "/{order_id}/acceptance",
+    response_model=PlaceOrderResponse,
+    responses={
+        404: {"model": OrderPlacementErrorResponse},
+        409: {"model": OrderPlacementErrorResponse},
+    },
+)
+def post_accept_order(
+    application_id: uuid.UUID,
+    order_id: uuid.UUID,
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    session: Session = Depends(get_db),
+) -> PlaceOrderResponse | JSONResponse:
+    """Accept a waiting order. Its held stock is sold (leaves on-hand)."""
+    sweep_stale_reservations(session, worker_id="business-order-accept", record=False)
+    result = SqlOrderLifecycleService(session).accept_order(
+        owner_user_id=principal.user_id,
+        business_application_id=application_id,
+        order_id=order_id,
+    )
+    if result.record is None:
+        session.rollback()
+        missing = result.outcome == OrderAcceptanceOutcome.NOT_FOUND
+        return JSONResponse(
+            status_code=404 if missing else 409,
+            content=OrderPlacementErrorResponse(
+                code=result.outcome.value,
+                message="Order not found." if missing else "This order cannot be accepted.",
+            ).model_dump(),
+        )
+    session.commit()
+    return _order_response(
+        result.record,
+        replay=result.outcome == OrderAcceptanceOutcome.REPLAY,
+    )
 
 
 def _order_response(record, *, replay: bool) -> PlaceOrderResponse:

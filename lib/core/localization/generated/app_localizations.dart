@@ -2790,8 +2790,122 @@ abstract class AppLocalizations {
   /// No description provided for @businessLiveCatalogAmbiguous.
   ///
   /// In en, this message translates to:
-  /// **'More than one verified application exists. The live catalog stays unavailable until one application is selected. Sample profiles are not used instead.'**
+  /// **'You have several verified businesses. Choose one below to manage its catalog and orders.'**
   String get businessLiveCatalogAmbiguous;
+
+  /// No description provided for @businessLiveCatalogLinkedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked business: {title}'**
+  String businessLiveCatalogLinkedTo(String title);
+
+  /// No description provided for @businessPickerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get businessPickerLabel;
+
+  /// No description provided for @businessOrdersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get businessOrdersTitle;
+
+  /// No description provided for @businessOrdersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders yet.'**
+  String get businessOrdersEmpty;
+
+  /// No description provided for @businessOrdersRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get businessOrdersRefresh;
+
+  /// No description provided for @businessOrdersAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get businessOrdersAccept;
+
+  /// No description provided for @businessOrdersReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get businessOrdersReject;
+
+  /// No description provided for @businessOrdersTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {amount} so‘m'**
+  String businessOrdersTotal(String amount);
+
+  /// No description provided for @businessOrdersLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} × {quantity}'**
+  String businessOrdersLine(String title, int quantity);
+
+  /// No description provided for @businessOrdersStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you'**
+  String get businessOrdersStatusPending;
+
+  /// No description provided for @businessOrdersStatusAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get businessOrdersStatusAccepted;
+
+  /// No description provided for @businessOrdersStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get businessOrdersStatusRejected;
+
+  /// No description provided for @businessOrdersStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled by buyer'**
+  String get businessOrdersStatusCancelled;
+
+  /// No description provided for @businessOrdersStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired — not accepted in time'**
+  String get businessOrdersStatusExpired;
+
+  /// No description provided for @businessOrdersStatusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown status'**
+  String get businessOrdersStatusUnknown;
+
+  /// No description provided for @businessOrdersExpiryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept or reject within 15 minutes. After that the order expires and the stock is released.'**
+  String get businessOrdersExpiryHint;
+
+  /// No description provided for @businessOrdersLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load orders. Try again.'**
+  String get businessOrdersLoadFailed;
+
+  /// No description provided for @businessOrdersDecisionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The order could not be updated. The list shows its current status.'**
+  String get businessOrdersDecisionFailed;
+
+  /// No description provided for @checkoutServerOrderPlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Order sent to the store. It now waits for the store to accept it.'**
+  String get checkoutServerOrderPlaced;
 
   /// No description provided for @businessLiveCatalogForbidden.
   ///

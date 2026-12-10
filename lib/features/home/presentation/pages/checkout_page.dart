@@ -157,6 +157,30 @@ class _CheckoutPageState extends State<CheckoutPage> {
       return;
     }
     setState(() => _serverPlacementBusy = false);
+    if (result.outcome == QoshniOrderPlacementOutcome.success) {
+      // The server now holds the order; an emptied cart prevents a second one.
+      cartController.clear();
+      // A dialog, not a snackbar: the emptied cart replaces this page, so a
+      // short-lived message would leave no sign that the order went through.
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          key: const ValueKey('checkout-server-order-placed'),
+          icon: const Icon(Icons.check_circle_outline),
+          title: Text(l10n.checkoutServerOrderPlaced),
+          content: Text(
+            l10n.checkoutServerOrderSuccess(result.serverOrderId ?? '—'),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(MaterialLocalizations.of(dialogContext).okButtonLabel),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
     final message = switch (result.outcome) {
       QoshniOrderPlacementOutcome.unavailableBackend =>
         l10n.checkoutServerOrderNotConfigured,
@@ -164,16 +188,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
         l10n.checkoutServerOrderSignInRequired,
       QoshniOrderPlacementOutcome.catalogUnavailable =>
         l10n.checkoutServerOrderCatalogUnavailable,
-      QoshniOrderPlacementOutcome.success => l10n.checkoutServerOrderSuccess(
-          result.serverOrderId ?? '—',
-        ),
       _ => l10n.checkoutPricingErrorBody,
     };
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
-    if (result.outcome == QoshniOrderPlacementOutcome.success) {
-      // The server now holds the order; an emptied cart prevents a second one.
-      cartController.clear();
-    }
   }
 
   void _confirmDemoOrder(

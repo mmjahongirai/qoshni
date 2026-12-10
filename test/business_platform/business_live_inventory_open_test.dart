@@ -33,10 +33,12 @@ class _Token implements AccessTokenReader {
 
 class _Applications implements VerifiedApplicationLookup {
   @override
-  Future<List<String>> verifiedApplicationIds({
+  Future<List<VerifiedApplicationSummary>> verifiedApplications({
     required String accessToken,
   }) async {
-    return const [_applicationId];
+    return const [
+      VerifiedApplicationSummary(id: _applicationId, title: 'Sample shop'),
+    ];
   }
 }
 

@@ -1,0 +1,89 @@
+/// Server status of a consumer order, as the owner inbox sees it.
+enum BusinessOrderStatus {
+  pendingAcceptance('pending_acceptance'),
+  accepted('accepted'),
+  rejected('rejected'),
+  cancelled('cancelled'),
+  expired('expired'),
+  unknown('unknown');
+
+  const BusinessOrderStatus(this.wireValue);
+
+  final String wireValue;
+
+  static BusinessOrderStatus fromWire(Object? value) {
+    for (final status in values) {
+      if (status.wireValue == value) {
+        return status;
+      }
+    }
+    return unknown;
+  }
+
+  /// Only waiting orders can still be accepted or rejected.
+  bool get awaitsDecision => this == pendingAcceptance;
+}
+
+class BusinessOrderLine {
+  const BusinessOrderLine({
+    required this.catalogItemStableId,
+    required this.title,
+    required this.quantity,
+    required this.unitPriceMinor,
+    required this.lineSubtotalMinor,
+  });
+
+  factory BusinessOrderLine.fromJson(Map<String, dynamic> json) {
+    return BusinessOrderLine(
+      catalogItemStableId: json['catalog_item_stable_id'] as String? ?? '',
+      title: json['title_snapshot'] as String? ?? '',
+      quantity: (json['quantity'] as num?)?.toInt() ?? 0,
+      unitPriceMinor: (json['unit_price_minor'] as num?)?.toInt() ?? 0,
+      lineSubtotalMinor: (json['line_subtotal_minor'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  final String catalogItemStableId;
+  final String title;
+  final int quantity;
+  final int unitPriceMinor;
+  final int lineSubtotalMinor;
+}
+
+/// One order in the owner's inbox. Amounts are whole UZS (som).
+class BusinessOrder {
+  const BusinessOrder({
+    required this.orderId,
+    required this.status,
+    required this.totalMinor,
+    required this.currencyCode,
+    required this.createdAt,
+    required this.lines,
+  });
+
+  factory BusinessOrder.fromJson(Map<String, dynamic> json) {
+    final rawLines = json['lines'];
+    return BusinessOrder(
+      orderId: json['order_id'] as String? ?? '',
+      status: BusinessOrderStatus.fromWire(json['status']),
+      totalMinor: (json['total_minor'] as num?)?.toInt() ?? 0,
+      currencyCode: json['currency_code'] as String? ?? 'UZS',
+      createdAt:
+          DateTime.tryParse(json['created_at'] as String? ?? '')?.toLocal() ??
+              DateTime.fromMillisecondsSinceEpoch(0),
+      lines: rawLines is List
+          ? rawLines
+              .whereType<Map<String, dynamic>>()
+              .map(BusinessOrderLine.fromJson)
+              .toList(growable: false)
+          : const [],
+    );
+  }
+
+  final String orderId;
+  final BusinessOrderStatus status;
+  final int totalMinor;
+  final String currencyCode;
+  final DateTime createdAt;
+  final List<BusinessOrderLine> lines;
+}
