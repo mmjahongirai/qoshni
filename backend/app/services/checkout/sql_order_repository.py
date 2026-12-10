@@ -16,6 +16,11 @@ from app.services.checkout.sql_inventory import (
     consume_reservation_stock,
     release_reservation_stock,
 )
+from app.domain.notifications import NotificationKind
+from app.services.notifications.order_notifications import (
+    notify_business_owners,
+    notify_buyer,
+)
 from app.services.search_discovery.stable_ids import stable_id_for_application
 
 from app.db.models.consumer_orders import (
@@ -159,6 +164,14 @@ class SqlAlchemyOrderPlacementStore:
             for res_id, line in zip(order.reservation_ids, order.lines, strict=True)
         ]
         self._session.add(row)
+        notify_business_owners(
+            self._session,
+            kind=NotificationKind.ORDER_PLACED,
+            order_id=order.order_id,
+            business_stable_ids=[line.business_stable_id for line in order.lines],
+            total_minor=order.total_minor,
+            currency_code=order.currency_code,
+        )
 
     def try_save_idempotency(self, record: IdempotencyRecord) -> bool:
         try:
@@ -215,6 +228,19 @@ BUSINESS_ORDER_LIST_MAX = 100
 class SqlOrderLifecycleService:
     def __init__(self, session: Session) -> None:
         self._session = session
+
+    def _notify(self, order: ConsumerOrder, kind: NotificationKind) -> None:
+        facts = {
+            "kind": kind,
+            "order_id": order.id,
+            "business_stable_ids": [item.business_stable_id for item in order.items],
+            "total_minor": order.total_minor,
+            "currency_code": order.currency_code,
+        }
+        if kind == NotificationKind.ORDER_CANCELLED:
+            notify_business_owners(self._session, **facts)
+        else:
+            notify_buyer(self._session, buyer_user_id=order.buyer_user_id, **facts)
 
     def _load_order(self, order_id: uuid.UUID) -> ConsumerOrder | None:
         """Read the current order row. PostgreSQL locks it before any transition.
@@ -301,6 +327,7 @@ class SqlOrderLifecycleService:
                 reason=reason,
             )
         )
+        self._notify(order, NotificationKind.ORDER_CANCELLED)
         self._session.flush()
         savepoint.commit()
         return _to_record(order)
@@ -365,6 +392,7 @@ class SqlOrderLifecycleService:
                 reason=cleaned[:256],
             )
         )
+        self._notify(order, NotificationKind.ORDER_REJECTED)
         self._session.flush()
         savepoint.commit()
         return OrderRejectionResult(
@@ -465,6 +493,7 @@ class SqlOrderLifecycleService:
                 reason="business_accepted",
             )
         )
+        self._notify(order, NotificationKind.ORDER_ACCEPTED)
         self._session.flush()
         savepoint.commit()
         return OrderAcceptanceResult(
@@ -666,6 +695,7 @@ class SqlOrderLifecycleService:
                             reason="reservation_expired",
                         )
                     )
+                    self._notify(order, NotificationKind.ORDER_EXPIRED)
         except _ReservationReleaseFailed:
             self._session.expire_all()
             return False

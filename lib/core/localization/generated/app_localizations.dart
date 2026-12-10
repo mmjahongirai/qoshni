@@ -11756,6 +11756,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Balances are shown exactly as the server reports them. Top-ups and withdrawals are not available yet.'**
   String get walletServerValuesNote;
+
+  /// No description provided for @accountNotificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order updates'**
+  String get accountNotificationsTitle;
+
+  /// No description provided for @accountNotificationsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No order updates yet.'**
+  String get accountNotificationsEmpty;
+
+  /// No description provided for @accountNotificationsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load order updates. Try again.'**
+  String get accountNotificationsLoadFailed;
+
+  /// No description provided for @accountNotificationsRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get accountNotificationsRefresh;
+
+  /// No description provided for @accountNotificationsMarkAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all read'**
+  String get accountNotificationsMarkAllRead;
+
+  /// No description provided for @accountNotificationOrderPlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'New order'**
+  String get accountNotificationOrderPlaced;
+
+  /// No description provided for @accountNotificationOrderCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The buyer cancelled the order'**
+  String get accountNotificationOrderCancelled;
+
+  /// No description provided for @accountNotificationOrderAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order was accepted'**
+  String get accountNotificationOrderAccepted;
+
+  /// No description provided for @accountNotificationOrderRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order was declined'**
+  String get accountNotificationOrderRejected;
+
+  /// No description provided for @accountNotificationOrderExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order expired — the store did not answer in time'**
+  String get accountNotificationOrderExpired;
+
+  /// No description provided for @accountNotificationOrderUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Order update'**
+  String get accountNotificationOrderUpdated;
+
+  /// No description provided for @accountNotificationStoreFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Store'**
+  String get accountNotificationStoreFallback;
+
+  /// No description provided for @accountNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{store} · {amount} so‘m'**
+  String accountNotificationBody(String store, String amount);
 }
 
 class _AppLocalizationsDelegate

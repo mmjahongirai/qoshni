@@ -10,6 +10,7 @@ from app.api.routes.business_onboarding_documents import (
 from app.api.routes.business_onboarding_review import router as business_onboarding_review_router
 from app.api.routes.health import router as health_router
 from app.api.routes.me import router as me_router
+from app.api.routes.notifications import router as notifications_router
 from app.api.routes.saved_places import router as saved_places_router
 from app.api.routes.search_discovery import router as search_discovery_router
 from app.api.routes.business_catalog import router as business_catalog_router
@@ -39,3 +40,4 @@ api_router.include_router(business_orders_router)
 api_router.include_router(inventory_maintenance_router)
 api_router.include_router(wallets_router)
 api_router.include_router(payments_router)
+api_router.include_router(notifications_router)

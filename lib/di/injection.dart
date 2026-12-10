@@ -4,6 +4,9 @@ import 'package:qoshni/core/error/error_handler.dart';
 import 'package:qoshni/core/localization/locale_controller.dart';
 import 'package:qoshni/core/logging/app_logger.dart';
 import 'package:qoshni/core/network/api_client.dart';
+import 'package:qoshni/features/notifications/account/account_notification.dart';
+import 'package:qoshni/features/notifications/account/account_notification_api_repository.dart';
+import 'package:qoshni/features/notifications/account/account_notification_controller.dart';
 import 'package:qoshni/core/network/auth_refresh_interceptor.dart';
 import 'package:qoshni/core/network/network_info.dart';
 import 'package:qoshni/core/theme/theme_controller.dart';
@@ -255,6 +258,15 @@ Future<void> configureDependencies(AppConfig config) async {
     ..registerLazySingleton<DemoOrderController>(DemoOrderController.new)
     ..registerLazySingleton<QoshniNotificationRepository>(
       InMemoryQoshniNotificationRepository.new,
+    )
+    ..registerLazySingleton<AccountNotificationRepository>(
+      () => AccountNotificationApiRepository(apiClient: getIt<ApiClient>()),
+    )
+    ..registerLazySingleton<AccountNotificationController>(
+      () => AccountNotificationController(
+        repository: getIt<AccountNotificationRepository>(),
+        accessToken: () => getIt<AuthController>().accessToken,
+      ),
     )
     ..registerLazySingleton<QoshniNotificationController>(
       () => QoshniNotificationController(getIt<QoshniNotificationRepository>()),

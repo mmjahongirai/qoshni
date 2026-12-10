@@ -1,0 +1,21 @@
+"""Kinds of in-app notifications the server creates."""
+
+from __future__ import annotations
+
+from enum import StrEnum
+
+
+class NotificationKind(StrEnum):
+    # To the business owner.
+    ORDER_PLACED = "order_placed"
+    ORDER_CANCELLED = "order_cancelled"
+    # To the buyer.
+    ORDER_ACCEPTED = "order_accepted"
+    ORDER_REJECTED = "order_rejected"
+    ORDER_EXPIRED = "order_expired"
+
+
+NOTIFICATION_KINDS: tuple[str, ...] = tuple(kind.value for kind in NotificationKind)
+
+NOTIFICATION_LIST_DEFAULT = 50
+NOTIFICATION_LIST_MAX = 100

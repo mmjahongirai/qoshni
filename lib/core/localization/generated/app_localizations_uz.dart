@@ -6679,4 +6679,48 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get walletServerValuesNote =>
       'Balanslar server qanday qaytargan bo‘lsa, aynan shunday ko‘rsatiladi. To‘ldirish va yechib olish hozircha mavjud emas.';
+
+  @override
+  String get accountNotificationsTitle => 'Buyurtma xabarlari';
+
+  @override
+  String get accountNotificationsEmpty => 'Hozircha buyurtma xabarlari yo‘q.';
+
+  @override
+  String get accountNotificationsLoadFailed =>
+      'Buyurtma xabarlarini yuklab bo‘lmadi. Qayta urinib ko‘ring.';
+
+  @override
+  String get accountNotificationsRefresh => 'Yangilash';
+
+  @override
+  String get accountNotificationsMarkAllRead => 'Hammasini o‘qilgan qilish';
+
+  @override
+  String get accountNotificationOrderPlaced => 'Yangi buyurtma';
+
+  @override
+  String get accountNotificationOrderCancelled =>
+      'Xaridor buyurtmani bekor qildi';
+
+  @override
+  String get accountNotificationOrderAccepted => 'Buyurtmangiz qabul qilindi';
+
+  @override
+  String get accountNotificationOrderRejected => 'Buyurtmangiz rad etildi';
+
+  @override
+  String get accountNotificationOrderExpired =>
+      'Buyurtma muddati o‘tdi — do‘kon vaqtida javob bermadi';
+
+  @override
+  String get accountNotificationOrderUpdated => 'Buyurtma yangilandi';
+
+  @override
+  String get accountNotificationStoreFallback => 'Do‘kon';
+
+  @override
+  String accountNotificationBody(String store, String amount) {
+    return '$store · $amount so‘m';
+  }
 }
