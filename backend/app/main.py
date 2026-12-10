@@ -27,10 +27,15 @@ def create_app() -> FastAPI:
     """Create and configure the QO'SHNI backend application."""
 
     settings = get_settings()
+    # Interactive API docs and the OpenAPI schema are not served in production.
+    expose_docs = settings.environment != "production"
     application = FastAPI(
         title=settings.app_name,
         version=settings.app_version,
         lifespan=lifespan,
+        docs_url="/docs" if expose_docs else None,
+        redoc_url="/redoc" if expose_docs else None,
+        openapi_url="/openapi.json" if expose_docs else None,
     )
 
     @application.exception_handler(AuthenticationRequired)

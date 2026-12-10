@@ -1,11 +1,11 @@
 {
-    "name": "qoshni",
-    "short_name": "qoshni",
+    "name": "QO'SHNI",
+    "short_name": "QO'SHNI",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "QO'SHNI — mahalladagi do'konlar va xizmatlar.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

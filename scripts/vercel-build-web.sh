@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Vercel build entry: resolve dependencies and produce release web output in build/web.
-# Entry target matches local dev: lib/main_development.dart
+# Production deploys build lib/main_production.dart; previews keep
+# lib/main_development.dart (matches local dev).
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -14,7 +15,9 @@ export PATH="$FLUTTER_HOME/bin:$PATH"
 # Public feature flags (not security). Preview keeps dev defaults (samples on).
 # Production Vercel deploys disable Business Center samples unless overridden.
 DART_DEFINES=()
+ENTRY_TARGET="lib/main_development.dart"
 if [ "${VERCEL_ENV:-}" = "production" ]; then
+  ENTRY_TARGET="lib/main_production.dart"
   DART_DEFINES+=(
     "--dart-define=ENABLE_BUSINESS_PROFILE_SAMPLES=false"
     "--dart-define=ENABLE_BUSINESS_OFFERING_SAMPLES=false"
@@ -42,7 +45,7 @@ if [ -n "${MAPBOX_ACCESS_TOKEN:-}" ]; then
 fi
 
 flutter pub get
-flutter build web --release -t lib/main_development.dart "${DART_DEFINES[@]}"
+flutter build web --release -t "$ENTRY_TARGET" "${DART_DEFINES[@]}"
 
 if [ ! -f "$ROOT_DIR/build/web/index.html" ]; then
   echo "Expected build output at build/web/index.html was not found." >&2
