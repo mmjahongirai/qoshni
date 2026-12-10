@@ -1945,5 +1945,19 @@
   "walletUnavailableTitle": "Hamyon vaqtincha mavjud emas",
   "walletUnavailableMessage": "Hamyonni hozir yuklab bo‘lmadi. Keyinroq qayta urinib ko‘ring.",
   "walletApiNotConfigured": "Bu build uchun hamyon serveri sozlanmagan.",
-  "walletServerValuesNote": "Balanslar server qanday qaytargan bo‘lsa, aynan shunday ko‘rsatiladi. To‘ldirish va yechib olish hozircha mavjud emas."
+  "walletServerValuesNote": "Balanslar server qanday qaytargan bo‘lsa, aynan shunday ko‘rsatiladi. To‘ldirish va yechib olish hozircha mavjud emas.",
+  "accountNotificationsTitle": "Buyurtma xabarlari",
+  "accountNotificationsEmpty": "Hozircha buyurtma xabarlari yo‘q.",
+  "accountNotificationsLoadFailed": "Buyurtma xabarlarini yuklab bo‘lmadi. Qayta urinib ko‘ring.",
+  "accountNotificationsRefresh": "Yangilash",
+  "accountNotificationsMarkAllRead": "Hammasini o‘qilgan qilish",
+  "accountNotificationOrderPlaced": "Yangi buyurtma",
+  "accountNotificationOrderCancelled": "Xaridor buyurtmani bekor qildi",
+  "accountNotificationOrderAccepted": "Buyurtmangiz qabul qilindi",
+  "accountNotificationOrderRejected": "Buyurtmangiz rad etildi",
+  "accountNotificationOrderExpired": "Buyurtma muddati o‘tdi — do‘kon vaqtida javob bermadi",
+  "accountNotificationOrderUpdated": "Buyurtma yangilandi",
+  "accountNotificationStoreFallback": "Do‘kon",
+  "accountNotificationBody": "{store} · {amount} so‘m",
+  "@accountNotificationBody": {"placeholders": {"store": {"type": "String"}, "amount": {"type": "String"}}}
 }

@@ -6719,4 +6719,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get walletServerValuesNote =>
       'Balances are shown exactly as the server reports them. Top-ups and withdrawals are not available yet.';
+
+  @override
+  String get accountNotificationsTitle => 'Order updates';
+
+  @override
+  String get accountNotificationsEmpty => 'No order updates yet.';
+
+  @override
+  String get accountNotificationsLoadFailed =>
+      'Could not load order updates. Try again.';
+
+  @override
+  String get accountNotificationsRefresh => 'Refresh';
+
+  @override
+  String get accountNotificationsMarkAllRead => 'Mark all read';
+
+  @override
+  String get accountNotificationOrderPlaced => 'New order';
+
+  @override
+  String get accountNotificationOrderCancelled =>
+      'The buyer cancelled the order';
+
+  @override
+  String get accountNotificationOrderAccepted => 'Your order was accepted';
+
+  @override
+  String get accountNotificationOrderRejected => 'Your order was declined';
+
+  @override
+  String get accountNotificationOrderExpired =>
+      'Your order expired — the store did not answer in time';
+
+  @override
+  String get accountNotificationOrderUpdated => 'Order update';
+
+  @override
+  String get accountNotificationStoreFallback => 'Store';
+
+  @override
+  String accountNotificationBody(String store, String amount) {
+    return '$store · $amount so‘m';
+  }
 }

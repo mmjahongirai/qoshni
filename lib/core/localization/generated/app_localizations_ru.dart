@@ -6640,4 +6640,47 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get walletServerValuesNote =>
       'Балансы показаны точно так, как их передаёт сервер. Пополнение и вывод пока недоступны.';
+
+  @override
+  String get accountNotificationsTitle => 'Уведомления о заказах';
+
+  @override
+  String get accountNotificationsEmpty => 'Пока нет уведомлений о заказах.';
+
+  @override
+  String get accountNotificationsLoadFailed =>
+      'Не удалось загрузить уведомления. Попробуйте ещё раз.';
+
+  @override
+  String get accountNotificationsRefresh => 'Обновить';
+
+  @override
+  String get accountNotificationsMarkAllRead => 'Прочитать все';
+
+  @override
+  String get accountNotificationOrderPlaced => 'Новый заказ';
+
+  @override
+  String get accountNotificationOrderCancelled => 'Покупатель отменил заказ';
+
+  @override
+  String get accountNotificationOrderAccepted => 'Ваш заказ принят';
+
+  @override
+  String get accountNotificationOrderRejected => 'Ваш заказ отклонён';
+
+  @override
+  String get accountNotificationOrderExpired =>
+      'Срок заказа истёк — магазин не ответил вовремя';
+
+  @override
+  String get accountNotificationOrderUpdated => 'Обновление заказа';
+
+  @override
+  String get accountNotificationStoreFallback => 'Магазин';
+
+  @override
+  String accountNotificationBody(String store, String amount) {
+    return '$store · $amount сум';
+  }
 }

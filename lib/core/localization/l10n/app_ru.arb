@@ -1945,5 +1945,19 @@
   "walletUnavailableTitle": "Кошелёк временно недоступен",
   "walletUnavailableMessage": "Не удалось загрузить кошелёк. Попробуйте позже.",
   "walletApiNotConfigured": "Сервер кошелька не настроен для этой сборки.",
-  "walletServerValuesNote": "Балансы показаны точно так, как их передаёт сервер. Пополнение и вывод пока недоступны."
+  "walletServerValuesNote": "Балансы показаны точно так, как их передаёт сервер. Пополнение и вывод пока недоступны.",
+  "accountNotificationsTitle": "Уведомления о заказах",
+  "accountNotificationsEmpty": "Пока нет уведомлений о заказах.",
+  "accountNotificationsLoadFailed": "Не удалось загрузить уведомления. Попробуйте ещё раз.",
+  "accountNotificationsRefresh": "Обновить",
+  "accountNotificationsMarkAllRead": "Прочитать все",
+  "accountNotificationOrderPlaced": "Новый заказ",
+  "accountNotificationOrderCancelled": "Покупатель отменил заказ",
+  "accountNotificationOrderAccepted": "Ваш заказ принят",
+  "accountNotificationOrderRejected": "Ваш заказ отклонён",
+  "accountNotificationOrderExpired": "Срок заказа истёк — магазин не ответил вовремя",
+  "accountNotificationOrderUpdated": "Обновление заказа",
+  "accountNotificationStoreFallback": "Магазин",
+  "accountNotificationBody": "{store} · {amount} сум",
+  "@accountNotificationBody": {"placeholders": {"store": {"type": "String"}, "amount": {"type": "String"}}}
 }

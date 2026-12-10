@@ -2492,5 +2492,19 @@
   "walletUnavailableTitle": "Wallet is temporarily unavailable",
   "walletUnavailableMessage": "We could not load your wallet right now. Please try again later.",
   "walletApiNotConfigured": "Wallet server is not configured for this build.",
-  "walletServerValuesNote": "Balances are shown exactly as the server reports them. Top-ups and withdrawals are not available yet."
+  "walletServerValuesNote": "Balances are shown exactly as the server reports them. Top-ups and withdrawals are not available yet.",
+  "accountNotificationsTitle": "Order updates",
+  "accountNotificationsEmpty": "No order updates yet.",
+  "accountNotificationsLoadFailed": "Could not load order updates. Try again.",
+  "accountNotificationsRefresh": "Refresh",
+  "accountNotificationsMarkAllRead": "Mark all read",
+  "accountNotificationOrderPlaced": "New order",
+  "accountNotificationOrderCancelled": "The buyer cancelled the order",
+  "accountNotificationOrderAccepted": "Your order was accepted",
+  "accountNotificationOrderRejected": "Your order was declined",
+  "accountNotificationOrderExpired": "Your order expired — the store did not answer in time",
+  "accountNotificationOrderUpdated": "Order update",
+  "accountNotificationStoreFallback": "Store",
+  "accountNotificationBody": "{store} · {amount} so‘m",
+  "@accountNotificationBody": {"placeholders": {"store": {"type": "String"}, "amount": {"type": "String"}}}
 }

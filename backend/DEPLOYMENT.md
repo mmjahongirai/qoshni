@@ -127,6 +127,23 @@ nobody accepts within 15 minutes expires and its stock is released. To sign
 in as the owner without SMS, add `+998900000002` to
 `QOSHNI_AUTH_TEST_OTP_PHONES`.
 
+### Order notifications
+
+Order events write in-app notifications in the same transaction:
+
+- To the business owner: a new order, or the buyer cancelled it.
+- To the buyer: the store accepted or declined the order, or it expired.
+
+The API is `GET /api/v1/notifications` (newest first, with `unread_count`),
+`POST /api/v1/notifications/{id}/read` and `POST /api/v1/notifications/read-all`.
+Reading the list expires due holds first, so "order expired" notices show up
+even while the host was asleep. There is no push or SMS yet; the app shows them
+at the top of the notifications screen.
+
+This needs migration `b0a1f0200001` (`user_notifications` table). Run
+`alembic upgrade head` against the database **before** deploying this code:
+the order endpoints write to the table and fail without it.
+
 ## Known gaps before the web app can call this API
 
 - **CORS needs the frontend origins.** Set `QOSHNI_CORS_ALLOWED_ORIGINS`
