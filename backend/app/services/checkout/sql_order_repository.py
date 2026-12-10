@@ -12,7 +12,10 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.db.models.business_onboarding import BusinessOnboardingApplication
-from app.services.checkout.sql_inventory import release_reservation_stock
+from app.services.checkout.sql_inventory import (
+    consume_reservation_stock,
+    release_reservation_stock,
+)
 from app.services.search_discovery.stable_ids import stable_id_for_application
 
 from app.db.models.consumer_orders import (
@@ -192,6 +195,23 @@ class OrderRejectionResult:
     record: ConsumerOrderRecord | None = None
 
 
+class OrderAcceptanceOutcome(StrEnum):
+    ACCEPTED = "accepted"
+    REPLAY = "replay"
+    NOT_FOUND = "not_found"
+    INVALID_TRANSITION = "invalid_transition"
+    CONSUME_FAILED = "consume_failed"
+
+
+@dataclass(frozen=True, slots=True)
+class OrderAcceptanceResult:
+    outcome: OrderAcceptanceOutcome
+    record: ConsumerOrderRecord | None = None
+
+
+BUSINESS_ORDER_LIST_MAX = 100
+
+
 class SqlOrderLifecycleService:
     def __init__(self, session: Session) -> None:
         self._session = session
@@ -351,6 +371,146 @@ class SqlOrderLifecycleService:
             outcome=OrderRejectionOutcome.REJECTED,
             record=_to_record(order),
         )
+
+    def _owned_application(
+        self,
+        owner_user_id: uuid.UUID,
+        business_application_id: uuid.UUID,
+    ) -> BusinessOnboardingApplication | None:
+        application = self._session.get(BusinessOnboardingApplication, business_application_id)
+        if application is None or application.owner_user_id != owner_user_id:
+            return None
+        return application
+
+    def list_business_orders(
+        self,
+        *,
+        owner_user_id: uuid.UUID,
+        business_application_id: uuid.UUID,
+        limit: int = 50,
+    ) -> list[ConsumerOrderRecord] | None:
+        """Newest orders that contain this business's items. None if not the owner."""
+        if self._owned_application(owner_user_id, business_application_id) is None:
+            return None
+        business_stable_id = stable_id_for_application(business_application_id)
+        order_ids = (
+            select(ConsumerOrderItem.order_id)
+            .where(ConsumerOrderItem.business_stable_id == business_stable_id)
+            .distinct()
+        )
+        bounded = max(1, min(limit, BUSINESS_ORDER_LIST_MAX))
+        orders = self._session.scalars(
+            select(ConsumerOrder)
+            .where(ConsumerOrder.id.in_(order_ids))
+            .order_by(ConsumerOrder.created_at.desc(), ConsumerOrder.id)
+            .limit(bounded)
+        ).all()
+        return [_to_record(order) for order in orders]
+
+    def accept_order(
+        self,
+        *,
+        owner_user_id: uuid.UUID,
+        business_application_id: uuid.UUID,
+        order_id: uuid.UUID,
+    ) -> OrderAcceptanceResult:
+        """Move ``pending_acceptance`` to ``accepted`` and consume held stock.
+
+        Held units leave both ``reserved_quantity`` and ``quantity_on_hand``.
+        Already-accepted orders return the current record without consuming
+        again. The caller commits a success and rolls back every other outcome.
+        """
+        if self._owned_application(owner_user_id, business_application_id) is None:
+            return OrderAcceptanceResult(outcome=OrderAcceptanceOutcome.NOT_FOUND)
+        order = self._load_order(order_id)
+        if order is None or not order.items:
+            return OrderAcceptanceResult(outcome=OrderAcceptanceOutcome.NOT_FOUND)
+        expected_business = stable_id_for_application(business_application_id)
+        if any(item.business_stable_id != expected_business for item in order.items):
+            return OrderAcceptanceResult(outcome=OrderAcceptanceOutcome.NOT_FOUND)
+        current = ConsumerOrderStatus(order.status)
+        if current == ConsumerOrderStatus.ACCEPTED:
+            return OrderAcceptanceResult(
+                outcome=OrderAcceptanceOutcome.REPLAY,
+                record=_to_record(order),
+            )
+        from app.domain.order_transitions import can_transition
+
+        if not can_transition(current, ConsumerOrderStatus.ACCEPTED):
+            return OrderAcceptanceResult(outcome=OrderAcceptanceOutcome.INVALID_TRANSITION)
+        now = datetime.now(UTC)
+        savepoint = self._session.begin_nested()
+        if not self._claim_transition(
+            order,
+            current=current,
+            target=ConsumerOrderStatus.ACCEPTED,
+            moment=now,
+        ):
+            savepoint.rollback()
+            latest = self._load_order(order_id)
+            if latest is not None and latest.status == ConsumerOrderStatus.ACCEPTED.value:
+                return OrderAcceptanceResult(
+                    outcome=OrderAcceptanceOutcome.REPLAY,
+                    record=_to_record(latest),
+                )
+            return OrderAcceptanceResult(outcome=OrderAcceptanceOutcome.INVALID_TRANSITION)
+        if not self._consume_held_reservations(order, now):
+            if savepoint.is_active:
+                savepoint.rollback()
+            return OrderAcceptanceResult(outcome=OrderAcceptanceOutcome.CONSUME_FAILED)
+        order.status_events.append(
+            ConsumerOrderStatusEvent(
+                from_status=current.value,
+                to_status=ConsumerOrderStatus.ACCEPTED.value,
+                reason="business_accepted",
+            )
+        )
+        self._session.flush()
+        savepoint.commit()
+        return OrderAcceptanceResult(
+            outcome=OrderAcceptanceOutcome.ACCEPTED,
+            record=_to_record(order),
+        )
+
+    def _consume_held_reservations(self, order: ConsumerOrder, moment: datetime) -> bool:
+        held_ids = [
+            reservation.id
+            for reservation in order.reservations
+            if reservation.status == InventoryReservationStatus.HELD.value
+        ]
+        for reservation_id in held_ids:
+            try:
+                with self._session.begin_nested():
+                    claimed = self._session.execute(
+                        update(InventoryReservation)
+                        .where(
+                            InventoryReservation.id == reservation_id,
+                            InventoryReservation.status == InventoryReservationStatus.HELD.value,
+                        )
+                        .values(
+                            status=InventoryReservationStatus.CONSUMED.value,
+                            updated_at=moment,
+                        ),
+                        execution_options={"synchronize_session": False},
+                    )
+                    if claimed.rowcount != 1:
+                        raise _ReservationReleaseFailed
+                    row = self._session.get(InventoryReservation, reservation_id)
+                    if row is None:
+                        raise _ReservationReleaseFailed
+                    self._session.refresh(row)
+                    consumed = consume_reservation_stock(
+                        self._session,
+                        business_stable_id=row.business_stable_id,
+                        catalog_item_stable_id=row.catalog_item_stable_id,
+                        quantity=row.quantity,
+                    )
+                    if not consumed:
+                        raise _ReservationReleaseFailed
+            except _ReservationReleaseFailed:
+                self._session.expire_all()
+                return False
+        return True
 
     def _release_held_reservations(self, order: ConsumerOrder, moment: datetime) -> bool:
         held_ids = [

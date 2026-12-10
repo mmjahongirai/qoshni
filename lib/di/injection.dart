@@ -77,6 +77,7 @@ import 'package:qoshni/features/business_platform/presentation/business_offering
 import 'package:qoshni/features/business_onboarding/data/onboarding_api_repository.dart';
 import 'package:qoshni/features/business_platform/application/business_catalog_integration_controller.dart';
 import 'package:qoshni/features/business_platform/application/business_live_catalog_controller.dart';
+import 'package:qoshni/features/business_platform/application/business_order_inbox_controller.dart';
 import 'package:qoshni/features/wallet/application/payment_status_controller.dart';
 import 'package:qoshni/features/wallet/data/payment_api_repository.dart';
 import 'package:qoshni/features/wallet/domain/payment.dart';
@@ -84,6 +85,8 @@ import 'package:qoshni/features/wallet/application/wallet_controller.dart';
 import 'package:qoshni/features/wallet/data/wallet_api_repository.dart';
 import 'package:qoshni/features/wallet/domain/wallet.dart';
 import 'package:qoshni/features/business_platform/data/authoritative_catalog_api_repository.dart';
+import 'package:qoshni/features/business_platform/data/business_order_api_repository.dart';
+import 'package:qoshni/features/business_platform/domain/business_orders/business_order_repository.dart';
 import 'package:qoshni/features/business_platform/domain/authoritative_catalog/authoritative_catalog_repository.dart';
 import 'package:qoshni/features/business_onboarding/domain/onboarding_repository.dart';
 import 'package:qoshni/features/business_onboarding/presentation/onboarding_controller.dart';
@@ -827,6 +830,15 @@ Future<void> configureDependencies(AppConfig config) async {
     ..registerLazySingleton<BusinessLiveCatalogController>(
       () => BusinessLiveCatalogController(
         getIt<BusinessCatalogIntegrationController>(),
+      ),
+    )
+    ..registerLazySingleton<BusinessOrderRepository>(
+      () => BusinessOrderApiRepository(apiClient: getIt<ApiClient>()),
+    )
+    ..registerLazySingleton<BusinessOrderInboxController>(
+      () => BusinessOrderInboxController(
+        integration: getIt<BusinessCatalogIntegrationController>(),
+        repository: getIt<BusinessOrderRepository>(),
       ),
     )
     ..registerLazySingleton<PaymentRepository>(

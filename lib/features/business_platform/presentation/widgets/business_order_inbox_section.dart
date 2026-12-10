@@ -1,0 +1,230 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:qoshni/core/localization/generated/app_localizations.dart';
+import 'package:qoshni/core/theme/app_tokens.dart';
+import 'package:qoshni/core/widgets/app_surface_card.dart';
+import 'package:qoshni/di/injection.dart';
+import 'package:qoshni/features/business_platform/application/business_order_inbox_controller.dart';
+import 'package:qoshni/features/business_platform/domain/business_orders/business_order.dart';
+
+/// Server orders for the linked business, with accept and reject.
+///
+/// Hidden until a verified business is linked. Reloads when the owner picks
+/// another business.
+class BusinessOrderInboxSection extends StatefulWidget {
+  const BusinessOrderInboxSection({super.key, this.inbox});
+
+  final BusinessOrderInboxController? inbox;
+
+  @override
+  State<BusinessOrderInboxSection> createState() =>
+      _BusinessOrderInboxSectionState();
+}
+
+class _BusinessOrderInboxSectionState extends State<BusinessOrderInboxSection> {
+  late final BusinessOrderInboxController _inbox;
+  String? _watchedApplicationId;
+
+  @override
+  void initState() {
+    super.initState();
+    _inbox = widget.inbox ?? getIt<BusinessOrderInboxController>();
+    _inbox.integration.addListener(_onLinkChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onLinkChanged());
+  }
+
+  @override
+  void dispose() {
+    _inbox.integration.removeListener(_onLinkChanged);
+    super.dispose();
+  }
+
+  void _onLinkChanged() {
+    final id = _inbox.isReady ? _inbox.integration.applicationId : null;
+    if (id == _watchedApplicationId) {
+      return;
+    }
+    _watchedApplicationId = id;
+    _inbox.load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return ListenableBuilder(
+      listenable: _inbox,
+      builder: (context, _) {
+        if (!_inbox.isReady) {
+          return const SizedBox.shrink();
+        }
+        return AppSurfaceCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.receipt_long_outlined, color: colorScheme.primary),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      _inbox.waitingCount > 0
+                          ? '${l10n.businessOrdersTitle} (${_inbox.waitingCount})'
+                          : l10n.businessOrdersTitle,
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    key: const ValueKey('business-orders-refresh'),
+                    tooltip: l10n.businessOrdersRefresh,
+                    onPressed: _inbox.loading ? null : _inbox.load,
+                    icon: const Icon(Icons.refresh),
+                  ),
+                ],
+              ),
+              Text(
+                l10n.businessOrdersExpiryHint,
+                style: textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                  height: 1.35,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              if (_inbox.failure != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: Text(
+                    _inbox.orders.isEmpty
+                        ? l10n.businessOrdersLoadFailed
+                        : l10n.businessOrdersDecisionFailed,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colorScheme.error,
+                    ),
+                  ),
+                ),
+              if (_inbox.loading && _inbox.orders.isEmpty)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(AppSpacing.md),
+                    child: CircularProgressIndicator(),
+                  ),
+                )
+              else if (_inbox.orders.isEmpty && _inbox.failure == null)
+                Text(l10n.businessOrdersEmpty, style: textTheme.bodyMedium)
+              else
+                for (final order in _inbox.orders)
+                  _OrderTile(
+                    order: order,
+                    busy: _inbox.busy.contains(order.orderId),
+                    onAccept: () => _inbox.accept(order.orderId),
+                    onReject: () => _inbox.reject(order.orderId),
+                  ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _OrderTile extends StatelessWidget {
+  const _OrderTile({
+    required this.order,
+    required this.busy,
+    required this.onAccept,
+    required this.onReject,
+  });
+
+  final BusinessOrder order;
+  final bool busy;
+  final VoidCallback onAccept;
+  final VoidCallback onReject;
+
+  String _status(AppLocalizations l10n) => switch (order.status) {
+        BusinessOrderStatus.pendingAcceptance =>
+          l10n.businessOrdersStatusPending,
+        BusinessOrderStatus.accepted => l10n.businessOrdersStatusAccepted,
+        BusinessOrderStatus.rejected => l10n.businessOrdersStatusRejected,
+        BusinessOrderStatus.cancelled => l10n.businessOrdersStatusCancelled,
+        BusinessOrderStatus.expired => l10n.businessOrdersStatusExpired,
+        BusinessOrderStatus.unknown => l10n.businessOrdersStatusUnknown,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    final amount =
+        NumberFormat.decimalPattern(l10n.localeName).format(order.totalMinor);
+    final time = DateFormat.MMMd(l10n.localeName).add_Hm().format(order.createdAt);
+
+    return Container(
+      key: ValueKey('business-order-${order.orderId}'),
+      margin: const EdgeInsets.only(top: AppSpacing.sm),
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  _status(l10n),
+                  style: textTheme.labelLarge?.copyWith(
+                    color: order.status.awaitsDecision
+                        ? colorScheme.primary
+                        : colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Text(time, style: textTheme.bodySmall),
+            ],
+          ),
+          const SizedBox(height: 4),
+          for (final line in order.lines)
+            Text(
+              l10n.businessOrdersLine(line.title, line.quantity),
+              style: textTheme.bodyMedium,
+            ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.businessOrdersTotal(amount),
+            style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          if (order.status.awaitsDecision) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton(
+                    key: ValueKey('business-order-accept-${order.orderId}'),
+                    onPressed: busy ? null : onAccept,
+                    child: Text(l10n.businessOrdersAccept),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: OutlinedButton(
+                    key: ValueKey('business-order-reject-${order.orderId}'),
+                    onPressed: busy ? null : onReject,
+                    child: Text(l10n.businessOrdersReject),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

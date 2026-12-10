@@ -22,10 +22,22 @@ class AuthAccessTokenReader implements AccessTokenReader {
   String? get accessToken => _authController.accessToken;
 }
 
+/// One verified business the signed-in owner can manage.
+class VerifiedApplicationSummary {
+  const VerifiedApplicationSummary({required this.id, required this.title});
+
+  final String id;
+
+  /// Trade name, else legal name, else the id.
+  final String title;
+}
+
 /// Reads verified onboarding applications. Local business profile ids are not
 /// accepted.
 abstract class VerifiedApplicationLookup {
-  Future<List<String>> verifiedApplicationIds({required String accessToken});
+  Future<List<VerifiedApplicationSummary>> verifiedApplications({
+    required String accessToken,
+  });
 }
 
 class OnboardingVerifiedApplicationLookup implements VerifiedApplicationLookup {
@@ -34,7 +46,7 @@ class OnboardingVerifiedApplicationLookup implements VerifiedApplicationLookup {
   final OnboardingRepository _repository;
 
   @override
-  Future<List<String>> verifiedApplicationIds({
+  Future<List<VerifiedApplicationSummary>> verifiedApplications({
     required String accessToken,
   }) async {
     final applications = await _repository.listApplications(
@@ -46,8 +58,25 @@ class OnboardingVerifiedApplicationLookup implements VerifiedApplicationLookup {
             authoritativeApplicationIdPattern.hasMatch(
               application.applicationId,
             ))
-          application.applicationId,
+          VerifiedApplicationSummary(
+            id: application.applicationId,
+            title: _titleOf(
+              application.tradeDisplayName,
+              application.legalBusinessName,
+              application.applicationId,
+            ),
+          ),
     ];
+  }
+
+  static String _titleOf(String? trade, String? legal, String id) {
+    for (final candidate in [trade, legal]) {
+      final trimmed = candidate?.trim() ?? '';
+      if (trimmed.isNotEmpty) {
+        return trimmed;
+      }
+    }
+    return id;
   }
 }
 
@@ -58,6 +87,8 @@ enum BusinessCatalogLinkBlocker {
   signedOut,
   sessionExpired,
   noVerifiedApplication,
+
+  /// Several verified businesses; the owner must pick one with [select].
   ambiguousApplication,
   forbidden,
   lookupFailed,
@@ -84,6 +115,38 @@ class BusinessCatalogIntegrationController extends ChangeNotifier {
   BusinessCatalogLinkBlocker? blocker;
   AuthoritativeCatalogFailure? lastFailure;
   String? applicationId;
+
+  /// Every verified business of the signed-in owner, in server order.
+  List<VerifiedApplicationSummary> available = const [];
+
+  /// Survives [refresh], so a picked business stays picked.
+  String? _preferredApplicationId;
+
+  /// Title of the linked business, or null when none is linked.
+  String? get applicationTitle {
+    final id = applicationId;
+    if (id == null) {
+      return null;
+    }
+    for (final summary in available) {
+      if (summary.id == id) {
+        return summary.title;
+      }
+    }
+    return null;
+  }
+
+  /// Links one of [available]. Ignored for ids that are not listed.
+  void select(String id) {
+    if (!available.any((summary) => summary.id == id)) {
+      return;
+    }
+    _preferredApplicationId = id;
+    applicationId = id;
+    phase = BusinessCatalogLinkPhase.ready;
+    blocker = null;
+    notifyListeners();
+  }
 
   bool get isLiveCatalogReady =>
       phase == BusinessCatalogLinkPhase.ready &&
@@ -125,6 +188,7 @@ class BusinessCatalogIntegrationController extends ChangeNotifier {
     phase = BusinessCatalogLinkPhase.loading;
     blocker = null;
     applicationId = null;
+    available = const [];
     lastFailure = null;
     notifyListeners();
 
@@ -142,13 +206,21 @@ class BusinessCatalogIntegrationController extends ChangeNotifier {
       return;
     }
     try {
-      final ids = await applications.verifiedApplicationIds(accessToken: token);
-      if (ids.length == 1) {
-        applicationId = ids.single;
+      final listed = await applications.verifiedApplications(
+        accessToken: token,
+      );
+      available = List.unmodifiable(listed);
+      final preferred = _preferredApplicationId;
+      if (listed.length == 1) {
+        applicationId = listed.single.id;
+        phase = BusinessCatalogLinkPhase.ready;
+      } else if (preferred != null &&
+          listed.any((summary) => summary.id == preferred)) {
+        applicationId = preferred;
         phase = BusinessCatalogLinkPhase.ready;
       } else {
         phase = BusinessCatalogLinkPhase.unavailable;
-        blocker = ids.isEmpty
+        blocker = listed.isEmpty
             ? BusinessCatalogLinkBlocker.noVerifiedApplication
             : BusinessCatalogLinkBlocker.ambiguousApplication;
       }

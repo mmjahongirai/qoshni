@@ -1547,7 +1547,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get businessLiveCatalogAmbiguous =>
-      'More than one verified application exists. The live catalog stays unavailable until one application is selected. Sample profiles are not used instead.';
+      'You have several verified businesses. Choose one below to manage its catalog and orders.';
+
+  @override
+  String businessLiveCatalogLinkedTo(String title) {
+    return 'Linked business: $title';
+  }
+
+  @override
+  String get businessPickerLabel => 'Business';
+
+  @override
+  String get businessOrdersTitle => 'Orders';
+
+  @override
+  String get businessOrdersEmpty => 'No orders yet.';
+
+  @override
+  String get businessOrdersRefresh => 'Refresh';
+
+  @override
+  String get businessOrdersAccept => 'Accept';
+
+  @override
+  String get businessOrdersReject => 'Reject';
+
+  @override
+  String businessOrdersTotal(String amount) {
+    return 'Total: $amount so‘m';
+  }
+
+  @override
+  String businessOrdersLine(String title, int quantity) {
+    return '$title × $quantity';
+  }
+
+  @override
+  String get businessOrdersStatusPending => 'Waiting for you';
+
+  @override
+  String get businessOrdersStatusAccepted => 'Accepted';
+
+  @override
+  String get businessOrdersStatusRejected => 'Rejected';
+
+  @override
+  String get businessOrdersStatusCancelled => 'Cancelled by buyer';
+
+  @override
+  String get businessOrdersStatusExpired => 'Expired — not accepted in time';
+
+  @override
+  String get businessOrdersStatusUnknown => 'Unknown status';
+
+  @override
+  String get businessOrdersExpiryHint =>
+      'Accept or reject within 15 minutes. After that the order expires and the stock is released.';
+
+  @override
+  String get businessOrdersLoadFailed => 'Could not load orders. Try again.';
+
+  @override
+  String get businessOrdersDecisionFailed =>
+      'The order could not be updated. The list shows its current status.';
+
+  @override
+  String get checkoutServerOrderPlaced =>
+      'Order sent to the store. It now waits for the store to accept it.';
 
   @override
   String get businessLiveCatalogForbidden =>

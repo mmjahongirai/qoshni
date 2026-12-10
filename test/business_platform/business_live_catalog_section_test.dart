@@ -37,10 +37,10 @@ class _Applications implements VerifiedApplicationLookup {
   final List<String> ids;
 
   @override
-  Future<List<String>> verifiedApplicationIds({
+  Future<List<VerifiedApplicationSummary>> verifiedApplications({
     required String accessToken,
   }) async {
-    return ids;
+    return [for (final id in ids) VerifiedApplicationSummary(id: id, title: id)];
   }
 }
 

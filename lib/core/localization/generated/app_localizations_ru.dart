@@ -1544,7 +1544,74 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get businessLiveCatalogAmbiguous =>
-      'Есть несколько подтверждённых заявок. Живой каталог закрыт, пока не выбрана одна. Примеры вместо него не используются.';
+      'У вас несколько подтверждённых бизнесов. Выберите один ниже, чтобы управлять каталогом и заказами.';
+
+  @override
+  String businessLiveCatalogLinkedTo(String title) {
+    return 'Выбранный бизнес: $title';
+  }
+
+  @override
+  String get businessPickerLabel => 'Бизнес';
+
+  @override
+  String get businessOrdersTitle => 'Заказы';
+
+  @override
+  String get businessOrdersEmpty => 'Заказов пока нет.';
+
+  @override
+  String get businessOrdersRefresh => 'Обновить';
+
+  @override
+  String get businessOrdersAccept => 'Принять';
+
+  @override
+  String get businessOrdersReject => 'Отклонить';
+
+  @override
+  String businessOrdersTotal(String amount) {
+    return 'Итого: $amount сум';
+  }
+
+  @override
+  String businessOrdersLine(String title, int quantity) {
+    return '$title × $quantity';
+  }
+
+  @override
+  String get businessOrdersStatusPending => 'Ждёт вашего решения';
+
+  @override
+  String get businessOrdersStatusAccepted => 'Принят';
+
+  @override
+  String get businessOrdersStatusRejected => 'Отклонён';
+
+  @override
+  String get businessOrdersStatusCancelled => 'Отменён покупателем';
+
+  @override
+  String get businessOrdersStatusExpired => 'Истёк — не принят вовремя';
+
+  @override
+  String get businessOrdersStatusUnknown => 'Неизвестный статус';
+
+  @override
+  String get businessOrdersExpiryHint =>
+      'Примите или отклоните заказ в течение 15 минут. Потом он истекает, а товар возвращается в остаток.';
+
+  @override
+  String get businessOrdersLoadFailed =>
+      'Не удалось загрузить заказы. Попробуйте ещё раз.';
+
+  @override
+  String get businessOrdersDecisionFailed =>
+      'Не удалось изменить заказ. В списке показан его текущий статус.';
+
+  @override
+  String get checkoutServerOrderPlaced =>
+      'Заказ отправлен в магазин. Теперь он ждёт подтверждения магазина.';
 
   @override
   String get businessLiveCatalogForbidden =>

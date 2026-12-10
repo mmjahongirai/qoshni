@@ -116,6 +116,17 @@ prices lines from these rows. Render runs with the flag on (see `render.yaml`) s
 demo catalog was seeded. Remove the demo businesses before real
 merchants go live.
 
+### Owner order inbox
+
+The demo owner sees orders for each business in the app's business center
+(pick the business first; the owner has nine). The API is
+`GET /api/v1/business/onboarding/applications/{application_id}/orders`, with
+`POST …/orders/{order_id}/acceptance` and `…/rejection`. Accepting sells the
+held stock (on-hand and reserved both drop); rejecting returns it. An order
+nobody accepts within 15 minutes expires and its stock is released. To sign
+in as the owner without SMS, add `+998900000002` to
+`QOSHNI_AUTH_TEST_OTP_PHONES`.
+
 ## Known gaps before the web app can call this API
 
 - **CORS needs the frontend origins.** Set `QOSHNI_CORS_ALLOWED_ORIGINS`

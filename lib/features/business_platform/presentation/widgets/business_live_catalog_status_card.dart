@@ -4,6 +4,7 @@ import 'package:qoshni/core/theme/app_tokens.dart';
 import 'package:qoshni/core/widgets/app_surface_card.dart';
 import 'package:qoshni/di/injection.dart';
 import 'package:qoshni/features/business_platform/application/business_catalog_integration_controller.dart';
+import 'package:qoshni/features/business_platform/application/business_live_catalog_controller.dart';
 
 /// States whether the live owner catalog is linked. Sample profiles stay on
 /// the rest of the page and are not described as that catalog.
@@ -37,7 +38,9 @@ class _BusinessLiveCatalogStatusCardState
       builder: (context, _) {
         final message = switch (controller.blocker) {
           null when controller.phase == BusinessCatalogLinkPhase.ready =>
-            l10n.businessLiveCatalogReady(controller.applicationId!),
+            l10n.businessLiveCatalogLinkedTo(
+              controller.applicationTitle ?? controller.applicationId!,
+            ),
           BusinessCatalogLinkBlocker.apiNotConfigured =>
             l10n.businessLiveCatalogApiOff,
           BusinessCatalogLinkBlocker.signedOut =>
@@ -81,6 +84,35 @@ class _BusinessLiveCatalogStatusCardState
                         height: 1.35,
                       ),
                     ),
+                    if (controller.available.length > 1) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      DropdownButtonFormField<String>(
+                        key: const ValueKey('business-picker'),
+                        initialValue: controller.applicationId,
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          labelText: l10n.businessPickerLabel,
+                          isDense: true,
+                        ),
+                        items: [
+                          for (final summary in controller.available)
+                            DropdownMenuItem(
+                              value: summary.id,
+                              child: Text(
+                                summary.title,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                        ],
+                        onChanged: (id) {
+                          if (id == null) {
+                            return;
+                          }
+                          controller.select(id);
+                          getIt<BusinessLiveCatalogController>().load();
+                        },
+                      ),
+                    ],
                   ],
                 ),
               ),

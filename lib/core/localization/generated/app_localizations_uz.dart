@@ -1547,7 +1547,75 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get businessLiveCatalogAmbiguous =>
-      'Bir nechta tasdiqlangan ariza bor. Bittasi tanlanmaguncha jonli katalog ochilmaydi. Namuna profillar o‘rniga ishlatilmaydi.';
+      'Sizda bir nechta tasdiqlangan biznes bor. Katalog va buyurtmalarini boshqarish uchun pastdan bittasini tanlang.';
+
+  @override
+  String businessLiveCatalogLinkedTo(String title) {
+    return 'Tanlangan biznes: $title';
+  }
+
+  @override
+  String get businessPickerLabel => 'Biznes';
+
+  @override
+  String get businessOrdersTitle => 'Buyurtmalar';
+
+  @override
+  String get businessOrdersEmpty => 'Hozircha buyurtma yo‘q.';
+
+  @override
+  String get businessOrdersRefresh => 'Yangilash';
+
+  @override
+  String get businessOrdersAccept => 'Qabul qilish';
+
+  @override
+  String get businessOrdersReject => 'Rad etish';
+
+  @override
+  String businessOrdersTotal(String amount) {
+    return 'Jami: $amount so‘m';
+  }
+
+  @override
+  String businessOrdersLine(String title, int quantity) {
+    return '$title × $quantity';
+  }
+
+  @override
+  String get businessOrdersStatusPending => 'Javobingizni kutyapti';
+
+  @override
+  String get businessOrdersStatusAccepted => 'Qabul qilindi';
+
+  @override
+  String get businessOrdersStatusRejected => 'Rad etildi';
+
+  @override
+  String get businessOrdersStatusCancelled => 'Xaridor bekor qildi';
+
+  @override
+  String get businessOrdersStatusExpired =>
+      'Muddati o‘tdi — vaqtida qabul qilinmadi';
+
+  @override
+  String get businessOrdersStatusUnknown => 'Noma’lum holat';
+
+  @override
+  String get businessOrdersExpiryHint =>
+      '15 daqiqa ichida qabul qiling yoki rad eting. Keyin buyurtma muddati o‘tadi va mahsulot zaxiraga qaytadi.';
+
+  @override
+  String get businessOrdersLoadFailed =>
+      'Buyurtmalarni yuklab bo‘lmadi. Qayta urinib ko‘ring.';
+
+  @override
+  String get businessOrdersDecisionFailed =>
+      'Buyurtmani o‘zgartirib bo‘lmadi. Ro‘yxatda uning hozirgi holati ko‘rsatilgan.';
+
+  @override
+  String get checkoutServerOrderPlaced =>
+      'Buyurtma do‘konga yuborildi. Endi do‘kon uni qabul qilishini kutyapti.';
 
   @override
   String get businessLiveCatalogForbidden =>

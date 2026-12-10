@@ -151,6 +151,77 @@ def release_catalog_quantity(
     return result.rowcount == 1
 
 
+def consume_catalog_quantity(
+    session: Session,
+    *,
+    catalog_item_id: uuid.UUID,
+    quantity: int,
+) -> bool:
+    """Turn held units into sold units: reserved and on-hand both drop.
+
+    False when the balance does not hold ``quantity`` reserved units.
+    """
+    if quantity <= 0:
+        return False
+    now = datetime.now(UTC)
+    if _holds_row_lock(session):
+        balance = session.scalar(
+            select(ConsumerCatalogInventory)
+            .where(ConsumerCatalogInventory.catalog_item_id == catalog_item_id)
+            .with_for_update()
+        )
+        if (
+            balance is None
+            or balance.reserved_quantity < quantity
+            or balance.quantity_on_hand < quantity
+        ):
+            return False
+        balance.reserved_quantity -= quantity
+        balance.quantity_on_hand -= quantity
+        balance.updated_at = now
+        session.flush()
+        return True
+
+    result = session.execute(
+        update(ConsumerCatalogInventory)
+        .where(
+            ConsumerCatalogInventory.catalog_item_id == catalog_item_id,
+            ConsumerCatalogInventory.reserved_quantity >= quantity,
+            ConsumerCatalogInventory.quantity_on_hand >= quantity,
+        )
+        .values(
+            reserved_quantity=ConsumerCatalogInventory.reserved_quantity - quantity,
+            quantity_on_hand=ConsumerCatalogInventory.quantity_on_hand - quantity,
+            updated_at=now,
+        )
+    )
+    return result.rowcount == 1
+
+
+def consume_reservation_stock(
+    session: Session,
+    *,
+    business_stable_id: str,
+    catalog_item_stable_id: str,
+    quantity: int,
+) -> bool:
+    """Consume a hold's units from the item's balance. True if nothing is tracked."""
+    item = _find_catalog_item(
+        session,
+        SkuKey(
+            business_stable_id=business_stable_id,
+            catalog_item_stable_id=catalog_item_stable_id,
+        ),
+        active_only=False,
+    )
+    if item is None:
+        return True
+    balance = session.get(ConsumerCatalogInventory, item.id)
+    if balance is None:
+        return True
+    return consume_catalog_quantity(session, catalog_item_id=item.id, quantity=quantity)
+
+
 def release_reservation_stock(
     session: Session,
     *,
