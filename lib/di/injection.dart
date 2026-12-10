@@ -4,6 +4,7 @@ import 'package:qoshni/core/error/error_handler.dart';
 import 'package:qoshni/core/localization/locale_controller.dart';
 import 'package:qoshni/core/logging/app_logger.dart';
 import 'package:qoshni/core/network/api_client.dart';
+import 'package:qoshni/core/network/auth_refresh_interceptor.dart';
 import 'package:qoshni/core/network/network_info.dart';
 import 'package:qoshni/core/theme/theme_controller.dart';
 import 'package:qoshni/features/auth/data/auth_api_repository.dart';
@@ -764,12 +765,24 @@ Future<void> configureDependencies(AppConfig config) async {
       ),
     )
     ..registerLazySingleton<NetworkInfo>(UnimplementedNetworkInfo.new)
-    ..registerLazySingleton<ApiClient>(
-      () => ApiClient(
+    ..registerLazySingleton<ApiClient>(() {
+      final client = ApiClient(
         config: getIt<AppConfig>(),
         logger: getIt<AppLogger>(),
-      ),
-    )
+      );
+      client.dio.interceptors.insert(
+        0,
+        AuthRefreshInterceptor(
+          dio: client.dio,
+          refresh: () async {
+            final auth = getIt<AuthController>();
+            await auth.tryRefreshAccessToken();
+            return auth.accessToken;
+          },
+        ),
+      );
+      return client;
+    })
     ..registerLazySingleton<AuthCredentialStore>(InMemoryAuthCredentialStore.new)
     ..registerLazySingleton<AuthRepository>(
       () => AuthApiRepository(
