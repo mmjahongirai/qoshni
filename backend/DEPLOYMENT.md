@@ -144,13 +144,17 @@ This needs migration `b0a1f0200001` (`user_notifications` table). Run
 `alembic upgrade head` against the database **before** deploying this code:
 the order endpoints write to the table and fail without it.
 
+## API docs
+
+`/docs`, `/redoc` and `/openapi.json` are served only when
+`QOSHNI_ENVIRONMENT` is not `production`. On Render they return 404; run the
+backend locally to browse them.
+
 ## Known gaps before the web app can call this API
 
 - **CORS needs the frontend origins.** Set `QOSHNI_CORS_ALLOWED_ORIGINS`
   (and optionally the preview regex) to the Vercel domains before the web
   app calls the API.
-- **`/docs` and `/openapi.json` are public.** Decide whether to keep them in
-  production.
 - **Wallet and payment routes are mounted without a feature flag.** They need
   the Phase 19 tables; until migrations run they return server errors.
 - The frontend only calls the API when Vercel builds it with
