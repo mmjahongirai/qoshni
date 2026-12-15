@@ -80,6 +80,7 @@ import 'package:qoshni/features/business_platform/presentation/pages/business_fu
 import 'package:qoshni/features/business_platform/presentation/pages/business_catalog_service_detail_page.dart';
 import 'package:qoshni/features/business_platform/presentation/pages/business_catalog_service_editor_page.dart';
 import 'package:qoshni/features/wallet/presentation/pages/wallet_page.dart';
+import 'package:qoshni/features/orders/presentation/my_orders_page.dart';
 import 'package:qoshni/routing/route_paths.dart';
 
 /// Application router. Add feature routes here as modules are introduced.
@@ -286,6 +287,11 @@ class AppRouter {
                 const NotificationDispatchDiagnosticsPage(),
           ),
         ],
+      ),
+      GoRoute(
+        path: RoutePaths.myOrders,
+        name: RouteNames.myOrders,
+        builder: (context, state) => const MyOrdersPage(),
       ),
       GoRoute(
         path: RoutePaths.demoOrders,

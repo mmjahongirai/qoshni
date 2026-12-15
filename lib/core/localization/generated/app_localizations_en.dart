@@ -6763,4 +6763,119 @@ class AppLocalizationsEn extends AppLocalizations {
   String accountNotificationBody(String store, String amount) {
     return '$store · $amount so‘m';
   }
+
+  @override
+  String get myOrdersTitle => 'My orders';
+
+  @override
+  String get myOrdersProfileSubtitle => 'Orders you sent to stores';
+
+  @override
+  String get myOrdersEmptyTitle => 'No orders yet';
+
+  @override
+  String get myOrdersEmptyBody =>
+      'Orders you place appear here with their status.';
+
+  @override
+  String get myOrdersSignInRequired => 'Sign in to see your orders.';
+
+  @override
+  String get myOrdersSignIn => 'Sign in';
+
+  @override
+  String get myOrdersLoadFailed => 'Could not load your orders. Try again.';
+
+  @override
+  String get myOrdersRefresh => 'Refresh';
+
+  @override
+  String myOrdersReference(String ref) {
+    return 'Order #$ref';
+  }
+
+  @override
+  String myOrdersUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get myOrdersStoreFallback => 'Store';
+
+  @override
+  String get myOrdersStatusPending => 'Waiting for the store';
+
+  @override
+  String get myOrdersStatusAccepted => 'Accepted by the store';
+
+  @override
+  String get myOrdersStatusRejected => 'Rejected by the store';
+
+  @override
+  String get myOrdersStatusCancelled => 'Cancelled';
+
+  @override
+  String get myOrdersStatusExpired =>
+      'Expired — the store did not answer in time';
+
+  @override
+  String get myOrdersStatusUnknown => 'Unknown status';
+
+  @override
+  String get myOrdersCancel => 'Cancel order';
+
+  @override
+  String get myOrdersCancelConfirmTitle => 'Cancel this order?';
+
+  @override
+  String get myOrdersCancelConfirmBody =>
+      'The store will be told, and the items go back to its stock.';
+
+  @override
+  String get myOrdersCancelKeep => 'Keep order';
+
+  @override
+  String get myOrdersCancelFailed =>
+      'The order could not be cancelled. The list shows its current status.';
+
+  @override
+  String get accountDeleteTitle => 'Delete account';
+
+  @override
+  String get accountDeleteSubtitle =>
+      'Remove your phone number, profile and saved places';
+
+  @override
+  String get accountDeleteConfirmTitle => 'Delete your account?';
+
+  @override
+  String get accountDeleteConfirmBody =>
+      'This cannot be undone. Your phone number, profile, saved places and notifications are deleted, every device is signed out, and orders still waiting for a store are cancelled. Stores keep their record of completed orders without your number. You can sign up again with the same number later as a new account.';
+
+  @override
+  String get accountDeleteConfirmAction => 'Delete account';
+
+  @override
+  String get accountDeleteCancel => 'Cancel';
+
+  @override
+  String get accountDeleteDone => 'Your account was deleted.';
+
+  @override
+  String get accountDeleteFailed =>
+      'The account could not be deleted. Try again.';
+
+  @override
+  String get accountDeleteOwnsBusiness =>
+      'This account owns a business. Contact support to close it.';
+
+  @override
+  String get accountDeleteWalletNotEmpty =>
+      'This account still has money in its wallet. Contact support to close it.';
 }

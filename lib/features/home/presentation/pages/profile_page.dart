@@ -6,6 +6,7 @@ import 'package:qoshni/core/responsive/responsive_layout.dart';
 import 'package:qoshni/core/theme/theme_controller.dart';
 import 'package:qoshni/di/injection.dart';
 import 'package:qoshni/features/auth/presentation/auth_controller.dart';
+import 'package:qoshni/features/auth/presentation/delete_account_tile.dart';
 import 'package:qoshni/features/home/presentation/favorites/favorites_controller.dart';
 import 'package:qoshni/features/home/presentation/orders/demo_order_controller.dart';
 import 'package:qoshni/core/theme/app_tokens.dart';
@@ -292,6 +293,7 @@ class _ProfileBody extends StatelessWidget {
                         title: Text(l10n.authSignOutAction),
                         onTap: authController.busy ? null : authController.signOut,
                       ),
+                      DeleteAccountTile(authController: authController),
                     ] else
                       ListTile(
                         contentPadding:
@@ -359,6 +361,18 @@ class _ProfileBody extends StatelessWidget {
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () =>
                           context.pushNamed(RouteNames.demoConversations),
+                    ),
+                    ListTile(
+                      contentPadding:
+                          const EdgeInsets.symmetric(horizontal: 8),
+                      leading: Icon(
+                        Icons.shopping_bag_outlined,
+                        color: colorScheme.primary,
+                      ),
+                      title: Text(l10n.myOrdersTitle),
+                      subtitle: Text(l10n.myOrdersProfileSubtitle),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => context.pushNamed(RouteNames.myOrders),
                     ),
                     ListTile(
                       contentPadding:

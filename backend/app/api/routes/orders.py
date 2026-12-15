@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Depends, Header
+from fastapi import APIRouter, Depends, Header, Query
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -17,12 +17,15 @@ from sqlalchemy.orm import Session
 from app.api.deps.access import get_current_principal
 from app.api.deps.checkout import get_consumer_catalog_authority
 from app.api.schemas.order_placement import (
+    BuyerOrderListResponse,
+    BuyerOrderView,
     OrderLineSnapshotView,
     OrderPlacementErrorResponse,
     PlaceOrderRequest,
     PlaceOrderResponse,
 )
 from app.core.database import get_db
+from app.db.models.business_onboarding import BusinessOnboardingApplication
 from app.services.auth.principal import AuthenticatedPrincipal
 from app.services.checkout.catalog_authority import ConsumerCatalogAuthority
 from app.services.checkout.checkout_quote_service import validate_quote_for_placement
@@ -39,12 +42,14 @@ from app.services.checkout.order_placement_service import (
 from app.services.checkout.sql_catalog_authority import SqlConsumerCatalogAuthority
 from app.services.checkout.sql_inventory import SqlCatalogInventoryService
 from app.services.checkout.sql_order_repository import (
+    BUYER_ORDER_LIST_MAX,
     SqlAlchemyOrderPlacementStore,
     SqlOrderLifecycleService,
     is_idempotency_unique_violation,
 )
 from app.services.checkout.order_placement_store import IdempotencyScope
 from app.services.checkout.reservation_maintenance import sweep_stale_reservations
+from app.services.search_discovery.stable_ids import application_id_from_stable_id
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
@@ -290,3 +295,106 @@ def post_cancel_order(
             for line in record.lines
         ],
     )
+
+
+def _business_names(session: Session, records) -> dict[str, str]:
+    """Shop names for the business stable ids in these orders (one query)."""
+    ids: dict[uuid.UUID, str] = {}
+    for record in records:
+        for line in record.lines:
+            application_id = application_id_from_stable_id(line.business_stable_id)
+            if application_id is not None:
+                ids[application_id] = line.business_stable_id
+    if not ids:
+        return {}
+    rows = session.query(
+        BusinessOnboardingApplication.id,
+        BusinessOnboardingApplication.trade_display_name,
+        BusinessOnboardingApplication.legal_business_name,
+    ).filter(BusinessOnboardingApplication.id.in_(list(ids)))
+    names: dict[str, str] = {}
+    for application_id, trade_name, legal_name in rows:
+        name = trade_name or legal_name
+        if name:
+            names[ids[application_id]] = name
+    return names
+
+
+def _buyer_order_view(record, names: dict[str, str]) -> BuyerOrderView:
+    business_ids = {line.business_stable_id for line in record.lines}
+    display_name = None
+    if len(business_ids) == 1:
+        display_name = names.get(next(iter(business_ids)))
+    return BuyerOrderView(
+        order_id=record.order_id,
+        status=record.status,
+        payment_status=record.payment_status,
+        fulfillment_status=record.fulfillment_status,
+        currency_code=record.currency_code,
+        subtotal_minor=record.subtotal_minor,
+        total_minor=record.total_minor,
+        business_display_name=display_name,
+        created_at=record.created_at,
+        updated_at=record.updated_at,
+        lines=[
+            OrderLineSnapshotView(
+                business_stable_id=line.business_stable_id,
+                catalog_item_stable_id=line.catalog_item_stable_id,
+                title_snapshot=line.title_snapshot,
+                quantity=line.quantity,
+                unit_price_minor=line.unit_price_minor,
+                line_subtotal_minor=line.line_subtotal_minor,
+                currency_code=line.currency_code,
+            )
+            for line in record.lines
+        ],
+    )
+
+
+@router.get("", response_model=BuyerOrderListResponse)
+def get_my_orders(
+    limit: int = Query(default=50, ge=1, le=BUYER_ORDER_LIST_MAX),
+    session: Session = Depends(get_db),
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+) -> BuyerOrderListResponse:
+    """The signed-in buyer's orders, newest first.
+
+    Stale holds are expired first, so an order no shop answered in time
+    shows as ``expired`` rather than waiting forever.
+    """
+    sweep_stale_reservations(session, worker_id="buyer-order-list", record=False)
+    session.commit()
+    records = SqlOrderLifecycleService(session).list_buyer_orders(
+        buyer_user_id=principal.user_id,
+        limit=limit,
+    )
+    names = _business_names(session, records)
+    return BuyerOrderListResponse(orders=[_buyer_order_view(r, names) for r in records])
+
+
+@router.get(
+    "/{order_id}",
+    response_model=BuyerOrderView,
+    responses={404: {"model": OrderPlacementErrorResponse}},
+)
+def get_my_order(
+    order_id: uuid.UUID,
+    session: Session = Depends(get_db),
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+) -> BuyerOrderView | JSONResponse:
+    """One of the buyer's own orders; another buyer's order is reported as not found."""
+    sweep_stale_reservations(session, worker_id="buyer-order-detail", record=False)
+    session.commit()
+    record = SqlOrderLifecycleService(session).get_buyer_order(
+        buyer_user_id=principal.user_id,
+        order_id=order_id,
+    )
+    if record is None:
+        return JSONResponse(
+            status_code=404,
+            content=OrderPlacementErrorResponse(
+                code="not_found",
+                message="Order not found.",
+            ).model_dump(),
+        )
+    return _buyer_order_view(record, _business_names(session, [record]))

@@ -6683,4 +6683,120 @@ class AppLocalizationsRu extends AppLocalizations {
   String accountNotificationBody(String store, String amount) {
     return '$store · $amount сум';
   }
+
+  @override
+  String get myOrdersTitle => 'Мои заказы';
+
+  @override
+  String get myOrdersProfileSubtitle => 'Заказы, отправленные в магазины';
+
+  @override
+  String get myOrdersEmptyTitle => 'Заказов пока нет';
+
+  @override
+  String get myOrdersEmptyBody =>
+      'Ваши заказы появятся здесь вместе со статусом.';
+
+  @override
+  String get myOrdersSignInRequired => 'Войдите, чтобы увидеть свои заказы.';
+
+  @override
+  String get myOrdersSignIn => 'Войти';
+
+  @override
+  String get myOrdersLoadFailed =>
+      'Не удалось загрузить заказы. Попробуйте ещё раз.';
+
+  @override
+  String get myOrdersRefresh => 'Обновить';
+
+  @override
+  String myOrdersReference(String ref) {
+    return 'Заказ #$ref';
+  }
+
+  @override
+  String myOrdersUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count товаров',
+      few: '$count товара',
+      one: '$count товар',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get myOrdersStoreFallback => 'Магазин';
+
+  @override
+  String get myOrdersStatusPending => 'Ждёт ответа магазина';
+
+  @override
+  String get myOrdersStatusAccepted => 'Принят магазином';
+
+  @override
+  String get myOrdersStatusRejected => 'Отклонён магазином';
+
+  @override
+  String get myOrdersStatusCancelled => 'Отменён';
+
+  @override
+  String get myOrdersStatusExpired => 'Истёк — магазин не ответил вовремя';
+
+  @override
+  String get myOrdersStatusUnknown => 'Неизвестный статус';
+
+  @override
+  String get myOrdersCancel => 'Отменить заказ';
+
+  @override
+  String get myOrdersCancelConfirmTitle => 'Отменить этот заказ?';
+
+  @override
+  String get myOrdersCancelConfirmBody =>
+      'Магазин получит уведомление, товары вернутся на склад.';
+
+  @override
+  String get myOrdersCancelKeep => 'Оставить';
+
+  @override
+  String get myOrdersCancelFailed =>
+      'Не удалось отменить заказ. В списке показан его текущий статус.';
+
+  @override
+  String get accountDeleteTitle => 'Удалить аккаунт';
+
+  @override
+  String get accountDeleteSubtitle =>
+      'Удалить номер телефона, профиль и сохранённые адреса';
+
+  @override
+  String get accountDeleteConfirmTitle => 'Удалить аккаунт?';
+
+  @override
+  String get accountDeleteConfirmBody =>
+      'Это действие нельзя отменить. Номер телефона, профиль, сохранённые адреса и уведомления будут удалены, все устройства выйдут из аккаунта, а заказы, ожидающие ответа магазина, будут отменены. У магазинов останется запись о завершённых заказах без вашего номера. Позже вы можете зарегистрироваться с тем же номером как новый пользователь.';
+
+  @override
+  String get accountDeleteConfirmAction => 'Удалить аккаунт';
+
+  @override
+  String get accountDeleteCancel => 'Отмена';
+
+  @override
+  String get accountDeleteDone => 'Ваш аккаунт удалён.';
+
+  @override
+  String get accountDeleteFailed =>
+      'Не удалось удалить аккаунт. Попробуйте ещё раз.';
+
+  @override
+  String get accountDeleteOwnsBusiness =>
+      'К этому аккаунту привязан бизнес. Чтобы закрыть его, обратитесь в поддержку.';
+
+  @override
+  String get accountDeleteWalletNotEmpty =>
+      'В кошельке ещё есть деньги. Чтобы закрыть аккаунт, обратитесь в поддержку.';
 }

@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Header, Response
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.api.deps.access import get_current_principal
@@ -18,6 +19,7 @@ from app.api.schemas.profile import (
 from app.domain.profile import SupportedLocale
 from app.core.database import get_db
 from app.db.models.profile import UserPreferences, UserProfile
+from app.services.auth.account_deletion import AccountDeletionOutcome, delete_account
 from app.services.auth.principal import AuthenticatedPrincipal
 from app.services.profile.profile_service import (
     ProfileServiceError,
@@ -104,3 +106,58 @@ def patch_preferences(
         return profile_error_response(result)
     db.commit()
     return _preferences_view(result)
+
+
+class AccountDeletionErrorDetail(BaseModel):
+    code: str
+    message: str
+
+
+class AccountDeletionErrorResponse(BaseModel):
+    error: AccountDeletionErrorDetail
+
+
+_DELETION_REFUSALS = {
+    AccountDeletionOutcome.OWNS_BUSINESS: (
+        409,
+        "This account owns a business. Contact support to close it.",
+    ),
+    AccountDeletionOutcome.WALLET_NOT_EMPTY: (
+        409,
+        "This account still has money in its wallet. Contact support to close it.",
+    ),
+    AccountDeletionOutcome.NOT_FOUND: (404, "Account not found."),
+}
+
+
+@router.delete(
+    "",
+    status_code=204,
+    responses={
+        204: {"description": "Account deleted (anonymised); all sessions revoked."},
+        404: {"model": AccountDeletionErrorResponse},
+        409: {"model": AccountDeletionErrorResponse},
+    },
+)
+def delete_my_account(
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    session: Session = Depends(get_db),
+    x_correlation_id: str | None = Header(default=None, alias="X-Correlation-ID"),
+) -> Response:
+    """Delete the signed-in account. Required by the App Store and Google Play."""
+    result = delete_account(
+        session,
+        user_id=principal.user_id,
+        correlation_id=x_correlation_id,
+    )
+    if result.outcome != AccountDeletionOutcome.DELETED:
+        session.rollback()
+        status_code, message = _DELETION_REFUSALS[result.outcome]
+        return JSONResponse(
+            status_code=status_code,
+            content=AccountDeletionErrorResponse(
+                error=AccountDeletionErrorDetail(code=result.outcome.value, message=message),
+            ).model_dump(),
+        )
+    session.commit()
+    return Response(status_code=204)

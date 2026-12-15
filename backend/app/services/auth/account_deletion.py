@@ -1,0 +1,141 @@
+"""Self-service account deletion (App Store / Google Play requirement).
+
+The user row is not hard-deleted: orders, payments and audit rows point at it
+and a shop keeps its own sales history. Instead the account is anonymised:
+
+* the phone number is replaced by a random tombstone, so the number is freed
+  and signing in with it later starts a brand-new account;
+* status becomes ``disabled`` and every session is revoked;
+* profile, preferences, saved places, notifications and pending OTP
+  challenges for the phone are deleted;
+* orders still waiting for the shop are cancelled, releasing their stock.
+
+Orders already decided keep their price snapshots for the shop's records but
+no longer link to a phone number.
+
+Business owners and accounts with money in a wallet are refused: those need
+a support-assisted closure (shop hand-over, payout), not a button.
+"""
+
+from __future__ import annotations
+
+import secrets
+import uuid
+from dataclasses import dataclass
+from enum import StrEnum
+
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session
+
+from app.db.models.business_onboarding import BusinessOnboardingApplication
+from app.db.models.consumer_orders import ConsumerOrder
+from app.db.models.identity import AuthSession, OtpChallenge, User
+from app.db.models.notifications import UserNotification
+from app.db.models.profile import UserPreferences, UserProfile
+from app.db.models.saved_places import UserSavedPlace
+from app.db.models.wallet import Wallet
+from app.domain.identity import AccountStatus, AuthAuditEventType, SessionRevocationReason
+from app.domain.order_lifecycle import ConsumerOrderStatus
+from app.domain.wallet import WalletOwnerType
+from app.services.auth.audit import record_auth_event
+from app.services.auth.time_utils import utc_now
+from app.services.checkout.sql_order_repository import SqlOrderLifecycleService
+
+
+class AccountDeletionOutcome(StrEnum):
+    DELETED = "deleted"
+    NOT_FOUND = "not_found"
+    OWNS_BUSINESS = "owns_business"
+    WALLET_NOT_EMPTY = "wallet_not_empty"
+
+
+@dataclass(frozen=True)
+class AccountDeletionResult:
+    outcome: AccountDeletionOutcome
+    cancelled_order_count: int = 0
+
+
+_TOMBSTONE_PREFIX = "x"
+
+
+def _phone_tombstone() -> str:
+    """A unique value that can never be a real E.164 number (no leading '+')."""
+    return _TOMBSTONE_PREFIX + secrets.token_hex(7)  # 15 chars, fits the column
+
+
+def delete_account(
+    session: Session,
+    *,
+    user_id: uuid.UUID,
+    correlation_id: str | None = None,
+) -> AccountDeletionResult:
+    """Anonymise the account. The caller commits on ``DELETED``."""
+    user = session.scalar(select(User).where(User.id == user_id).with_for_update())
+    if user is None:
+        return AccountDeletionResult(AccountDeletionOutcome.NOT_FOUND)
+
+    owns_business = session.scalar(
+        select(BusinessOnboardingApplication.id)
+        .where(BusinessOnboardingApplication.owner_user_id == user_id)
+        .limit(1)
+    )
+    if owns_business is not None:
+        return AccountDeletionResult(AccountDeletionOutcome.OWNS_BUSINESS)
+
+    wallets = session.scalars(
+        select(Wallet).where(
+            Wallet.owner_type == WalletOwnerType.USER.value,
+            Wallet.owner_id == user_id,
+        )
+    ).all()
+    if any(w.available_minor or w.hold_minor or w.pending_minor for w in wallets):
+        return AccountDeletionResult(AccountDeletionOutcome.WALLET_NOT_EMPTY)
+
+    lifecycle = SqlOrderLifecycleService(session)
+    pending_ids = session.scalars(
+        select(ConsumerOrder.id).where(
+            ConsumerOrder.buyer_user_id == user_id,
+            ConsumerOrder.status == ConsumerOrderStatus.PENDING_ACCEPTANCE.value,
+        )
+    ).all()
+    cancelled = 0
+    for order_id in pending_ids:
+        record = lifecycle.cancel_order(
+            buyer_user_id=user_id,
+            order_id=order_id,
+            reason="buyer_account_deleted",
+        )
+        if record is not None and record.status == ConsumerOrderStatus.CANCELLED:
+            cancelled += 1
+
+    now = utc_now()
+    for auth_session in session.scalars(
+        select(AuthSession).where(AuthSession.user_id == user_id, AuthSession.revoked_at.is_(None))
+    ):
+        auth_session.revoked_at = now
+        auth_session.revoked_reason = SessionRevocationReason.ACCOUNT_STATUS_CHANGE.value
+        record_auth_event(
+            session,
+            event_type=AuthAuditEventType.SESSION_REVOKED,
+            user_id=user_id,
+            target_type="auth_session",
+            target_id=auth_session.id,
+            correlation_id=correlation_id,
+            details={
+                "reason": SessionRevocationReason.ACCOUNT_STATUS_CHANGE.value,
+                "account_deleted": True,
+            },
+        )
+
+    phone = user.phone_e164
+    session.execute(delete(OtpChallenge).where(OtpChallenge.phone_e164 == phone))
+    session.execute(delete(UserProfile).where(UserProfile.user_id == user_id))
+    session.execute(delete(UserPreferences).where(UserPreferences.user_id == user_id))
+    session.execute(delete(UserSavedPlace).where(UserSavedPlace.user_id == user_id))
+    session.execute(delete(UserNotification).where(UserNotification.recipient_user_id == user_id))
+
+    user.phone_e164 = _phone_tombstone()
+    user.phone_verified_at = None
+    user.status = AccountStatus.DISABLED.value
+    session.flush()
+    return AccountDeletionResult(AccountDeletionOutcome.DELETED, cancelled_order_count=cancelled)

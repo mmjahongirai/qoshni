@@ -11,6 +11,7 @@ import 'package:qoshni/core/network/auth_refresh_interceptor.dart';
 import 'package:qoshni/core/network/network_info.dart';
 import 'package:qoshni/core/theme/theme_controller.dart';
 import 'package:qoshni/features/auth/data/auth_api_repository.dart';
+import 'package:qoshni/features/auth/data/account_deletion_repository.dart';
 import 'package:qoshni/features/auth/data/auth_credential_store.dart';
 import 'package:qoshni/features/auth/domain/auth_repository.dart';
 import 'package:qoshni/features/auth/presentation/auth_controller.dart';
@@ -133,6 +134,9 @@ import 'package:qoshni/features/auth/presentation/auth_controller.dart';
 import 'package:qoshni/features/home/presentation/cart/cart_controller.dart';
 import 'package:qoshni/features/home/presentation/favorites/favorites_controller.dart';
 import 'package:qoshni/features/home/presentation/orders/demo_order_controller.dart';
+import 'package:qoshni/features/orders/application/buyer_order_controller.dart';
+import 'package:qoshni/features/orders/data/buyer_order_api_repository.dart';
+import 'package:qoshni/features/orders/domain/buyer_order.dart';
 import 'package:qoshni/features/notifications/application/qoshni_notification_dispatch_coordinator.dart';
 import 'package:qoshni/features/notifications/data/in_memory_qoshni_notification_dispatch_audit_repository.dart';
 import 'package:qoshni/features/notifications/data/in_memory_qoshni_notification_template_repository.dart';
@@ -256,6 +260,15 @@ Future<void> configureDependencies(AppConfig config) async {
       ),
     )
     ..registerLazySingleton<DemoOrderController>(DemoOrderController.new)
+    ..registerLazySingleton<BuyerOrderRepository>(
+      () => BuyerOrderApiRepository(apiClient: getIt<ApiClient>()),
+    )
+    ..registerLazySingleton<BuyerOrderController>(
+      () => BuyerOrderController(
+        repository: getIt<BuyerOrderRepository>(),
+        accessToken: () => getIt<AuthController>().accessToken,
+      ),
+    )
     ..registerLazySingleton<QoshniNotificationRepository>(
       InMemoryQoshniNotificationRepository.new,
     )
@@ -795,7 +808,10 @@ Future<void> configureDependencies(AppConfig config) async {
       );
       return client;
     })
-    ..registerLazySingleton<AuthCredentialStore>(InMemoryAuthCredentialStore.new)
+    ..registerLazySingleton<AuthCredentialStore>(SecureAuthCredentialStore.new)
+    ..registerLazySingleton<AccountDeletionRepository>(
+      () => AccountDeletionApiRepository(apiClient: getIt<ApiClient>()),
+    )
     ..registerLazySingleton<AuthRepository>(
       () => AuthApiRepository(
         apiClient: getIt<ApiClient>(),
@@ -807,6 +823,7 @@ Future<void> configureDependencies(AppConfig config) async {
         repository: getIt<AuthRepository>(),
         credentialStore: getIt<AuthCredentialStore>(),
         config: getIt<AppConfig>(),
+        accountDeletion: getIt<AccountDeletionRepository>(),
       ),
     )
     ..registerLazySingleton<UserProfileRepository>(

@@ -6723,4 +6723,120 @@ class AppLocalizationsUz extends AppLocalizations {
   String accountNotificationBody(String store, String amount) {
     return '$store · $amount so‘m';
   }
+
+  @override
+  String get myOrdersTitle => 'Buyurtmalarim';
+
+  @override
+  String get myOrdersProfileSubtitle => 'Do‘konlarga yuborgan buyurtmalaringiz';
+
+  @override
+  String get myOrdersEmptyTitle => 'Hozircha buyurtma yo‘q';
+
+  @override
+  String get myOrdersEmptyBody =>
+      'Bergan buyurtmalaringiz holati bilan shu yerda ko‘rinadi.';
+
+  @override
+  String get myOrdersSignInRequired =>
+      'Buyurtmalaringizni ko‘rish uchun kiring.';
+
+  @override
+  String get myOrdersSignIn => 'Kirish';
+
+  @override
+  String get myOrdersLoadFailed =>
+      'Buyurtmalarni yuklab bo‘lmadi. Qayta urinib ko‘ring.';
+
+  @override
+  String get myOrdersRefresh => 'Yangilash';
+
+  @override
+  String myOrdersReference(String ref) {
+    return 'Buyurtma #$ref';
+  }
+
+  @override
+  String myOrdersUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ta mahsulot',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get myOrdersStoreFallback => 'Do‘kon';
+
+  @override
+  String get myOrdersStatusPending => 'Do‘kon javobini kutyapti';
+
+  @override
+  String get myOrdersStatusAccepted => 'Do‘kon qabul qildi';
+
+  @override
+  String get myOrdersStatusRejected => 'Do‘kon rad etdi';
+
+  @override
+  String get myOrdersStatusCancelled => 'Bekor qilindi';
+
+  @override
+  String get myOrdersStatusExpired =>
+      'Muddati o‘tdi — do‘kon vaqtida javob bermadi';
+
+  @override
+  String get myOrdersStatusUnknown => 'Noma’lum holat';
+
+  @override
+  String get myOrdersCancel => 'Buyurtmani bekor qilish';
+
+  @override
+  String get myOrdersCancelConfirmTitle => 'Buyurtma bekor qilinsinmi?';
+
+  @override
+  String get myOrdersCancelConfirmBody =>
+      'Do‘konga xabar boradi va mahsulotlar zaxiraga qaytadi.';
+
+  @override
+  String get myOrdersCancelKeep => 'Qoldirish';
+
+  @override
+  String get myOrdersCancelFailed =>
+      'Buyurtmani bekor qilib bo‘lmadi. Ro‘yxatda uning hozirgi holati ko‘rsatilgan.';
+
+  @override
+  String get accountDeleteTitle => 'Hisobni o‘chirish';
+
+  @override
+  String get accountDeleteSubtitle =>
+      'Telefon raqami, profil va saqlangan manzillarni o‘chirish';
+
+  @override
+  String get accountDeleteConfirmTitle => 'Hisob o‘chirilsinmi?';
+
+  @override
+  String get accountDeleteConfirmBody =>
+      'Buni qaytarib bo‘lmaydi. Telefon raqamingiz, profilingiz, saqlangan manzillar va xabarlar o‘chiriladi, barcha qurilmalardan chiqiladi, do‘kon javobini kutayotgan buyurtmalar bekor qilinadi. Do‘konlarda yakunlangan buyurtmalar yozuvi raqamingizsiz qoladi. Keyinroq shu raqam bilan yangi hisob ochishingiz mumkin.';
+
+  @override
+  String get accountDeleteConfirmAction => 'Hisobni o‘chirish';
+
+  @override
+  String get accountDeleteCancel => 'Bekor qilish';
+
+  @override
+  String get accountDeleteDone => 'Hisobingiz o‘chirildi.';
+
+  @override
+  String get accountDeleteFailed =>
+      'Hisobni o‘chirib bo‘lmadi. Qayta urinib ko‘ring.';
+
+  @override
+  String get accountDeleteOwnsBusiness =>
+      'Bu hisobga biznes biriktirilgan. Uni yopish uchun qo‘llab-quvvatlash xizmatiga murojaat qiling.';
+
+  @override
+  String get accountDeleteWalletNotEmpty =>
+      'Hamyonda hali pul bor. Hisobni yopish uchun qo‘llab-quvvatlash xizmatiga murojaat qiling.';
 }

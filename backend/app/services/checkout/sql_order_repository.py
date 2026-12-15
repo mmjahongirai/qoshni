@@ -223,6 +223,7 @@ class OrderAcceptanceResult:
 
 
 BUSINESS_ORDER_LIST_MAX = 100
+BUYER_ORDER_LIST_MAX = 100
 
 
 class SqlOrderLifecycleService:
@@ -434,6 +435,34 @@ class SqlOrderLifecycleService:
             .limit(bounded)
         ).all()
         return [_to_record(order) for order in orders]
+
+    def list_buyer_orders(
+        self,
+        *,
+        buyer_user_id: uuid.UUID,
+        limit: int = 50,
+    ) -> list[ConsumerOrderRecord]:
+        """The buyer's own orders, newest first."""
+        bounded = max(1, min(limit, BUYER_ORDER_LIST_MAX))
+        orders = self._session.scalars(
+            select(ConsumerOrder)
+            .where(ConsumerOrder.buyer_user_id == buyer_user_id)
+            .order_by(ConsumerOrder.created_at.desc(), ConsumerOrder.id)
+            .limit(bounded)
+        ).all()
+        return [_to_record(order) for order in orders]
+
+    def get_buyer_order(
+        self,
+        *,
+        buyer_user_id: uuid.UUID,
+        order_id: uuid.UUID,
+    ) -> ConsumerOrderRecord | None:
+        """One order, only if it belongs to this buyer."""
+        order = self._session.get(ConsumerOrder, order_id)
+        if order is None or order.buyer_user_id != buyer_user_id:
+            return None
+        return _to_record(order)
 
     def accept_order(
         self,
