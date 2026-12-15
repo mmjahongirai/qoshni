@@ -52,3 +52,23 @@ class PlaceOrderResponse(BaseModel):
 class OrderPlacementErrorResponse(BaseModel):
     code: str
     message: str
+
+
+class BuyerOrderView(BaseModel):
+    """One of the signed-in buyer's own orders (price snapshots, not live prices)."""
+
+    order_id: uuid.UUID
+    status: ConsumerOrderStatus
+    payment_status: ConsumerOrderPaymentStatus
+    fulfillment_status: ConsumerOrderFulfillmentStatus
+    currency_code: str
+    subtotal_minor: int
+    total_minor: int
+    business_display_name: str | None
+    created_at: datetime
+    updated_at: datetime
+    lines: list[OrderLineSnapshotView]
+
+
+class BuyerOrderListResponse(BaseModel):
+    orders: list[BuyerOrderView]

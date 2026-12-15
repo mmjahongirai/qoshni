@@ -1,0 +1,303 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:qoshni/core/localization/generated/app_localizations.dart';
+import 'package:qoshni/core/responsive/responsive_layout.dart';
+import 'package:qoshni/core/theme/app_tokens.dart';
+import 'package:qoshni/core/widgets/app_empty_state.dart';
+import 'package:qoshni/core/widgets/app_message_banner.dart';
+import 'package:qoshni/core/widgets/app_surface_card.dart';
+import 'package:qoshni/di/injection.dart';
+import 'package:qoshni/features/home/presentation/cart/cart_currency_format.dart';
+import 'package:qoshni/features/home/presentation/orders/demo_order_date_format.dart';
+import 'package:qoshni/features/orders/application/buyer_order_controller.dart';
+import 'package:qoshni/features/orders/domain/buyer_order.dart';
+import 'package:qoshni/routing/route_paths.dart';
+
+/// "My orders": the buyer's real orders from the server, newest first.
+class MyOrdersPage extends StatefulWidget {
+  const MyOrdersPage({super.key, this.controller});
+
+  /// Injected in tests; defaults to the app-wide controller.
+  final BuyerOrderController? controller;
+
+  @override
+  State<MyOrdersPage> createState() => _MyOrdersPageState();
+}
+
+class _MyOrdersPageState extends State<MyOrdersPage> {
+  late final BuyerOrderController _controller =
+      widget.controller ?? getIt<BuyerOrderController>();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _controller.load());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(
+        leading: BackButton(onPressed: () => context.pop()),
+        title: Text(l10n.myOrdersTitle),
+        actions: [
+          IconButton(
+            tooltip: l10n.myOrdersRefresh,
+            icon: const Icon(Icons.refresh_rounded),
+            onPressed: _controller.load,
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: ListenableBuilder(
+          listenable: _controller,
+          builder: (context, _) => ResponsiveLayout(
+            phone: _Body(maxWidth: 520, controller: _controller),
+            tablet: _Body(maxWidth: 760, controller: _controller),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Body extends StatelessWidget {
+  const _Body({required this.maxWidth, required this.controller});
+
+  final double maxWidth;
+  final BuyerOrderController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    if (!controller.isSignedIn) {
+      return Center(
+        child: AppEmptyState(
+          icon: Icons.lock_outline_rounded,
+          title: l10n.myOrdersTitle,
+          message: l10n.myOrdersSignInRequired,
+          action: FilledButton(
+            onPressed: () => context.pushNamed(RouteNames.authSignIn),
+            child: Text(l10n.myOrdersSignIn),
+          ),
+        ),
+      );
+    }
+    if (controller.loading && controller.orders.isEmpty) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (controller.failed && controller.orders.isEmpty) {
+      return Center(
+        child: AppEmptyState(
+          icon: Icons.cloud_off_rounded,
+          title: l10n.myOrdersTitle,
+          message: l10n.myOrdersLoadFailed,
+          action: FilledButton(
+            onPressed: controller.load,
+            child: Text(l10n.myOrdersRefresh),
+          ),
+        ),
+      );
+    }
+    if (controller.orders.isEmpty) {
+      return Center(
+        child: AppEmptyState(
+          icon: Icons.receipt_long_outlined,
+          title: l10n.myOrdersEmptyTitle,
+          message: l10n.myOrdersEmptyBody,
+          action: FilledButton(
+            onPressed: () => context.go(RoutePaths.home),
+            child: Text(l10n.cartBrowseHome),
+          ),
+        ),
+      );
+    }
+
+    final orders = controller.orders;
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: RefreshIndicator(
+          onRefresh: controller.load,
+          child: ListView(
+            padding: responsivePagePadding(context),
+            children: [
+              if (controller.cancelFailed) ...[
+                AppMessageBanner(
+                  icon: Icons.error_outline_rounded,
+                  tone: AppMessageTone.error,
+                  message: l10n.myOrdersCancelFailed,
+                ),
+                const SizedBox(height: 10),
+              ],
+              if (controller.failed) ...[
+                AppMessageBanner(
+                  icon: Icons.cloud_off_rounded,
+                  tone: AppMessageTone.error,
+                  message: l10n.myOrdersLoadFailed,
+                ),
+                const SizedBox(height: 10),
+              ],
+              for (final order in orders) ...[
+                _OrderCard(
+                  order: order,
+                  busy: controller.busy.contains(order.orderId),
+                  onCancel: () => _confirmCancel(context, order),
+                ),
+                const SizedBox(height: 10),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _confirmCancel(BuildContext context, BuyerOrder order) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.myOrdersCancelConfirmTitle),
+        content: Text(l10n.myOrdersCancelConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.myOrdersCancelKeep),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.myOrdersCancel),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await controller.cancel(order.orderId);
+    }
+  }
+}
+
+String myOrderStatusLabel(AppLocalizations l10n, BuyerOrderStatus status) {
+  return switch (status) {
+    BuyerOrderStatus.pendingAcceptance => l10n.myOrdersStatusPending,
+    BuyerOrderStatus.accepted => l10n.myOrdersStatusAccepted,
+    BuyerOrderStatus.rejected => l10n.myOrdersStatusRejected,
+    BuyerOrderStatus.cancelled => l10n.myOrdersStatusCancelled,
+    BuyerOrderStatus.expired => l10n.myOrdersStatusExpired,
+    BuyerOrderStatus.unknown => l10n.myOrdersStatusUnknown,
+  };
+}
+
+class _OrderCard extends StatelessWidget {
+  const _OrderCard({
+    required this.order,
+    required this.busy,
+    required this.onCancel,
+  });
+
+  final BuyerOrder order;
+  final bool busy;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final (chipBackground, chipForeground) = switch (order.status) {
+      BuyerOrderStatus.pendingAcceptance => (
+          scheme.tertiaryContainer,
+          scheme.onTertiaryContainer,
+        ),
+      BuyerOrderStatus.accepted => (
+          scheme.primaryContainer,
+          scheme.onPrimaryContainer,
+        ),
+      BuyerOrderStatus.rejected || BuyerOrderStatus.expired => (
+          scheme.errorContainer,
+          scheme.onErrorContainer,
+        ),
+      _ => (scheme.surfaceContainerHighest, scheme.onSurfaceVariant),
+    };
+
+    return AppSurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            order.businessName ?? l10n.myOrdersStoreFallback,
+            style: textTheme.titleMedium,
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(
+            '${l10n.myOrdersReference(order.shortReference)} · '
+            '${formatDemoOrderDateTime(context, order.createdAt)}',
+            style: textTheme.bodySmall,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          for (final line in order.lines)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.businessOrdersLine(line.title, line.quantity),
+                      style: textTheme.bodyMedium,
+                    ),
+                  ),
+                  Text(
+                    formatCartDemoMoney(l10n, line.lineSubtotalMinor),
+                    style: textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            '${l10n.myOrdersUnits(order.totalUnits)} · '
+            '${l10n.businessOrdersTotal(formatUzsGrouped(order.totalMinor, l10n.localeName))}',
+            style: textTheme.titleSmall,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xxs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: chipBackground,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    myOrderStatusLabel(l10n, order.status),
+                    style: textTheme.labelMedium?.copyWith(color: chipForeground),
+                  ),
+                ),
+              ),
+              const Spacer(),
+              if (order.status.canCancel)
+                busy
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : TextButton(
+                        onPressed: onCancel,
+                        child: Text(l10n.myOrdersCancel),
+                      ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

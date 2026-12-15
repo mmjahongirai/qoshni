@@ -11834,6 +11834,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{store} · {amount} so‘m'**
   String accountNotificationBody(String store, String amount);
+
+  /// No description provided for @myOrdersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My orders'**
+  String get myOrdersTitle;
+
+  /// No description provided for @myOrdersProfileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders you sent to stores'**
+  String get myOrdersProfileSubtitle;
+
+  /// No description provided for @myOrdersEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders yet'**
+  String get myOrdersEmptyTitle;
+
+  /// No description provided for @myOrdersEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders you place appear here with their status.'**
+  String get myOrdersEmptyBody;
+
+  /// No description provided for @myOrdersSignInRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see your orders.'**
+  String get myOrdersSignInRequired;
+
+  /// No description provided for @myOrdersSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get myOrdersSignIn;
+
+  /// No description provided for @myOrdersLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your orders. Try again.'**
+  String get myOrdersLoadFailed;
+
+  /// No description provided for @myOrdersRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get myOrdersRefresh;
+
+  /// No description provided for @myOrdersReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Order #{ref}'**
+  String myOrdersReference(String ref);
+
+  /// No description provided for @myOrdersUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String myOrdersUnits(int count);
+
+  /// No description provided for @myOrdersStoreFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Store'**
+  String get myOrdersStoreFallback;
+
+  /// No description provided for @myOrdersStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the store'**
+  String get myOrdersStatusPending;
+
+  /// No description provided for @myOrdersStatusAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted by the store'**
+  String get myOrdersStatusAccepted;
+
+  /// No description provided for @myOrdersStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected by the store'**
+  String get myOrdersStatusRejected;
+
+  /// No description provided for @myOrdersStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get myOrdersStatusCancelled;
+
+  /// No description provided for @myOrdersStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired — the store did not answer in time'**
+  String get myOrdersStatusExpired;
+
+  /// No description provided for @myOrdersStatusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown status'**
+  String get myOrdersStatusUnknown;
+
+  /// No description provided for @myOrdersCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel order'**
+  String get myOrdersCancel;
+
+  /// No description provided for @myOrdersCancelConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this order?'**
+  String get myOrdersCancelConfirmTitle;
+
+  /// No description provided for @myOrdersCancelConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The store will be told, and the items go back to its stock.'**
+  String get myOrdersCancelConfirmBody;
+
+  /// No description provided for @myOrdersCancelKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep order'**
+  String get myOrdersCancelKeep;
+
+  /// No description provided for @myOrdersCancelFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The order could not be cancelled. The list shows its current status.'**
+  String get myOrdersCancelFailed;
+
+  /// No description provided for @accountDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get accountDeleteTitle;
+
+  /// No description provided for @accountDeleteSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove your phone number, profile and saved places'**
+  String get accountDeleteSubtitle;
+
+  /// No description provided for @accountDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get accountDeleteConfirmTitle;
+
+  /// No description provided for @accountDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone. Your phone number, profile, saved places and notifications are deleted, every device is signed out, and orders still waiting for a store are cancelled. Stores keep their record of completed orders without your number. You can sign up again with the same number later as a new account.'**
+  String get accountDeleteConfirmBody;
+
+  /// No description provided for @accountDeleteConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get accountDeleteConfirmAction;
+
+  /// No description provided for @accountDeleteCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get accountDeleteCancel;
+
+  /// No description provided for @accountDeleteDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was deleted.'**
+  String get accountDeleteDone;
+
+  /// No description provided for @accountDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The account could not be deleted. Try again.'**
+  String get accountDeleteFailed;
+
+  /// No description provided for @accountDeleteOwnsBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'This account owns a business. Contact support to close it.'**
+  String get accountDeleteOwnsBusiness;
+
+  /// No description provided for @accountDeleteWalletNotEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This account still has money in its wallet. Contact support to close it.'**
+  String get accountDeleteWalletNotEmpty;
 }
 
 class _AppLocalizationsDelegate

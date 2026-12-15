@@ -9,6 +9,7 @@ import 'package:qoshni/core/mapbox/mapbox_initializer.dart';
 import 'package:qoshni/core/network/api_client.dart';
 import 'package:qoshni/core/network/backend_warmup.dart';
 import 'package:qoshni/di/injection.dart';
+import 'package:qoshni/features/auth/presentation/auth_controller.dart';
 
 Future<void> bootstrap(AppEnvironment environment) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,6 +29,9 @@ Future<void> bootstrap(AppEnvironment environment) async {
       logger: logger,
     ),
   );
+
+  // Sign back in with a session saved by an earlier run; never blocks startup.
+  unawaited(getIt<AuthController>().restoreSession());
 
   FlutterError.onError = (details) {
     logger.error(
