@@ -80,6 +80,26 @@ class Settings(BaseSettings):
             "instead of SMS (pre-launch testing, store review accounts). Empty disables it."
         ),
     )
+    otp_sms_provider: Literal["none", "eskiz"] = Field(
+        default="none",
+        description="SMS gateway for sign-in codes. 'none' sends nothing (only test numbers work).",
+    )
+    eskiz_base_url: str = Field(default="https://notify.eskiz.uz/api")
+    eskiz_email: str | None = Field(default=None, description="Eskiz account login.")
+    eskiz_password: SecretStr | None = Field(default=None, description="Eskiz account password.")
+    eskiz_sender: str = Field(
+        default="4546",
+        description="Eskiz 'from' value: the approved alpha sender name, or 4546 by default.",
+    )
+    eskiz_timeout_seconds: float = Field(default=15.0, ge=1.0, le=60.0)
+    otp_sms_template: str = Field(
+        default="QO'SHNI: kirish kodingiz {code}. Kodni hech kimga aytmang.",
+        max_length=320,
+        description=(
+            "Sign-in SMS text; must contain {code}. Eskiz sends only texts it has approved, "
+            "so this must match the template approved in the Eskiz cabinet exactly."
+        ),
+    )
     auth_test_otp_code: SecretStr | None = Field(
         default=None,
         description="Fixed OTP for the test numbers only. Never logged or returned.",
@@ -231,6 +251,20 @@ class Settings(BaseSettings):
                 "QOSHNI_AUTH_TEST_OTP_PHONES requires QOSHNI_AUTH_TEST_OTP_CODE with exactly "
                 "QOSHNI_AUTH_OTP_CODE_LENGTH digits.",
             )
+        return self
+
+    @model_validator(mode="after")
+    def validate_otp_sms_policy(self) -> "Settings":
+        if self.otp_sms_provider != "eskiz":
+            return self
+        if not self.eskiz_email or not self.eskiz_email.strip() or self.eskiz_password is None:
+            raise ValueError(
+                "QOSHNI_OTP_SMS_PROVIDER=eskiz requires QOSHNI_ESKIZ_EMAIL and QOSHNI_ESKIZ_PASSWORD.",
+            )
+        if self.otp_sms_template.count("{code}") != 1:
+            raise ValueError("QOSHNI_OTP_SMS_TEMPLATE must contain {code} exactly once.")
+        if not self.eskiz_base_url.startswith("https://"):
+            raise ValueError("QOSHNI_ESKIZ_BASE_URL must use https://.")
         return self
 
     @property

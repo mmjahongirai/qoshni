@@ -75,6 +75,26 @@ lock still apply to test numbers. Use these accounts for pre-launch testing and
 App Store / Play review only, keep no real data in them, and remove the
 variables (or rotate the code) once SMS is live.
 
+### SMS sign-in codes (Eskiz.uz)
+
+Off by default (`none`): only the test numbers above can sign in. To send real
+codes, set these on Render (secrets in the dashboard, never in `render.yaml`):
+
+| Variable | Secret | Notes |
+|---|---|---|
+| `QOSHNI_OTP_SMS_PROVIDER` | no | `eskiz` to send SMS; `none` (default) sends nothing. |
+| `QOSHNI_ESKIZ_EMAIL` | no | Eskiz cabinet login. Required with `eskiz`. |
+| `QOSHNI_ESKIZ_PASSWORD` | yes | Eskiz cabinet password. Required with `eskiz`. |
+| `QOSHNI_ESKIZ_SENDER` | no | `from` value: approved alpha name, or `4546` (default). |
+| `QOSHNI_OTP_SMS_TEMPLATE` | no | SMS text with `{code}` exactly once. Must match the template **approved in the Eskiz cabinet** character for character, or Eskiz refuses it. Default: `QO'SHNI: kirish kodingiz {code}. Kodni hech kimga aytmang.` |
+
+Before switching on: approve the template in Eskiz, top up the balance, then
+sign in once with a real (non-test) number. Only `+998` numbers are sent. A
+refused or failed send closes the challenge and the app shows "service
+unavailable"; the code, text, token and password are never logged. The process
+refuses to start if `eskiz` is set without credentials or with a template that
+lacks `{code}`.
+
 ### CORS (browser frontends)
 
 | Variable | Example | Notes |
