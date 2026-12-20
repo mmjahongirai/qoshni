@@ -1,3 +1,5 @@
+import 'package:qoshni/features/orders/domain/order_fulfillment.dart';
+
 /// Server status of a consumer order, as the owner inbox sees it.
 enum BusinessOrderStatus {
   pendingAcceptance('pending_acceptance'),
@@ -59,6 +61,7 @@ class BusinessOrder {
     required this.currencyCode,
     required this.createdAt,
     required this.lines,
+    this.fulfillment = OrderFulfillment.notStarted,
   });
 
   factory BusinessOrder.fromJson(Map<String, dynamic> json) {
@@ -66,6 +69,7 @@ class BusinessOrder {
     return BusinessOrder(
       orderId: json['order_id'] as String? ?? '',
       status: BusinessOrderStatus.fromWire(json['status']),
+      fulfillment: OrderFulfillment.fromWire(json['fulfillment_status']),
       totalMinor: (json['total_minor'] as num?)?.toInt() ?? 0,
       currencyCode: json['currency_code'] as String? ?? 'UZS',
       createdAt:
@@ -82,8 +86,17 @@ class BusinessOrder {
 
   final String orderId;
   final BusinessOrderStatus status;
+  final OrderFulfillment fulfillment;
   final int totalMinor;
   final String currencyCode;
   final DateTime createdAt;
   final List<BusinessOrderLine> lines;
+
+  /// An accepted order the shop can say is waiting for pickup.
+  bool get canMarkReady =>
+      status == BusinessOrderStatus.accepted && fulfillment.canMarkReady;
+
+  /// An accepted order the shop can say was handed to the buyer.
+  bool get canHandOver =>
+      status == BusinessOrderStatus.accepted && fulfillment.canHandOver;
 }

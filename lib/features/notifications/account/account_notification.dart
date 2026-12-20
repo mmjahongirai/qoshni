@@ -5,6 +5,8 @@ enum AccountNotificationKind {
   orderAccepted('order_accepted'),
   orderRejected('order_rejected'),
   orderExpired('order_expired'),
+  orderReady('order_ready'),
+  orderFulfilled('order_fulfilled'),
   unknown('');
 
   const AccountNotificationKind(this.wire);

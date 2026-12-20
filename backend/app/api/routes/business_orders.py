@@ -26,6 +26,8 @@ from app.domain.order_lifecycle import (
 from app.services.checkout.reservation_maintenance import sweep_stale_reservations
 from app.services.checkout.sql_order_repository import (
     BUSINESS_ORDER_LIST_MAX,
+    FULFILLMENT_TARGETS,
+    FulfillmentUpdateOutcome,
     OrderAcceptanceOutcome,
     OrderRejectionOutcome,
     SqlOrderLifecycleService,
@@ -41,6 +43,12 @@ class OrderRejectionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     reason: str | None = Field(default=None, max_length=256)
+
+
+class FulfillmentUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    fulfillment_status: ConsumerOrderFulfillmentStatus
 
 
 class BusinessOrderView(BaseModel):
@@ -235,4 +243,56 @@ def post_reject_order(
     return _order_response(
         result.record,
         replay=result.outcome == OrderRejectionOutcome.REPLAY,
+    )
+
+
+@router.post(
+    "/{order_id}/fulfillment",
+    response_model=PlaceOrderResponse,
+    responses={
+        404: {"model": OrderPlacementErrorResponse},
+        409: {"model": OrderPlacementErrorResponse},
+        422: {"model": OrderPlacementErrorResponse},
+    },
+)
+def post_update_fulfillment(
+    application_id: uuid.UUID,
+    order_id: uuid.UUID,
+    body: FulfillmentUpdateRequest,
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    session: Session = Depends(get_db),
+) -> PlaceOrderResponse | JSONResponse:
+    """Mark an accepted order ready for pickup or handed over.
+
+    The buyer gets a notification for each step. Only ``ready`` and
+    ``fulfilled`` can be set here, and steps never go backwards.
+    """
+    if body.fulfillment_status not in FULFILLMENT_TARGETS:
+        return JSONResponse(
+            status_code=422,
+            content=OrderPlacementErrorResponse(
+                code="invalid_fulfillment_status",
+                message="Only ready or fulfilled can be set.",
+            ).model_dump(),
+        )
+    result = SqlOrderLifecycleService(session).update_fulfillment(
+        owner_user_id=principal.user_id,
+        business_application_id=application_id,
+        order_id=order_id,
+        target=body.fulfillment_status,
+    )
+    if result.record is None:
+        session.rollback()
+        missing = result.outcome == FulfillmentUpdateOutcome.NOT_FOUND
+        return JSONResponse(
+            status_code=404 if missing else 409,
+            content=OrderPlacementErrorResponse(
+                code=result.outcome.value,
+                message="Order not found." if missing else "This order cannot move to that step.",
+            ).model_dump(),
+        )
+    session.commit()
+    return _order_response(
+        result.record,
+        replay=result.outcome == FulfillmentUpdateOutcome.REPLAY,
     )

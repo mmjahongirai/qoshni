@@ -1586,6 +1586,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get businessOrdersStatusAccepted => 'Принят';
 
   @override
+  String get businessOrdersStatusReady => 'Готов к выдаче';
+
+  @override
+  String get businessOrdersStatusFulfilled => 'Выдан';
+
+  @override
+  String get businessOrdersMarkReady => 'Готов';
+
+  @override
+  String get businessOrdersMarkHandedOver => 'Выдан';
+
+  @override
   String get businessOrdersStatusRejected => 'Отклонён';
 
   @override
@@ -6674,6 +6686,12 @@ class AppLocalizationsRu extends AppLocalizations {
       'Срок заказа истёк — магазин не ответил вовремя';
 
   @override
+  String get accountNotificationOrderReady => 'Ваш заказ готов — можно забрать';
+
+  @override
+  String get accountNotificationOrderFulfilled => 'Заказ выдан. Спасибо!';
+
+  @override
   String get accountNotificationOrderUpdated => 'Обновление заказа';
 
   @override
@@ -6735,6 +6753,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get myOrdersStatusAccepted => 'Принят магазином';
+
+  @override
+  String get myOrdersStatusReady => 'Готов — можно забрать';
+
+  @override
+  String get myOrdersStatusFulfilled => 'Получен';
 
   @override
   String get myOrdersStatusRejected => 'Отклонён магазином';

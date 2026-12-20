@@ -6,8 +6,10 @@ import 'package:qoshni/core/widgets/app_surface_card.dart';
 import 'package:qoshni/di/injection.dart';
 import 'package:qoshni/features/business_platform/application/business_order_inbox_controller.dart';
 import 'package:qoshni/features/business_platform/domain/business_orders/business_order.dart';
+import 'package:qoshni/features/orders/domain/order_fulfillment.dart';
 
-/// Server orders for the linked business, with accept and reject.
+/// Server orders for the linked business: accept or reject, then mark an
+/// accepted order ready for pickup and handed over.
 ///
 /// Hidden until a verified business is linked. Reloads when the owner picks
 /// another business.
@@ -122,6 +124,8 @@ class _BusinessOrderInboxSectionState extends State<BusinessOrderInboxSection> {
                     busy: _inbox.busy.contains(order.orderId),
                     onAccept: () => _inbox.accept(order.orderId),
                     onReject: () => _inbox.reject(order.orderId),
+                    onReady: () => _inbox.markReady(order.orderId),
+                    onHandOver: () => _inbox.markHandedOver(order.orderId),
                   ),
             ],
           ),
@@ -137,14 +141,24 @@ class _OrderTile extends StatelessWidget {
     required this.busy,
     required this.onAccept,
     required this.onReject,
+    required this.onReady,
+    required this.onHandOver,
   });
 
   final BusinessOrder order;
   final bool busy;
   final VoidCallback onAccept;
   final VoidCallback onReject;
+  final VoidCallback onReady;
+  final VoidCallback onHandOver;
 
   String _status(AppLocalizations l10n) => switch (order.status) {
+        BusinessOrderStatus.accepted
+            when order.fulfillment == OrderFulfillment.ready =>
+          l10n.businessOrdersStatusReady,
+        BusinessOrderStatus.accepted
+            when order.fulfillment == OrderFulfillment.fulfilled =>
+          l10n.businessOrdersStatusFulfilled,
         BusinessOrderStatus.pendingAcceptance =>
           l10n.businessOrdersStatusPending,
         BusinessOrderStatus.accepted => l10n.businessOrdersStatusAccepted,
@@ -218,6 +232,30 @@ class _OrderTile extends StatelessWidget {
                     key: ValueKey('business-order-reject-${order.orderId}'),
                     onPressed: busy ? null : onReject,
                     child: Text(l10n.businessOrdersReject),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (order.canHandOver) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                if (order.canMarkReady) ...[
+                  Expanded(
+                    child: OutlinedButton(
+                      key: ValueKey('business-order-ready-${order.orderId}'),
+                      onPressed: busy ? null : onReady,
+                      child: Text(l10n.businessOrdersMarkReady),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                ],
+                Expanded(
+                  child: FilledButton(
+                    key: ValueKey('business-order-handover-${order.orderId}'),
+                    onPressed: busy ? null : onHandOver,
+                    child: Text(l10n.businessOrdersMarkHandedOver),
                   ),
                 ),
               ],

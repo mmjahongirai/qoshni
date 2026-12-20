@@ -11,6 +11,7 @@ import 'package:qoshni/features/home/presentation/cart/cart_currency_format.dart
 import 'package:qoshni/features/home/presentation/orders/demo_order_date_format.dart';
 import 'package:qoshni/features/orders/application/buyer_order_controller.dart';
 import 'package:qoshni/features/orders/domain/buyer_order.dart';
+import 'package:qoshni/features/orders/domain/order_fulfillment.dart';
 import 'package:qoshni/routing/route_paths.dart';
 
 /// "My orders": the buyer's real orders from the server, newest first.
@@ -181,6 +182,24 @@ class _Body extends StatelessWidget {
   }
 }
 
+/// Status shown on an order card. An accepted order shows how far the shop
+/// got with it once that is past "accepted".
+String myOrderDisplayLabel(AppLocalizations l10n, BuyerOrder order) {
+  if (order.status == BuyerOrderStatus.accepted) {
+    switch (order.fulfillment) {
+      case OrderFulfillment.ready:
+        return l10n.myOrdersStatusReady;
+      case OrderFulfillment.fulfilled:
+        return l10n.myOrdersStatusFulfilled;
+      case OrderFulfillment.notStarted ||
+            OrderFulfillment.inProgress ||
+            OrderFulfillment.unknown:
+        break;
+    }
+  }
+  return myOrderStatusLabel(l10n, order.status);
+}
+
 String myOrderStatusLabel(AppLocalizations l10n, BuyerOrderStatus status) {
   return switch (status) {
     BuyerOrderStatus.pendingAcceptance => l10n.myOrdersStatusPending,
@@ -277,7 +296,7 @@ class _OrderCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    myOrderStatusLabel(l10n, order.status),
+                    myOrderDisplayLabel(l10n, order),
                     style: textTheme.labelMedium?.copyWith(color: chipForeground),
                   ),
                 ),

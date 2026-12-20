@@ -1589,6 +1589,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get businessOrdersStatusAccepted => 'Accepted';
 
   @override
+  String get businessOrdersStatusReady => 'Ready for pickup';
+
+  @override
+  String get businessOrdersStatusFulfilled => 'Handed over';
+
+  @override
+  String get businessOrdersMarkReady => 'Ready';
+
+  @override
+  String get businessOrdersMarkHandedOver => 'Handed over';
+
+  @override
   String get businessOrdersStatusRejected => 'Rejected';
 
   @override
@@ -6754,6 +6766,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your order expired — the store did not answer in time';
 
   @override
+  String get accountNotificationOrderReady =>
+      'Your order is ready — you can pick it up';
+
+  @override
+  String get accountNotificationOrderFulfilled =>
+      'Your order was handed over. Thank you!';
+
+  @override
   String get accountNotificationOrderUpdated => 'Order update';
 
   @override
@@ -6813,6 +6833,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myOrdersStatusAccepted => 'Accepted by the store';
+
+  @override
+  String get myOrdersStatusReady => 'Ready — you can pick it up';
+
+  @override
+  String get myOrdersStatusFulfilled => 'Received';
 
   @override
   String get myOrdersStatusRejected => 'Rejected by the store';

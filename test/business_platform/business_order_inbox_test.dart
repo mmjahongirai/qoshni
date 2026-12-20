@@ -10,6 +10,7 @@ import 'package:qoshni/features/business_platform/domain/authoritative_catalog/a
 import 'package:qoshni/features/business_platform/domain/business_orders/business_order.dart';
 import 'package:qoshni/features/business_platform/domain/business_orders/business_order_repository.dart';
 import 'package:qoshni/features/business_platform/presentation/widgets/business_order_inbox_section.dart';
+import 'package:qoshni/features/orders/domain/order_fulfillment.dart';
 
 const _bakery = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const _cafe = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
@@ -47,9 +48,14 @@ class _NoCatalog implements AuthoritativeCatalogRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-BusinessOrder _order(BusinessOrderStatus status) => BusinessOrder(
+BusinessOrder _order(
+  BusinessOrderStatus status, {
+  OrderFulfillment fulfillment = OrderFulfillment.notStarted,
+}) =>
+    BusinessOrder(
       orderId: _orderId,
       status: status,
+      fulfillment: fulfillment,
       totalMinor: 16000,
       currencyCode: 'UZS',
       createdAt: DateTime(2026, 12, 10, 16, 5),
@@ -97,6 +103,23 @@ class _Orders implements BusinessOrderRepository {
     required String orderId,
   }) async =>
       _decide('reject', applicationId, BusinessOrderStatus.rejected);
+
+  @override
+  Future<BusinessOrder> updateFulfillment({
+    required String accessToken,
+    required String applicationId,
+    required String orderId,
+    required OrderFulfillment step,
+  }) async {
+    decisions.add('${step.wireValue}:$applicationId');
+    final failure = decisionFailure;
+    if (failure != null) {
+      throw failure;
+    }
+    final updated = _order(BusinessOrderStatus.accepted, fulfillment: step);
+    byBusiness[applicationId] = [updated];
+    return updated;
+  }
 
   BusinessOrder _decide(String what, String app, BusinessOrderStatus to) {
     decisions.add('$what:$app');
@@ -210,6 +233,56 @@ void main() {
       expect(inbox.orders.single.status, BusinessOrderStatus.expired);
       expect(orders.listCalls, [_bakery, _bakery]);
     });
+
+    test('accepted order moves to ready, then handed over', () async {
+      final integration = _integration(_twoBusinesses);
+      await integration.refresh();
+      integration.select(_bakery);
+      final orders = _Orders();
+      orders.byBusiness[_bakery] = [_order(BusinessOrderStatus.accepted)];
+      final inbox = BusinessOrderInboxController(integration: integration, repository: orders);
+      await inbox.load();
+      expect(inbox.orders.single.canMarkReady, isTrue);
+
+      expect(await inbox.markReady(_orderId), isTrue);
+      expect(inbox.orders.single.fulfillment, OrderFulfillment.ready);
+      expect(inbox.orders.single.canMarkReady, isFalse);
+      expect(inbox.orders.single.canHandOver, isTrue);
+
+      expect(await inbox.markHandedOver(_orderId), isTrue);
+      expect(inbox.orders.single.fulfillment, OrderFulfillment.fulfilled);
+      expect(inbox.orders.single.canHandOver, isFalse);
+      expect(orders.decisions, ['ready:$_bakery', 'fulfilled:$_bakery']);
+    });
+
+    test('waiting or closed orders offer no fulfillment steps', () {
+      for (final status in [
+        BusinessOrderStatus.pendingAcceptance,
+        BusinessOrderStatus.rejected,
+        BusinessOrderStatus.cancelled,
+        BusinessOrderStatus.expired,
+      ]) {
+        expect(_order(status).canMarkReady, isFalse, reason: status.name);
+        expect(_order(status).canHandOver, isFalse, reason: status.name);
+      }
+    });
+
+    test('order json carries the fulfillment step', () {
+      final order = BusinessOrder.fromJson({
+        'order_id': _orderId,
+        'status': 'accepted',
+        'fulfillment_status': 'ready',
+        'total_minor': 1,
+        'currency_code': 'UZS',
+        'created_at': '2026-12-10T11:05:00Z',
+        'lines': const [],
+      });
+      expect(order.fulfillment, OrderFulfillment.ready);
+      expect(
+        BusinessOrder.fromJson({'fulfillment_status': 'teleported'}).fulfillment,
+        OrderFulfillment.unknown,
+      );
+    });
   });
 
   testWidgets('owner accepts a waiting order from the inbox', (tester) async {
@@ -240,6 +313,16 @@ void main() {
 
     expect(find.text('Accepted'), findsOneWidget);
     expect(find.byKey(const ValueKey('business-order-accept-$_orderId')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('business-order-ready-$_orderId')));
+    await tester.pumpAndSettle();
+    expect(find.text('Ready for pickup'), findsOneWidget);
+    expect(find.byKey(const ValueKey('business-order-ready-$_orderId')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('business-order-handover-$_orderId')));
+    await tester.pumpAndSettle();
+    expect(find.text('Handed over'), findsOneWidget);
+    expect(find.byKey(const ValueKey('business-order-handover-$_orderId')), findsNothing);
 
     integration.select(_cafe);
     await tester.pumpAndSettle();

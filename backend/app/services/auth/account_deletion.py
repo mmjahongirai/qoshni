@@ -6,8 +6,8 @@ and a shop keeps its own sales history. Instead the account is anonymised:
 * the phone number is replaced by a random tombstone, so the number is freed
   and signing in with it later starts a brand-new account;
 * status becomes ``disabled`` and every session is revoked;
-* profile, preferences, saved places, notifications and pending OTP
-  challenges for the phone are deleted;
+* profile, preferences, saved places, notifications, push device tokens
+  and pending OTP challenges for the phone are deleted;
 * orders still waiting for the shop are cancelled, releasing their stock.
 
 Orders already decided keep their price snapshots for the shop's records but
@@ -32,6 +32,7 @@ from app.db.models.consumer_orders import ConsumerOrder
 from app.db.models.identity import AuthSession, OtpChallenge, User
 from app.db.models.notifications import UserNotification
 from app.db.models.profile import UserPreferences, UserProfile
+from app.db.models.push_devices import PushDeviceToken
 from app.db.models.saved_places import UserSavedPlace
 from app.db.models.wallet import Wallet
 from app.domain.identity import AccountStatus, AuthAuditEventType, SessionRevocationReason
@@ -133,6 +134,7 @@ def delete_account(
     session.execute(delete(UserPreferences).where(UserPreferences.user_id == user_id))
     session.execute(delete(UserSavedPlace).where(UserSavedPlace.user_id == user_id))
     session.execute(delete(UserNotification).where(UserNotification.recipient_user_id == user_id))
+    session.execute(delete(PushDeviceToken).where(PushDeviceToken.user_id == user_id))
 
     user.phone_e164 = _phone_tombstone()
     user.phone_verified_at = None
