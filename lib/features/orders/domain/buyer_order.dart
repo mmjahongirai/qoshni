@@ -1,3 +1,5 @@
+import 'package:qoshni/features/orders/domain/order_fulfillment.dart';
+
 /// Server status of one of the buyer's own orders.
 enum BuyerOrderStatus {
   pendingAcceptance('pending_acceptance'),
@@ -58,6 +60,7 @@ class BuyerOrder {
     required this.createdAt,
     required this.lines,
     this.businessName,
+    this.fulfillment = OrderFulfillment.notStarted,
   });
 
   factory BuyerOrder.fromJson(Map<String, dynamic> json) {
@@ -65,6 +68,7 @@ class BuyerOrder {
     return BuyerOrder(
       orderId: json['order_id'] as String? ?? '',
       status: BuyerOrderStatus.fromWire(json['status']),
+      fulfillment: OrderFulfillment.fromWire(json['fulfillment_status']),
       totalMinor: (json['total_minor'] as num?)?.toInt() ?? 0,
       currencyCode: json['currency_code'] as String? ?? 'UZS',
       businessName: json['business_display_name'] as String?,
@@ -82,6 +86,7 @@ class BuyerOrder {
 
   final String orderId;
   final BuyerOrderStatus status;
+  final OrderFulfillment fulfillment;
   final int totalMinor;
   final String currencyCode;
   final String? businessName;

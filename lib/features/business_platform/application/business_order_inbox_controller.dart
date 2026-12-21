@@ -3,6 +3,7 @@ import 'package:qoshni/features/business_platform/application/business_catalog_i
 import 'package:qoshni/features/business_platform/domain/authoritative_catalog/authoritative_catalog.dart';
 import 'package:qoshni/features/business_platform/domain/business_orders/business_order.dart';
 import 'package:qoshni/features/business_platform/domain/business_orders/business_order_repository.dart';
+import 'package:qoshni/features/orders/domain/order_fulfillment.dart';
 
 /// Owner inbox for the business linked in [integration].
 ///
@@ -21,7 +22,7 @@ class BusinessOrderInboxController extends ChangeNotifier {
   List<BusinessOrder> orders = const [];
   AuthoritativeCatalogFailure? failure;
 
-  /// Order ids with an accept or reject request in flight.
+  /// Order ids with an accept, reject or fulfillment request in flight.
   final Set<String> busy = <String>{};
 
   /// Business the current [orders] belong to.
@@ -63,11 +64,46 @@ class BusinessOrderInboxController extends ChangeNotifier {
     }
   }
 
-  Future<bool> accept(String orderId) => _decide(orderId, accept: true);
+  Future<bool> accept(String orderId) => _act(
+        orderId,
+        (token, applicationId) => repository.acceptOrder(
+          accessToken: token,
+          applicationId: applicationId,
+          orderId: orderId,
+        ),
+      );
 
-  Future<bool> reject(String orderId) => _decide(orderId, accept: false);
+  Future<bool> reject(String orderId) => _act(
+        orderId,
+        (token, applicationId) => repository.rejectOrder(
+          accessToken: token,
+          applicationId: applicationId,
+          orderId: orderId,
+        ),
+      );
 
-  Future<bool> _decide(String orderId, {required bool accept}) async {
+  /// Tell the buyer the order is waiting for pickup.
+  Future<bool> markReady(String orderId) =>
+      _setFulfillment(orderId, OrderFulfillment.ready);
+
+  /// Record that the buyer received the order.
+  Future<bool> markHandedOver(String orderId) =>
+      _setFulfillment(orderId, OrderFulfillment.fulfilled);
+
+  Future<bool> _setFulfillment(String orderId, OrderFulfillment step) => _act(
+        orderId,
+        (token, applicationId) => repository.updateFulfillment(
+          accessToken: token,
+          applicationId: applicationId,
+          orderId: orderId,
+          step: step,
+        ),
+      );
+
+  Future<bool> _act(
+    String orderId,
+    Future<BusinessOrder> Function(String token, String applicationId) send,
+  ) async {
     final token = integration.accessTokenReader.accessToken;
     final applicationId = loadedApplicationId;
     if (token == null || applicationId == null || busy.contains(orderId)) {
@@ -77,23 +113,14 @@ class BusinessOrderInboxController extends ChangeNotifier {
     failure = null;
     notifyListeners();
     try {
-      final updated = accept
-          ? await repository.acceptOrder(
-              accessToken: token,
-              applicationId: applicationId,
-              orderId: orderId,
-            )
-          : await repository.rejectOrder(
-              accessToken: token,
-              applicationId: applicationId,
-              orderId: orderId,
-            );
+      final updated = await send(token, applicationId);
       orders = [
         for (final order in orders)
           if (order.orderId == orderId)
             BusinessOrder(
               orderId: order.orderId,
               status: updated.status,
+              fulfillment: updated.fulfillment,
               totalMinor: updated.totalMinor,
               currencyCode: updated.currencyCode,
               createdAt: order.createdAt,

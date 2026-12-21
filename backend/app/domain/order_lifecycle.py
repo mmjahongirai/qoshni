@@ -20,6 +20,13 @@ class ConsumerOrderPaymentStatus(StrEnum):
 
 
 class ConsumerOrderFulfillmentStatus(StrEnum):
+    """Where an accepted order is on its way to the buyer.
+
+    ``ready`` means the shop has the order waiting for pickup; ``fulfilled``
+    means it was handed over. Only accepted orders move past ``not_started``.
+    """
+
     NOT_STARTED = "not_started"
     IN_PROGRESS = "in_progress"
+    READY = "ready"
     FULFILLED = "fulfilled"

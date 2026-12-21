@@ -13,6 +13,8 @@ class NotificationKind(StrEnum):
     ORDER_ACCEPTED = "order_accepted"
     ORDER_REJECTED = "order_rejected"
     ORDER_EXPIRED = "order_expired"
+    ORDER_READY = "order_ready"
+    ORDER_FULFILLED = "order_fulfilled"
 
 
 NOTIFICATION_KINDS: tuple[str, ...] = tuple(kind.value for kind in NotificationKind)

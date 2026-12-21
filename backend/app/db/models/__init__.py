@@ -7,6 +7,7 @@ from app.db.models.business_onboarding import (
     BusinessOnboardingDocument,
 )
 from app.db.models.notifications import UserNotification
+from app.db.models.push_devices import PushDeviceToken
 from app.db.models.identity import AuthAuditEvent, AuthSession, OtpChallenge, User
 from app.db.models.platform_roles import UserPlatformRoleAssignment
 from app.db.models.profile import UserPreferences, UserProfile
@@ -43,6 +44,7 @@ __all__ = [
     "BusinessOnboardingDocument",
     "OtpChallenge",
     "UserNotification",
+    "PushDeviceToken",
     "User",
     "UserPlatformRoleAssignment",
     "UserPreferences",

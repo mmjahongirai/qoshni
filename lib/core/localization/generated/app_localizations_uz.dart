@@ -1589,6 +1589,18 @@ class AppLocalizationsUz extends AppLocalizations {
   String get businessOrdersStatusAccepted => 'Qabul qilindi';
 
   @override
+  String get businessOrdersStatusReady => 'Olib ketishga tayyor';
+
+  @override
+  String get businessOrdersStatusFulfilled => 'Topshirildi';
+
+  @override
+  String get businessOrdersMarkReady => 'Tayyor';
+
+  @override
+  String get businessOrdersMarkHandedOver => 'Topshirildi';
+
+  @override
   String get businessOrdersStatusRejected => 'Rad etildi';
 
   @override
@@ -6714,6 +6726,14 @@ class AppLocalizationsUz extends AppLocalizations {
       'Buyurtma muddati o‘tdi — do‘kon vaqtida javob bermadi';
 
   @override
+  String get accountNotificationOrderReady =>
+      'Buyurtmangiz tayyor — olib ketishingiz mumkin';
+
+  @override
+  String get accountNotificationOrderFulfilled =>
+      'Buyurtma topshirildi. Rahmat!';
+
+  @override
   String get accountNotificationOrderUpdated => 'Buyurtma yangilandi';
 
   @override
@@ -6774,6 +6794,12 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get myOrdersStatusAccepted => 'Do‘kon qabul qildi';
+
+  @override
+  String get myOrdersStatusReady => 'Tayyor — olib ketishingiz mumkin';
+
+  @override
+  String get myOrdersStatusFulfilled => 'Qabul qilib olindi';
 
   @override
   String get myOrdersStatusRejected => 'Do‘kon rad etdi';

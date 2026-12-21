@@ -222,6 +222,44 @@ class OrderAcceptanceResult:
     record: ConsumerOrderRecord | None = None
 
 
+class FulfillmentUpdateOutcome(StrEnum):
+    UPDATED = "updated"
+    REPLAY = "replay"
+    NOT_FOUND = "not_found"
+    INVALID_TRANSITION = "invalid_transition"
+
+
+@dataclass(frozen=True, slots=True)
+class FulfillmentUpdateResult:
+    outcome: FulfillmentUpdateOutcome
+    record: ConsumerOrderRecord | None = None
+
+
+# Steps a shop may set by hand, and the steps each may follow. An order can be
+# handed over without first being marked ready (the buyer was already there).
+_FULFILLMENT_FROM: dict[ConsumerOrderFulfillmentStatus, frozenset[ConsumerOrderFulfillmentStatus]] = {
+    ConsumerOrderFulfillmentStatus.READY: frozenset(
+        {
+            ConsumerOrderFulfillmentStatus.NOT_STARTED,
+            ConsumerOrderFulfillmentStatus.IN_PROGRESS,
+        }
+    ),
+    ConsumerOrderFulfillmentStatus.FULFILLED: frozenset(
+        {
+            ConsumerOrderFulfillmentStatus.NOT_STARTED,
+            ConsumerOrderFulfillmentStatus.IN_PROGRESS,
+            ConsumerOrderFulfillmentStatus.READY,
+        }
+    ),
+}
+
+_FULFILLMENT_NOTICE = {
+    ConsumerOrderFulfillmentStatus.READY: NotificationKind.ORDER_READY,
+    ConsumerOrderFulfillmentStatus.FULFILLED: NotificationKind.ORDER_FULFILLED,
+}
+
+FULFILLMENT_TARGETS: tuple[ConsumerOrderFulfillmentStatus, ...] = tuple(_FULFILLMENT_FROM)
+
 BUSINESS_ORDER_LIST_MAX = 100
 BUYER_ORDER_LIST_MAX = 100
 
@@ -527,6 +565,79 @@ class SqlOrderLifecycleService:
         savepoint.commit()
         return OrderAcceptanceResult(
             outcome=OrderAcceptanceOutcome.ACCEPTED,
+            record=_to_record(order),
+        )
+
+    def update_fulfillment(
+        self,
+        *,
+        owner_user_id: uuid.UUID,
+        business_application_id: uuid.UUID,
+        order_id: uuid.UUID,
+        target: ConsumerOrderFulfillmentStatus,
+    ) -> FulfillmentUpdateResult:
+        """Mark an accepted order ``ready`` or ``fulfilled`` and tell the buyer.
+
+        Only the owner of the order's business may do this, and only after the
+        order was accepted. Steps never go backwards. Repeating the current
+        step returns the record without a second notification. The caller
+        commits a success and rolls back every other outcome.
+        """
+        allowed_from = _FULFILLMENT_FROM.get(target)
+        if allowed_from is None:
+            return FulfillmentUpdateResult(outcome=FulfillmentUpdateOutcome.INVALID_TRANSITION)
+        if self._owned_application(owner_user_id, business_application_id) is None:
+            return FulfillmentUpdateResult(outcome=FulfillmentUpdateOutcome.NOT_FOUND)
+        order = self._load_order(order_id)
+        if order is None or not order.items:
+            return FulfillmentUpdateResult(outcome=FulfillmentUpdateOutcome.NOT_FOUND)
+        expected_business = stable_id_for_application(business_application_id)
+        if any(item.business_stable_id != expected_business for item in order.items):
+            return FulfillmentUpdateResult(outcome=FulfillmentUpdateOutcome.NOT_FOUND)
+        if order.status != ConsumerOrderStatus.ACCEPTED.value:
+            return FulfillmentUpdateResult(outcome=FulfillmentUpdateOutcome.INVALID_TRANSITION)
+        current = ConsumerOrderFulfillmentStatus(order.fulfillment_status)
+        if current == target:
+            return FulfillmentUpdateResult(
+                outcome=FulfillmentUpdateOutcome.REPLAY,
+                record=_to_record(order),
+            )
+        if current not in allowed_from:
+            return FulfillmentUpdateResult(outcome=FulfillmentUpdateOutcome.INVALID_TRANSITION)
+        now = datetime.now(UTC)
+        savepoint = self._session.begin_nested()
+        claimed = self._session.execute(
+            update(ConsumerOrder)
+            .where(
+                ConsumerOrder.id == order.id,
+                ConsumerOrder.status == ConsumerOrderStatus.ACCEPTED.value,
+                ConsumerOrder.fulfillment_status == current.value,
+            )
+            .values(fulfillment_status=target.value, updated_at=now)
+            .execution_options(synchronize_session=False)
+        )
+        if claimed.rowcount != 1:
+            savepoint.rollback()
+            latest = self._load_order(order_id)
+            if latest is not None and latest.fulfillment_status == target.value:
+                return FulfillmentUpdateResult(
+                    outcome=FulfillmentUpdateOutcome.REPLAY,
+                    record=_to_record(latest),
+                )
+            return FulfillmentUpdateResult(outcome=FulfillmentUpdateOutcome.INVALID_TRANSITION)
+        self._session.refresh(order, attribute_names=["fulfillment_status", "updated_at"])
+        order.status_events.append(
+            ConsumerOrderStatusEvent(
+                from_status=order.status,
+                to_status=order.status,
+                reason=f"fulfillment_{target.value}",
+            )
+        )
+        self._notify(order, _FULFILLMENT_NOTICE[target])
+        self._session.flush()
+        savepoint.commit()
+        return FulfillmentUpdateResult(
+            outcome=FulfillmentUpdateOutcome.UPDATED,
             record=_to_record(order),
         )
 

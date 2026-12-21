@@ -1,4 +1,5 @@
 import 'package:qoshni/features/business_platform/domain/business_orders/business_order.dart';
+import 'package:qoshni/features/orders/domain/order_fulfillment.dart';
 
 /// Owner order inbox on the server. Failures are thrown as
 /// `AuthoritativeCatalogFailure`, like the owner catalog.
@@ -18,5 +19,13 @@ abstract class BusinessOrderRepository {
     required String accessToken,
     required String applicationId,
     required String orderId,
+  });
+
+  /// Move an accepted order to [step] (only `ready` or `fulfilled`).
+  Future<BusinessOrder> updateFulfillment({
+    required String accessToken,
+    required String applicationId,
+    required String orderId,
+    required OrderFulfillment step,
   });
 }

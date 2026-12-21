@@ -88,6 +88,14 @@ void main() {
     expect(parsed.isUnread, isTrue);
     expect(parsed.totalMinor, 8000);
     expect(
+      AccountNotificationKind.fromWire('order_ready'),
+      AccountNotificationKind.orderReady,
+    );
+    expect(
+      AccountNotificationKind.fromWire('order_fulfilled'),
+      AccountNotificationKind.orderFulfilled,
+    );
+    expect(
       AccountNotificationKind.fromWire('something_new'),
       AccountNotificationKind.unknown,
     );

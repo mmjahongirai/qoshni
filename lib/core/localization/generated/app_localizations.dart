@@ -2859,6 +2859,30 @@ abstract class AppLocalizations {
   /// **'Accepted'**
   String get businessOrdersStatusAccepted;
 
+  /// No description provided for @businessOrdersStatusReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for pickup'**
+  String get businessOrdersStatusReady;
+
+  /// No description provided for @businessOrdersStatusFulfilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Handed over'**
+  String get businessOrdersStatusFulfilled;
+
+  /// No description provided for @businessOrdersMarkReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get businessOrdersMarkReady;
+
+  /// No description provided for @businessOrdersMarkHandedOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Handed over'**
+  String get businessOrdersMarkHandedOver;
+
   /// No description provided for @businessOrdersStatusRejected.
   ///
   /// In en, this message translates to:
@@ -11817,6 +11841,18 @@ abstract class AppLocalizations {
   /// **'Your order expired — the store did not answer in time'**
   String get accountNotificationOrderExpired;
 
+  /// No description provided for @accountNotificationOrderReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order is ready — you can pick it up'**
+  String get accountNotificationOrderReady;
+
+  /// No description provided for @accountNotificationOrderFulfilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order was handed over. Thank you!'**
+  String get accountNotificationOrderFulfilled;
+
   /// No description provided for @accountNotificationOrderUpdated.
   ///
   /// In en, this message translates to:
@@ -11912,6 +11948,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Accepted by the store'**
   String get myOrdersStatusAccepted;
+
+  /// No description provided for @myOrdersStatusReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready — you can pick it up'**
+  String get myOrdersStatusReady;
+
+  /// No description provided for @myOrdersStatusFulfilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get myOrdersStatusFulfilled;
 
   /// No description provided for @myOrdersStatusRejected.
   ///

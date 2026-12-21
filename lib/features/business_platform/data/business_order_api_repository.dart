@@ -3,6 +3,7 @@ import 'package:qoshni/core/network/api_client.dart';
 import 'package:qoshni/features/business_platform/domain/authoritative_catalog/authoritative_catalog.dart';
 import 'package:qoshni/features/business_platform/domain/business_orders/business_order.dart';
 import 'package:qoshni/features/business_platform/domain/business_orders/business_order_repository.dart';
+import 'package:qoshni/features/orders/domain/order_fulfillment.dart';
 
 class BusinessOrderApiRepository implements BusinessOrderRepository {
   BusinessOrderApiRepository({required ApiClient apiClient})
@@ -62,14 +63,32 @@ class BusinessOrderApiRepository implements BusinessOrderRepository {
     return BusinessOrder.fromJson(data);
   }
 
+  @override
+  Future<BusinessOrder> updateFulfillment({
+    required String accessToken,
+    required String applicationId,
+    required String orderId,
+    required OrderFulfillment step,
+  }) async {
+    final data = await _send(
+      accessToken: accessToken,
+      method: 'POST',
+      path: '${_orders(applicationId)}/$orderId/fulfillment',
+      body: {'fulfillment_status': step.wireValue},
+    );
+    return BusinessOrder.fromJson(data);
+  }
+
   Future<Map<String, dynamic>> _send({
     required String accessToken,
     required String method,
     required String path,
+    Map<String, dynamic>? body,
   }) async {
     try {
       final response = await _dio.request<Map<String, dynamic>>(
         path,
+        data: body,
         options: Options(
           method: method,
           headers: {'Authorization': 'Bearer $accessToken'},

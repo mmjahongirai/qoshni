@@ -11,12 +11,13 @@ Map<String, dynamic> _json({
   String status = 'pending_acceptance',
   String? shop = 'Namuna — Baraka Market',
   int quantity = 2,
+  String fulfillment = 'not_started',
 }) =>
     {
       'order_id': id,
       'status': status,
       'payment_status': 'unpaid',
-      'fulfillment_status': 'not_started',
+      'fulfillment_status': fulfillment,
       'currency_code': 'UZS',
       'subtotal_minor': 8000 * quantity,
       'total_minor': 8000 * quantity,
@@ -200,6 +201,30 @@ void main() {
       expect(find.text('Waiting for the store'), findsOneWidget);
       expect(find.text('Accepted by the store'), findsOneWidget);
       expect(find.text('Cancel order'), findsOneWidget);
+    });
+
+    testWidgets('accepted orders show ready and received steps', (tester) async {
+      final controller = BuyerOrderController(
+        repository: _Repo([
+          BuyerOrder.fromJson(_json(status: 'accepted', fulfillment: 'ready')),
+          BuyerOrder.fromJson(
+            _json(
+              id: 'ffff0000-0000-0000-0000-000000000002',
+              status: 'accepted',
+              fulfillment: 'fulfilled',
+            ),
+          ),
+        ]),
+        accessToken: () => 'tok',
+      );
+
+      await tester.pumpWidget(_host(controller));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ready — you can pick it up'), findsOneWidget);
+      expect(find.text('Received'), findsOneWidget);
+      expect(find.text('Accepted by the store'), findsNothing);
+      expect(find.text('Cancel order'), findsNothing);
     });
 
     testWidgets('cancel asks first, then shows cancelled', (tester) async {
