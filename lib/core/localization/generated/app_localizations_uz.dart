@@ -6865,4 +6865,100 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get accountDeleteWalletNotEmpty =>
       'Hamyonda hali pul bor. Hisobni yopish uchun qo‘llab-quvvatlash xizmatiga murojaat qiling.';
+
+  @override
+  String get businessLiveBranchesTitle => 'Filiallar va ish vaqti';
+
+  @override
+  String get businessLiveBranchesHint =>
+      'Xaridorlar shu manzil va ish vaqtini ko\'radi.';
+
+  @override
+  String get businessLiveBranchesEmpty =>
+      'Hali filial yo\'q. Birinchi filialni qo\'shing.';
+
+  @override
+  String get businessLiveBranchesAdd => 'Filial qo\'shish';
+
+  @override
+  String get businessLiveBranchesRefresh => 'Filiallarni yangilash';
+
+  @override
+  String get businessLiveBranchesLoadFailed => 'Filiallarni yuklab bo\'lmadi.';
+
+  @override
+  String get businessLiveBranchesSuspended =>
+      'Biznes to\'xtatilgan, filiallarni o\'zgartirib bo\'lmaydi.';
+
+  @override
+  String get businessLiveBranchOpenNow => 'Hozir ochiq';
+
+  @override
+  String get businessLiveBranchClosedNow => 'Hozir yopiq';
+
+  @override
+  String get businessLiveBranchNoHours => 'Ish vaqti kiritilmagan';
+
+  @override
+  String get businessLiveBranchStatusActive => 'Ishlayapti';
+
+  @override
+  String get businessLiveBranchStatusTemporarilyClosed => 'Vaqtincha yopiq';
+
+  @override
+  String get businessLiveBranchStatusInactive => 'Faol emas';
+
+  @override
+  String get businessLiveBranchNewTitle => 'Yangi filial';
+
+  @override
+  String get businessLiveBranchEditTitle => 'Filialni tahrirlash';
+
+  @override
+  String get businessLiveBranchNameLabel => 'Filial nomi';
+
+  @override
+  String get businessLiveBranchCityLabel => 'Shahar';
+
+  @override
+  String get businessLiveBranchAddressLabel => 'Manzil';
+
+  @override
+  String get businessLiveBranchLandmarkLabel => 'Mo\'ljal (ixtiyoriy)';
+
+  @override
+  String get businessLiveBranchPhoneLabel => 'Telefon (ixtiyoriy)';
+
+  @override
+  String get businessLiveBranchStatusLabel => 'Holati';
+
+  @override
+  String get businessLiveBranchHoursTitle => 'Ish vaqti';
+
+  @override
+  String get businessLiveBranchHoursHint =>
+      'Yopilish vaqti ochilishdan oldin bo\'lsa, filial yarim tundan keyin yopiladi.';
+
+  @override
+  String get businessLiveBranchDayOff => 'Dam olish kuni';
+
+  @override
+  String get businessLiveBranchSave => 'Saqlash';
+
+  @override
+  String get businessLiveBranchRequired => 'To\'ldiring';
+
+  @override
+  String get businessLiveBranchPhoneInvalid => '+998 va 9 ta raqam kiriting';
+
+  @override
+  String get businessLiveBranchSameTimes =>
+      'Ochilish va yopilish vaqti bir xil bo\'lmasin';
+
+  @override
+  String get businessLiveBranchSaveFailed =>
+      'Saqlab bo\'lmadi. Qayta urinib ko\'ring.';
+
+  @override
+  String get businessLiveBranchSaved => 'Filial saqlandi';
 }

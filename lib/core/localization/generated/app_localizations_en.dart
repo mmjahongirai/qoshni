@@ -6904,4 +6904,99 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountDeleteWalletNotEmpty =>
       'This account still has money in its wallet. Contact support to close it.';
+
+  @override
+  String get businessLiveBranchesTitle => 'Branches and opening hours';
+
+  @override
+  String get businessLiveBranchesHint =>
+      'Buyers see these addresses and hours.';
+
+  @override
+  String get businessLiveBranchesEmpty =>
+      'No branches yet. Add your first branch.';
+
+  @override
+  String get businessLiveBranchesAdd => 'Add branch';
+
+  @override
+  String get businessLiveBranchesRefresh => 'Refresh branches';
+
+  @override
+  String get businessLiveBranchesLoadFailed => 'Branches could not be loaded.';
+
+  @override
+  String get businessLiveBranchesSuspended =>
+      'The business is suspended, so branches cannot be changed.';
+
+  @override
+  String get businessLiveBranchOpenNow => 'Open now';
+
+  @override
+  String get businessLiveBranchClosedNow => 'Closed now';
+
+  @override
+  String get businessLiveBranchNoHours => 'Opening hours not set';
+
+  @override
+  String get businessLiveBranchStatusActive => 'Working';
+
+  @override
+  String get businessLiveBranchStatusTemporarilyClosed => 'Temporarily closed';
+
+  @override
+  String get businessLiveBranchStatusInactive => 'Not active';
+
+  @override
+  String get businessLiveBranchNewTitle => 'New branch';
+
+  @override
+  String get businessLiveBranchEditTitle => 'Edit branch';
+
+  @override
+  String get businessLiveBranchNameLabel => 'Branch name';
+
+  @override
+  String get businessLiveBranchCityLabel => 'City';
+
+  @override
+  String get businessLiveBranchAddressLabel => 'Address';
+
+  @override
+  String get businessLiveBranchLandmarkLabel => 'Landmark (optional)';
+
+  @override
+  String get businessLiveBranchPhoneLabel => 'Phone (optional)';
+
+  @override
+  String get businessLiveBranchStatusLabel => 'Status';
+
+  @override
+  String get businessLiveBranchHoursTitle => 'Opening hours';
+
+  @override
+  String get businessLiveBranchHoursHint =>
+      'A closing time earlier than the opening time means it closes after midnight.';
+
+  @override
+  String get businessLiveBranchDayOff => 'Day off';
+
+  @override
+  String get businessLiveBranchSave => 'Save';
+
+  @override
+  String get businessLiveBranchRequired => 'Fill this in';
+
+  @override
+  String get businessLiveBranchPhoneInvalid => 'Enter +998 and 9 digits';
+
+  @override
+  String get businessLiveBranchSameTimes =>
+      'Opening and closing times must differ';
+
+  @override
+  String get businessLiveBranchSaveFailed => 'Could not save. Try again.';
+
+  @override
+  String get businessLiveBranchSaved => 'Branch saved';
 }
