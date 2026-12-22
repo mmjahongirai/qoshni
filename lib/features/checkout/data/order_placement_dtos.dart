@@ -24,6 +24,7 @@ class PlaceOrderRequestDto {
     this.serverQuoteId,
     this.serverQuoteRevision,
     this.clientSubmittedTotalMinor,
+    this.branchId,
   });
 
   final String fulfillmentType;
@@ -32,6 +33,9 @@ class PlaceOrderRequestDto {
   final int? serverQuoteRevision;
   final List<PlaceOrderLineRequestDto> lines;
   final int? clientSubmittedTotalMinor;
+
+  /// The branch the buyer chose; the server needs it when there are several.
+  final String? branchId;
 
   Map<String, dynamic> toJson() => {
         'fulfillment_type': fulfillmentType,
@@ -42,5 +46,6 @@ class PlaceOrderRequestDto {
         'lines': lines.map((l) => l.toJson()).toList(),
         if (clientSubmittedTotalMinor != null)
           'client_submitted_total_minor': clientSubmittedTotalMinor,
+        if (branchId != null) 'branch_id': branchId,
       };
 }

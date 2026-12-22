@@ -48,12 +48,6 @@ import 'package:qoshni/features/business_onboarding/presentation/pages/onboardin
 import 'package:qoshni/features/business_onboarding/presentation/pages/onboarding_hub_page.dart';
 import 'package:qoshni/features/business_platform/presentation/pages/business_owner_profile_editor_page.dart';
 import 'package:qoshni/features/business_platform/presentation/pages/business_owner_profile_overview_page.dart';
-import 'package:qoshni/features/business_platform/presentation/pages/business_branch_list_page.dart';
-import 'package:qoshni/features/business_platform/presentation/pages/business_branch_detail_page.dart';
-import 'package:qoshni/features/business_platform/presentation/pages/business_branch_editor_page.dart';
-import 'package:qoshni/features/business_platform/presentation/pages/business_staff_list_page.dart';
-import 'package:qoshni/features/business_platform/presentation/pages/business_staff_detail_page.dart';
-import 'package:qoshni/features/business_platform/presentation/pages/business_staff_editor_page.dart';
 import 'package:qoshni/features/business_platform/presentation/pages/business_branch_permissions_page.dart';
 import 'package:qoshni/features/business_platform/presentation/pages/business_catalog_home_page.dart';
 import 'package:qoshni/features/business_platform/presentation/pages/business_catalog_category_list_page.dart';
@@ -344,38 +338,11 @@ class AppRouter {
               ),
             ],
           ),
+          // The branches and staff live on the business center itself.
           GoRoute(
             path: 'branches',
             name: RouteNames.businessBranches,
-            builder: (context, state) => const BusinessBranchListPage(),
-            routes: [
-              GoRoute(
-                path: 'new',
-                name: RouteNames.businessBranchCreate,
-                builder: (context, state) =>
-                    const BusinessBranchEditorPage(),
-              ),
-              GoRoute(
-                path: ':branchId',
-                name: RouteNames.businessBranchDetail,
-                builder: (context, state) {
-                  return BusinessBranchDetailPage(
-                    branchId: state.pathParameters['branchId'],
-                  );
-                },
-                routes: [
-                  GoRoute(
-                    path: 'edit',
-                    name: RouteNames.businessBranchEdit,
-                    builder: (context, state) {
-                      return BusinessBranchEditorPage(
-                        branchId: state.pathParameters['branchId'],
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ],
+            redirect: (context, state) => RoutePaths.businessCenter,
           ),
           GoRoute(
             path: 'branch-permissions',
@@ -615,34 +582,7 @@ class AppRouter {
           GoRoute(
             path: 'staff',
             name: RouteNames.businessStaff,
-            builder: (context, state) => const BusinessStaffListPage(),
-            routes: [
-              GoRoute(
-                path: 'new',
-                name: RouteNames.businessStaffCreate,
-                builder: (context, state) => const BusinessStaffEditorPage(),
-              ),
-              GoRoute(
-                path: ':staffId',
-                name: RouteNames.businessStaffDetail,
-                builder: (context, state) {
-                  return BusinessStaffDetailPage(
-                    staffId: state.pathParameters['staffId'],
-                  );
-                },
-                routes: [
-                  GoRoute(
-                    path: 'edit',
-                    name: RouteNames.businessStaffEdit,
-                    builder: (context, state) {
-                      return BusinessStaffEditorPage(
-                        staffId: state.pathParameters['staffId'],
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ],
+            redirect: (context, state) => RoutePaths.businessCenter,
           ),
           GoRoute(
             path: 'profile/new',

@@ -7046,4 +7046,47 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get staffInvitationFailed => 'Ответ не сохранён. Попробуйте ещё раз.';
+
+  @override
+  String get checkoutBranchTitle => 'Филиал';
+
+  @override
+  String get checkoutBranchOpen => 'Сейчас открыто';
+
+  @override
+  String get checkoutBranchPaused => 'Временно закрыто';
+
+  @override
+  String checkoutBranchOpensToday(String time) {
+    return 'Закрыто. Откроется сегодня в $time';
+  }
+
+  @override
+  String checkoutBranchOpensTomorrow(String time) {
+    return 'Закрыто. Откроется завтра в $time';
+  }
+
+  @override
+  String checkoutBranchOpensOn(String date, String time) {
+    return 'Закрыто. Откроется $date в $time';
+  }
+
+  @override
+  String get checkoutBranchChoose => 'Выберите филиал для заказа.';
+
+  @override
+  String get checkoutBranchClosed =>
+      'Этот филиал сейчас закрыт и не принимает заказы.';
+
+  @override
+  String get checkoutBranchAllClosed =>
+      'Магазин сейчас закрыт и не принимает заказы.';
+
+  @override
+  String get checkoutBranchNoneAvailable =>
+      'У магазина нет работающих филиалов.';
+
+  @override
+  String get checkoutBranchUnavailable =>
+      'Этот филиал больше не принимает заказы. Выберите другой.';
 }

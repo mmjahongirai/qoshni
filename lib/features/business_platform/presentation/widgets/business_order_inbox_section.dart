@@ -204,6 +204,8 @@ class _OrderTile extends StatelessWidget {
               Text(time, style: textTheme.bodySmall),
             ],
           ),
+          if (order.branchName case final branch?)
+            Text(branch, style: textTheme.bodySmall),
           const SizedBox(height: 4),
           for (final line in order.lines)
             Text(

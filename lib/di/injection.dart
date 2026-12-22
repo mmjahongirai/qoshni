@@ -133,7 +133,9 @@ import 'package:qoshni/features/business_platform/presentation/business_staff_co
 import 'package:qoshni/features/business_platform/presentation/business_owner_profile_controller.dart';
 import 'package:qoshni/features/business_platform/presentation/business_profile_controller.dart';
 import 'package:qoshni/features/checkout/application/qoshni_cart_service.dart';
+import 'package:qoshni/features/checkout/application/qoshni_checkout_branch_controller.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_controller.dart';
+import 'package:qoshni/features/checkout/data/branch_availability_api.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_pricing_service.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_session_service.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_quote_service.dart';
@@ -252,6 +254,15 @@ Future<void> configureDependencies(AppConfig config) async {
         appConfig: getIt<AppConfig>(),
         apiClient: getIt<ApiClient>(),
         accessTokenProvider: () async => getIt<AuthController>().accessToken,
+      ),
+    )
+    ..registerLazySingleton<QoshniCheckoutBranchController>(
+      () => QoshniCheckoutBranchController(
+        fetch: BranchAvailabilityApi(
+          appConfig: getIt<AppConfig>(),
+          apiClient: getIt<ApiClient>(),
+          accessTokenProvider: () async => getIt<AuthController>().accessToken,
+        ).fetch,
       ),
     )
     ..registerLazySingleton<QoshniOrderPlacementService>(

@@ -23,6 +23,8 @@ class PlaceOrderRequest(BaseModel):
     server_quote_revision: int | None = Field(default=None, ge=0)
     lines: list[CheckoutCartLineRequest] = Field(min_length=1)
     client_submitted_total_minor: int | None = Field(default=None, ge=0)
+    # Required only when the business runs several branches.
+    branch_id: uuid.UUID | None = None
 
 
 class OrderLineSnapshotView(BaseModel):
@@ -65,6 +67,9 @@ class BuyerOrderView(BaseModel):
     subtotal_minor: int
     total_minor: int
     business_display_name: str | None
+    # Null when the order has no serving branch.
+    branch_name: str | None
+    branch_address: str | None
     created_at: datetime
     updated_at: datetime
     lines: list[OrderLineSnapshotView]

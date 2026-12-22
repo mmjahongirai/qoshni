@@ -17,6 +17,7 @@ from app.api.schemas.order_placement import (
     PlaceOrderResponse,
 )
 from app.core.database import get_db
+from app.db.models.business_profile import BusinessBranch
 from app.services.auth.principal import AuthenticatedPrincipal
 from app.domain.order_lifecycle import (
     ConsumerOrderFulfillmentStatus,
@@ -55,6 +56,7 @@ class BusinessOrderView(BaseModel):
     order_id: uuid.UUID
     # Null when the serving branch is not known.
     branch_id: uuid.UUID | None
+    branch_name: str | None
     status: ConsumerOrderStatus
     payment_status: ConsumerOrderPaymentStatus
     fulfillment_status: ConsumerOrderFulfillmentStatus
@@ -121,11 +123,21 @@ def get_business_orders(
         session.rollback()
         return _not_found()
     session.commit()
+    branch_ids = {record.branch_id for record in records if record.branch_id is not None}
+    branch_names: dict[uuid.UUID | None, str] = {}
+    if branch_ids:
+        branch_names = {
+            branch_id: name
+            for branch_id, name in session.query(BusinessBranch.id, BusinessBranch.name).filter(
+                BusinessBranch.id.in_(branch_ids)
+            )
+        }
     return BusinessOrderListResponse(
         orders=[
             BusinessOrderView(
                 order_id=record.order_id,
                 branch_id=record.branch_id,
+                branch_name=branch_names.get(record.branch_id),
                 status=record.status,
                 payment_status=record.payment_status,
                 fulfillment_status=record.fulfillment_status,

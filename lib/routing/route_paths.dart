@@ -53,28 +53,7 @@ abstract final class RoutePaths {
   static const String businessOwnerProfileEdit =
       '/business-center/business-profile/edit';
   static const String businessBranches = '/business-center/branches';
-  static const String businessBranchCreate = '/business-center/branches/new';
-  static const String businessBranchDetail =
-      '/business-center/branches/:branchId';
-  static const String businessBranchEdit =
-      '/business-center/branches/:branchId/edit';
-
-  static String businessBranchDetailPath(String branchId) =>
-      '/business-center/branches/$branchId';
-
-  static String businessBranchEditPath(String branchId) =>
-      '/business-center/branches/$branchId/edit';
   static const String businessStaff = '/business-center/staff';
-  static const String businessStaffCreate = '/business-center/staff/new';
-  static const String businessStaffDetail = '/business-center/staff/:staffId';
-  static const String businessStaffEdit =
-      '/business-center/staff/:staffId/edit';
-
-  static String businessStaffDetailPath(String staffId) =>
-      '/business-center/staff/$staffId';
-
-  static String businessStaffEditPath(String staffId) =>
-      '/business-center/staff/$staffId/edit';
   static const String businessBranchPermissions =
       '/business-center/branch-permissions';
   static const String businessCatalog = '/business-center/catalog';
@@ -236,13 +215,7 @@ abstract final class RouteNames {
   static const String businessOwnerProfile = 'businessOwnerProfile';
   static const String businessOwnerProfileEdit = 'businessOwnerProfileEdit';
   static const String businessBranches = 'businessBranches';
-  static const String businessBranchCreate = 'businessBranchCreate';
-  static const String businessBranchDetail = 'businessBranchDetail';
-  static const String businessBranchEdit = 'businessBranchEdit';
   static const String businessStaff = 'businessStaff';
-  static const String businessStaffCreate = 'businessStaffCreate';
-  static const String businessStaffDetail = 'businessStaffDetail';
-  static const String businessStaffEdit = 'businessStaffEdit';
   static const String businessBranchPermissions = 'businessBranchPermissions';
   static const String businessCatalog = 'businessCatalog';
   static const String businessCatalogCategories = 'businessCatalogCategories';

@@ -2619,5 +2619,19 @@
   "@staffInvitationRole": { "placeholders": { "role": { "type": "String" } } },
   "staffInvitationAccept": "Accept",
   "staffInvitationDecline": "Decline",
-  "staffInvitationFailed": "Your answer was not saved. Try again."
+  "staffInvitationFailed": "Your answer was not saved. Try again.",
+  "checkoutBranchTitle": "Branch",
+  "checkoutBranchOpen": "Open now",
+  "checkoutBranchPaused": "Temporarily closed",
+  "checkoutBranchOpensToday": "Closed. Opens today at {time}",
+  "@checkoutBranchOpensToday": { "placeholders": { "time": { "type": "String" } } },
+  "checkoutBranchOpensTomorrow": "Closed. Opens tomorrow at {time}",
+  "@checkoutBranchOpensTomorrow": { "placeholders": { "time": { "type": "String" } } },
+  "checkoutBranchOpensOn": "Closed. Opens {date} at {time}",
+  "@checkoutBranchOpensOn": { "placeholders": { "date": { "type": "String" }, "time": { "type": "String" } } },
+  "checkoutBranchChoose": "Choose the branch to order from.",
+  "checkoutBranchClosed": "This branch is closed now and takes no orders.",
+  "checkoutBranchAllClosed": "The shop is closed now and takes no orders.",
+  "checkoutBranchNoneAvailable": "The shop has no working branch.",
+  "checkoutBranchUnavailable": "This branch no longer takes orders. Choose another one."
 }

@@ -251,6 +251,13 @@ class _OrderCard extends StatelessWidget {
             order.businessName ?? l10n.myOrdersStoreFallback,
             style: textTheme.titleMedium,
           ),
+          if (order.branchName case final branch?) ...[
+            const SizedBox(height: AppSpacing.xxs),
+            Text(
+              [branch, order.branchAddress].whereType<String>().join(' · '),
+              style: textTheme.bodyMedium,
+            ),
+          ],
           const SizedBox(height: AppSpacing.xxs),
           Text(
             '${l10n.myOrdersReference(order.shortReference)} · '

@@ -60,6 +60,8 @@ class BuyerOrder {
     required this.createdAt,
     required this.lines,
     this.businessName,
+    this.branchName,
+    this.branchAddress,
     this.fulfillment = OrderFulfillment.notStarted,
   });
 
@@ -72,6 +74,8 @@ class BuyerOrder {
       totalMinor: (json['total_minor'] as num?)?.toInt() ?? 0,
       currencyCode: json['currency_code'] as String? ?? 'UZS',
       businessName: json['business_display_name'] as String?,
+      branchName: json['branch_name'] as String?,
+      branchAddress: json['branch_address'] as String?,
       createdAt:
           DateTime.tryParse(json['created_at'] as String? ?? '')?.toLocal() ??
               DateTime.fromMillisecondsSinceEpoch(0),
@@ -90,6 +94,10 @@ class BuyerOrder {
   final int totalMinor;
   final String currencyCode;
   final String? businessName;
+
+  /// The branch serving the order; null when it has none.
+  final String? branchName;
+  final String? branchAddress;
   final DateTime createdAt;
   final List<BuyerOrderLine> lines;
 

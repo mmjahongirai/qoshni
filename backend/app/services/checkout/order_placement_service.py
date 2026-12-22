@@ -41,6 +41,9 @@ class OrderPlacementErrorCode(StrEnum):
     INSUFFICIENT_STOCK = "insufficient_stock"
     IDEMPOTENCY_CONFLICT = "idempotency_conflict"
     UNSUPPORTED_MULTI_BUSINESS = "unsupported_multi_business"
+    BRANCH_REQUIRED = "branch_required"
+    BRANCH_UNAVAILABLE = "branch_unavailable"
+    BRANCH_CLOSED = "branch_closed"
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,6 +62,8 @@ class PlaceOrderCommand:
     server_quote_revision: int | None
     lines: list[CheckoutCartLineRequest]
     client_submitted_total_minor: int | None
+    # The branch the buyer chose; needed only when the business runs several.
+    branch_id: uuid.UUID | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +88,10 @@ class OrderPlacementDependencies:
     store: OrderPlacementStore
     inventory: InventoryReservationService
     validate_quote: Callable[[PlaceOrderCommand, str], OrderPlacementError | None] | None = None
+    # Picks the serving branch, or refuses the order when it cannot be taken.
+    resolve_branch: (
+        Callable[[PlaceOrderCommand], uuid.UUID | None | OrderPlacementError] | None
+    ) = None
 
 
 def place_order_request_fingerprint(command: PlaceOrderCommand) -> str:
@@ -100,6 +109,9 @@ def place_order_request_fingerprint(command: PlaceOrderCommand) -> str:
             for line in command.lines
         ],
     }
+    # Added only when chosen, so keys used before branches existed still match.
+    if command.branch_id is not None:
+        payload["branch_id"] = str(command.branch_id)
     return fingerprint_place_order_request(payload)
 
 
@@ -172,6 +184,13 @@ def place_order(
             code=OrderPlacementErrorCode.UNSUPPORTED_MULTI_BUSINESS,
             message="Multi-business placement is not supported yet.",
         )
+
+    branch_id = command.branch_id
+    if deps.resolve_branch is not None:
+        resolved = deps.resolve_branch(command)
+        if isinstance(resolved, OrderPlacementError):
+            return resolved
+        branch_id = resolved
 
     snapshots: list[OrderLineSnapshot] = []
     reservation_ids: list[uuid.UUID] = []
@@ -263,6 +282,7 @@ def place_order(
         idempotency_key=command.idempotency_key.strip(),
         lines=snapshots,
         reservation_ids=reservation_ids,
+        branch_id=branch_id,
     )
     deps.store.save_order(order)
     deps.store.save_idempotency(

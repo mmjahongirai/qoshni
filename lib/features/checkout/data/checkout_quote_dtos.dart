@@ -60,6 +60,7 @@ PlaceOrderRequestDto placeOrderRequestFromServerQuote({
   required String checkoutCorrelationId,
   required List<PlaceOrderLineRequestDto> lines,
   int? clientSubmittedTotalMinor,
+  String? branchId,
 }) {
   return PlaceOrderRequestDto(
     fulfillmentType: fulfillmentType,
@@ -68,5 +69,6 @@ PlaceOrderRequestDto placeOrderRequestFromServerQuote({
     serverQuoteRevision: serverQuote.pricingRevision,
     lines: lines,
     clientSubmittedTotalMinor: clientSubmittedTotalMinor,
+    branchId: branchId,
   );
 }

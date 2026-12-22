@@ -2,7 +2,7 @@
 
 from datetime import UTC, date, datetime, time
 
-from app.services.business_profile.opening_state import DayHours, is_open_at
+from app.services.business_profile.opening_state import DayHours, is_open_at, next_opening
 
 _ZONE = "Asia/Tashkent"  # UTC+5
 # 2027-01-04 is a Monday.
@@ -76,3 +76,32 @@ def test_branch_not_active_is_always_closed() -> None:
 
 def test_unknown_without_any_hours() -> None:
     assert _open(_at_local(_MONDAY, 12), weekly={}) is None
+
+
+def _next(at: datetime, *, weekly=None, exceptions=None, status: str = "active"):
+    opening = next_opening(
+        status=status,
+        weekly=weekly if weekly is not None else _weekdays(_NINE_TO_SIX),
+        exceptions=exceptions or {},
+        timezone_name=_ZONE,
+        at=at,
+    )
+    return None if opening is None else opening.strftime("%Y-%m-%d %H:%M")
+
+
+def test_next_opening_today_or_tomorrow() -> None:
+    assert _next(_at_local(_MONDAY, 7)) == "2027-01-04 09:00"
+    # 02:00 in Tashkent is still Sunday in UTC.
+    assert _next(_at_local(_MONDAY, 2)) == "2027-01-04 09:00"
+    assert _next(_at_local(_MONDAY, 19)) == "2027-01-05 09:00"
+
+
+def test_next_opening_skips_closed_days() -> None:
+    weekly = _weekdays(_NINE_TO_SIX) | {2: DayHours(True)}
+    exceptions = {date(2027, 1, 6): DayHours(False, time(11), time(15))}
+    assert _next(_at_local(_MONDAY, 19), weekly=weekly, exceptions=exceptions) == "2027-01-06 11:00"
+
+
+def test_next_opening_unknown() -> None:
+    assert _next(_at_local(_MONDAY, 7), status="temporarily_closed") is None
+    assert _next(_at_local(_MONDAY, 7), weekly=_weekdays(DayHours(True))) is None

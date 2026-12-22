@@ -83,7 +83,17 @@ def _sign_in(client: TestClient, phone: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {verified.json()['access_token']}"}
 
 
-def _place_bread_order(client: TestClient, buyer: dict[str, str], quantity: int = 1) -> str:
+def _place_bread_order(
+    client: TestClient, buyer: dict[str, str], quantity: int = 1, branch_id: str | None = None
+) -> str:
+    order = _try_bread_order(client, buyer, quantity, branch_id)
+    assert order.status_code == 200, order.text
+    return order.json()["order_id"]
+
+
+def _try_bread_order(
+    client: TestClient, buyer: dict[str, str], quantity: int = 1, branch_id: str | None = None
+):
     lines = [
         {
             "business_stable_id": demo_business_stable_id("baraka-market"),
@@ -97,7 +107,7 @@ def _place_bread_order(client: TestClient, buyer: dict[str, str], quantity: int 
         json={"fulfillment_type": "pickup", "lines": lines},
     )
     assert quote.status_code == 200, quote.text
-    order = client.post(
+    return client.post(
         "/api/v1/orders",
         headers={**buyer, "Idempotency-Key": str(uuid.uuid4())},
         json={
@@ -106,10 +116,9 @@ def _place_bread_order(client: TestClient, buyer: dict[str, str], quantity: int 
             "server_quote_id": quote.json()["quote_id"],
             "server_quote_revision": quote.json()["pricing_revision"],
             "lines": lines,
+            **({} if branch_id is None else {"branch_id": branch_id}),
         },
     )
-    assert order.status_code == 200, order.text
-    return order.json()["order_id"]
 
 
 def _decision_url(order_id: str, decision: str) -> str:
@@ -365,15 +374,17 @@ def test_branch_limited_manager_edits_only_that_branch(client: TestClient) -> No
     assert client.patch(f"{base}/{second}", headers=worker, json={"name": "B"}).status_code == 404
 
 
-def test_order_has_no_branch_when_the_business_runs_several(client: TestClient) -> None:
+def test_order_goes_to_the_chosen_branch_when_the_business_runs_several(
+    client: TestClient,
+) -> None:
     owner = _sign_in(client, _OWNER)
     business_id = _business_id(client, owner)
     _branch(client, owner, business_id, "Chilonzor")
-    _branch(client, owner, business_id, "Yunusobod")
-    _place_bread_order(client, _sign_in(client, _BUYER))
+    second = _branch(client, owner, business_id, "Yunusobod")
+    _place_bread_order(client, _sign_in(client, _BUYER), branch_id=second)
 
     orders = client.get(_orders_url(), headers=owner).json()["orders"]
-    assert [order["branch_id"] for order in orders] == [None]
+    assert [(o["branch_id"], o["branch_name"]) for o in orders] == [(second, "Yunusobod")]
 
 
 def test_new_order_is_announced_to_staff_who_can_see_it(client: TestClient) -> None:
@@ -383,8 +394,8 @@ def test_new_order_is_announced_to_staff_who_can_see_it(client: TestClient) -> N
     worker, staff_id = _hire(client, owner, business_id, branch_ids=[first])
     buyer = _sign_in(client, _BUYER)
     seen = _place_bread_order(client, buyer)
-    _branch(client, owner, business_id, "Yunusobod")
-    _place_bread_order(client, buyer)  # No branch: outside this operator's limit.
+    second = _branch(client, owner, business_id, "Yunusobod")
+    _place_bread_order(client, buyer, branch_id=second)  # Outside this operator's limit.
 
     notices = _inbox(client, worker)["notifications"]
     assert [(n["kind"], n["order_id"]) for n in notices] == [("order_placed", seen)]

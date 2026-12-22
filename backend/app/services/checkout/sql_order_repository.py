@@ -11,8 +11,6 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.db.models.business_profile import Business, BusinessBranch
-from app.domain.business_profile import BranchStatus
 from app.domain.business_staff import BusinessPermission
 from app.services.business_profile.access import BusinessAccess, application_access
 from app.services.checkout.sql_inventory import (
@@ -24,10 +22,7 @@ from app.services.notifications.order_notifications import (
     notify_business_team,
     notify_buyer,
 )
-from app.services.search_discovery.stable_ids import (
-    application_id_from_stable_id,
-    stable_id_for_application,
-)
+from app.services.search_discovery.stable_ids import stable_id_for_application
 
 from app.db.models.consumer_orders import (
     ConsumerOrder,
@@ -125,28 +120,7 @@ class SqlAlchemyOrderPlacementStore:
             )
         )
 
-    def _single_branch(self, order: ConsumerOrderRecord) -> uuid.UUID | None:
-        """The serving branch when the business has exactly one it still runs."""
-        stable_ids = {line.business_stable_id for line in order.lines}
-        if len(stable_ids) != 1:
-            return None
-        application_id = application_id_from_stable_id(next(iter(stable_ids)))
-        if application_id is None:
-            return None
-        branch_ids = self._session.scalars(
-            select(BusinessBranch.id)
-            .join(Business, Business.id == BusinessBranch.business_id)
-            .where(
-                Business.application_id == application_id,
-                BusinessBranch.status != BranchStatus.INACTIVE.value,
-            )
-            .limit(2)
-        ).all()
-        return branch_ids[0] if len(branch_ids) == 1 else None
-
     def persist_new_order(self, order: ConsumerOrderRecord) -> None:
-        if order.branch_id is None:
-            order.branch_id = self._single_branch(order)
         row = ConsumerOrder(
             id=order.order_id,
             buyer_user_id=order.buyer_user_id,
