@@ -7133,4 +7133,154 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get checkoutBranchUnavailable =>
       'Bu filial endi buyurtma qabul qilmaydi. Boshqasini tanlang.';
+
+  @override
+  String get tradeRulesTitle => 'Savdo qoidalari';
+
+  @override
+  String get tradeRulesRefresh => 'Yangilash';
+
+  @override
+  String get tradeRulesLoadFailed =>
+      'Savdo qoidalari yuklanmadi. Yangilab ko‘ring.';
+
+  @override
+  String tradeRulesAmount(String amount) {
+    return '$amount so‘m';
+  }
+
+  @override
+  String get tradeRulesMinimumTitle => 'Eng kam buyurtma summasi';
+
+  @override
+  String get tradeRulesMinimumNone => 'Cheklov yo‘q';
+
+  @override
+  String get tradeRulesMinimumHelp =>
+      'Chegirmadan oldingi narx bo‘yicha hisoblanadi. Cheklov kerak bo‘lmasa, bo‘sh qoldiring.';
+
+  @override
+  String get tradeRulesDiscounts => 'Chegirmalar';
+
+  @override
+  String get tradeRulesNoDiscounts => 'Hozircha chegirma yo‘q.';
+
+  @override
+  String get tradeRulesAddDiscount => 'Chegirma qo‘shish';
+
+  @override
+  String get tradeRulesAllItems => 'Hamma mahsulot va xizmatlar';
+
+  @override
+  String get tradeRulesStateEnded => 'Tugagan';
+
+  @override
+  String get tradeRulesStateNoEnd => 'Muddatsiz';
+
+  @override
+  String tradeRulesStateFrom(String date) {
+    return '$date da boshlanadi';
+  }
+
+  @override
+  String tradeRulesStateUntil(String date) {
+    return '$date gacha';
+  }
+
+  @override
+  String get tradeRulesEnd => 'Tugatish';
+
+  @override
+  String get tradeRulesEndTitle => 'Chegirma tugatilsinmi?';
+
+  @override
+  String get tradeRulesEndBody =>
+      'Yangi buyurtmalar chegirmasiz hisoblanadi. Tugatilgan chegirmani qayta yoqib bo‘lmaydi.';
+
+  @override
+  String get tradeRulesEnded => 'Chegirma tugatildi';
+
+  @override
+  String get tradeRulesSaved => 'Saqlandi';
+
+  @override
+  String get tradeRulesSaveFailed => 'Saqlanmadi. Qayta urinib ko‘ring.';
+
+  @override
+  String get tradeRulesKindPercent => 'Foiz';
+
+  @override
+  String get tradeRulesKindAmount => 'Summa';
+
+  @override
+  String get tradeRulesPercentLabel => 'Chegirma, %';
+
+  @override
+  String get tradeRulesAmountLabel => 'Summa, so‘m';
+
+  @override
+  String tradeRulesPercentInvalid(int max) {
+    return '1 dan $max gacha butun son yozing';
+  }
+
+  @override
+  String get tradeRulesAmountInvalid => 'Butun son yozing, masalan 50 000';
+
+  @override
+  String get tradeRulesAmountAbovePrice =>
+      'Chegirma mahsulot narxidan kam bo‘lishi kerak';
+
+  @override
+  String get tradeRulesAppliesTo => 'Nimaga';
+
+  @override
+  String get tradeRulesItemsFailed => 'Mahsulotlar ro‘yxati yuklanmadi.';
+
+  @override
+  String get tradeRulesAmountWholeOrder =>
+      'Butun buyurtmadan bir marta ayriladi.';
+
+  @override
+  String get tradeRulesAmountPerUnit => 'Har bir donadan ayriladi.';
+
+  @override
+  String get tradeRulesLastDay => 'Oxirgi kuni';
+
+  @override
+  String get tradeRulesClearLastDay => 'Muddatni olib tashlash';
+
+  @override
+  String get tradeRulesNoStacking =>
+      'Chegirmalar qo‘shilmaydi: xaridorga eng foydalisi qo‘llanadi.';
+
+  @override
+  String get tradeRulesDiscountLimit =>
+      'Chegirmalar soni chegaraga yetdi. Avval birini tugating.';
+
+  @override
+  String get checkoutPriceSubtotal => 'Mahsulotlar';
+
+  @override
+  String get checkoutPriceDiscount => 'Chegirma';
+
+  @override
+  String get checkoutPriceTotal => 'To‘lanadigan summa';
+
+  @override
+  String checkoutBelowMinimum(String amount) {
+    return 'Do‘kon kamida $amount lik buyurtma qabul qiladi.';
+  }
+
+  @override
+  String get checkoutBelowMinimumShort =>
+      'Buyurtma summasi do‘kon belgilagan eng kam summadan past.';
+
+  @override
+  String get checkoutPriceChanged =>
+      'Narx yangilandi. Summani tekshirib, qayta yuboring.';
+
+  @override
+  String orderDiscountLine(String amount) {
+    return 'Chegirma: −$amount so‘m';
+  }
 }

@@ -14,6 +14,7 @@ import 'package:qoshni/features/business_platform/presentation/widgets/business_
 import 'package:qoshni/features/business_platform/presentation/widgets/business_order_inbox_section.dart';
 import 'package:qoshni/features/business_platform/presentation/widgets/business_planned_capabilities_section.dart';
 import 'package:qoshni/features/business_platform/presentation/widgets/business_profile_summary_card.dart';
+import 'package:qoshni/features/business_platform/presentation/widgets/business_trade_rules_section.dart';
 import 'package:qoshni/features/business_platform/presentation/widgets/staff_invitations_section.dart';
 import 'package:qoshni/routing/route_paths.dart';
 
@@ -127,6 +128,7 @@ class _BusinessCenterBody extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               const BusinessLiveCatalogSection(),
               const SizedBox(height: AppSpacing.md),
+              const BusinessTradeRulesSection(),
               const BusinessLiveBranchesSection(),
               const SizedBox(height: AppSpacing.md),
               const BusinessLiveStaffSection(),

@@ -212,6 +212,14 @@ class _OrderTile extends StatelessWidget {
               l10n.businessOrdersLine(line.title, line.quantity),
               style: textTheme.bodyMedium,
             ),
+          if (order.discountMinor > 0)
+            Text(
+              l10n.orderDiscountLine(
+                NumberFormat.decimalPattern(l10n.localeName)
+                    .format(order.discountMinor),
+              ),
+              style: textTheme.bodySmall,
+            ),
           const SizedBox(height: 4),
           Text(
             l10n.businessOrdersTotal(amount),

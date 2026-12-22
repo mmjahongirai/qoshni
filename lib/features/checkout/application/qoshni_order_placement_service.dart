@@ -116,14 +116,15 @@ class QoshniOrderPlacementService {
           outcome: QoshniOrderPlacementOutcome.staleQuote,
         );
       }
-      final branchOutcome = switch (code) {
+      final refusal = switch (code) {
         'branch_required' => QoshniOrderPlacementOutcome.branchRequired,
         'branch_unavailable' => QoshniOrderPlacementOutcome.branchUnavailable,
         'branch_closed' => QoshniOrderPlacementOutcome.branchClosed,
+        'below_minimum_order' => QoshniOrderPlacementOutcome.belowMinimumOrder,
         _ => null,
       };
-      if (branchOutcome != null) {
-        return QoshniOrderPlacementResult(outcome: branchOutcome);
+      if (refusal != null) {
+        return QoshniOrderPlacementResult(outcome: refusal);
       }
       return QoshniOrderPlacementResult(
         outcome: QoshniOrderPlacementOutcome.validationFailed,

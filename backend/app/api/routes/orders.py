@@ -8,6 +8,7 @@ transaction. The in-memory ledger remains only for test catalog overrides.
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
 
 from fastapi import APIRouter, Depends, Header, Query
 from fastapi.responses import JSONResponse
@@ -33,6 +34,7 @@ from app.services.business_profile.serving_branch import ServingBranchProblem, s
 from app.services.checkout.catalog_authority import ConsumerCatalogAuthority
 from app.services.checkout.checkout_quote_service import validate_quote_for_placement
 from app.services.checkout.inventory_reservation_service import InventoryReservationService
+from app.services.checkout.order_charges import order_charges
 from app.services.checkout.order_placement_service import (
     OrderPlacementError,
     OrderPlacementErrorCode,
@@ -102,6 +104,7 @@ def _error_status(code: OrderPlacementErrorCode) -> int:
         OrderPlacementErrorCode.BRANCH_REQUIRED,
         OrderPlacementErrorCode.BRANCH_UNAVAILABLE,
         OrderPlacementErrorCode.BRANCH_CLOSED,
+        OrderPlacementErrorCode.BELOW_MINIMUM_ORDER,
     }:
         return 400
     if code == OrderPlacementErrorCode.IDEMPOTENCY_CONFLICT:
@@ -123,6 +126,7 @@ def _order_response(success: PlaceOrderSuccess) -> PlaceOrderResponse:
         fulfillment_status=order.fulfillment_status,
         currency_code=order.currency_code,
         subtotal_minor=order.subtotal_minor,
+        discount_minor=order.discount_minor,
         total_minor=order.total_minor,
         checkout_correlation_id=order.checkout_correlation_id,
         idempotent_replay=success.idempotent_replay,
@@ -142,7 +146,7 @@ def _order_response(success: PlaceOrderSuccess) -> PlaceOrderResponse:
     )
 
 
-def _quote_validator(session: Session, catalog: ConsumerCatalogAuthority):
+def _quote_validator(session: Session, catalog: ConsumerCatalogAuthority, now: datetime):
     def validate(command: PlaceOrderCommand, fingerprint: str) -> OrderPlacementError | None:
         if command.server_quote_id is None or command.server_quote_revision is None:
             return OrderPlacementError(
@@ -165,6 +169,7 @@ def _quote_validator(session: Session, catalog: ConsumerCatalogAuthority):
             fulfillment_type=command.fulfillment_type,
             lines=command.lines,
             catalog=catalog,
+            now=now,
         )
         if error is None:
             return None
@@ -183,14 +188,14 @@ _BRANCH_PROBLEM_MESSAGES = {
 }
 
 
-def _branch_resolver(session: Session):
+def _branch_resolver(session: Session, now: datetime):
     def resolve(command: PlaceOrderCommand) -> uuid.UUID | None | OrderPlacementError:
         # Placement has already refused orders that span several businesses.
         result = serving_branch(
             session,
             application_id=application_id_from_stable_id(command.lines[0].business_stable_id),
             requested_branch_id=command.branch_id,
-            now=utc_now(),
+            now=now,
         )
         if isinstance(result, ServingBranchProblem):
             return OrderPlacementError(
@@ -241,12 +246,15 @@ def post_place_order(
         client_submitted_total_minor=payload.client_submitted_total_minor,
         branch_id=payload.branch_id,
     )
+    # One moment for the whole request, so the quote and the order agree.
+    now = utc_now()
     deps = OrderPlacementDependencies(
         catalog=catalog,
         store=SqlAlchemyOrderPlacementStore(session),
         inventory=_inventory_for(session, catalog),
-        validate_quote=_quote_validator(session, catalog),
-        resolve_branch=_branch_resolver(session),
+        validate_quote=_quote_validator(session, catalog, now),
+        resolve_branch=_branch_resolver(session, now),
+        charges=lambda lines: order_charges(session, lines, now=now),
     )
     result = place_order(command, deps)
     if isinstance(result, OrderPlacementError):
@@ -312,6 +320,7 @@ def post_cancel_order(
         fulfillment_status=record.fulfillment_status,
         currency_code=record.currency_code,
         subtotal_minor=record.subtotal_minor,
+        discount_minor=record.discount_minor,
         total_minor=record.total_minor,
         checkout_correlation_id=record.checkout_correlation_id,
         idempotent_replay=True,
@@ -377,6 +386,7 @@ def _buyer_order_view(
         fulfillment_status=record.fulfillment_status,
         currency_code=record.currency_code,
         subtotal_minor=record.subtotal_minor,
+        discount_minor=record.discount_minor,
         total_minor=record.total_minor,
         business_display_name=display_name,
         branch_name=branch.name if branch else None,

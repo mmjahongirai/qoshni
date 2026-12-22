@@ -12548,6 +12548,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This branch no longer takes orders. Choose another one.'**
   String get checkoutBranchUnavailable;
+
+  /// No description provided for @tradeRulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling rules'**
+  String get tradeRulesTitle;
+
+  /// No description provided for @tradeRulesRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get tradeRulesRefresh;
+
+  /// No description provided for @tradeRulesLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling rules did not load. Try refreshing.'**
+  String get tradeRulesLoadFailed;
+
+  /// No description provided for @tradeRulesAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} so‘m'**
+  String tradeRulesAmount(String amount);
+
+  /// No description provided for @tradeRulesMinimumTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum order amount'**
+  String get tradeRulesMinimumTitle;
+
+  /// No description provided for @tradeRulesMinimumNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No minimum'**
+  String get tradeRulesMinimumNone;
+
+  /// No description provided for @tradeRulesMinimumHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted before discounts. Leave empty for no minimum.'**
+  String get tradeRulesMinimumHelp;
+
+  /// No description provided for @tradeRulesDiscounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Discounts'**
+  String get tradeRulesDiscounts;
+
+  /// No description provided for @tradeRulesNoDiscounts.
+  ///
+  /// In en, this message translates to:
+  /// **'No discounts yet.'**
+  String get tradeRulesNoDiscounts;
+
+  /// No description provided for @tradeRulesAddDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add discount'**
+  String get tradeRulesAddDiscount;
+
+  /// No description provided for @tradeRulesAllItems.
+  ///
+  /// In en, this message translates to:
+  /// **'All products and services'**
+  String get tradeRulesAllItems;
+
+  /// No description provided for @tradeRulesStateEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get tradeRulesStateEnded;
+
+  /// No description provided for @tradeRulesStateNoEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'No end date'**
+  String get tradeRulesStateNoEnd;
+
+  /// No description provided for @tradeRulesStateFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date}'**
+  String tradeRulesStateFrom(String date);
+
+  /// No description provided for @tradeRulesStateUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {date}'**
+  String tradeRulesStateUntil(String date);
+
+  /// No description provided for @tradeRulesEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get tradeRulesEnd;
+
+  /// No description provided for @tradeRulesEndTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End this discount?'**
+  String get tradeRulesEndTitle;
+
+  /// No description provided for @tradeRulesEndBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New orders are charged without it. An ended discount cannot be turned on again.'**
+  String get tradeRulesEndBody;
+
+  /// No description provided for @tradeRulesEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount ended'**
+  String get tradeRulesEnded;
+
+  /// No description provided for @tradeRulesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get tradeRulesSaved;
+
+  /// No description provided for @tradeRulesSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved. Try again.'**
+  String get tradeRulesSaveFailed;
+
+  /// No description provided for @tradeRulesKindPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Percent'**
+  String get tradeRulesKindPercent;
+
+  /// No description provided for @tradeRulesKindAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get tradeRulesKindAmount;
+
+  /// No description provided for @tradeRulesPercentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount, %'**
+  String get tradeRulesPercentLabel;
+
+  /// No description provided for @tradeRulesAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount, so‘m'**
+  String get tradeRulesAmountLabel;
+
+  /// No description provided for @tradeRulesPercentInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number from 1 to {max}'**
+  String tradeRulesPercentInvalid(int max);
+
+  /// No description provided for @tradeRulesAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number, for example 50 000'**
+  String get tradeRulesAmountInvalid;
+
+  /// No description provided for @tradeRulesAmountAbovePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'The discount must be less than the item price'**
+  String get tradeRulesAmountAbovePrice;
+
+  /// No description provided for @tradeRulesAppliesTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to'**
+  String get tradeRulesAppliesTo;
+
+  /// No description provided for @tradeRulesItemsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The item list did not load.'**
+  String get tradeRulesItemsFailed;
+
+  /// No description provided for @tradeRulesAmountWholeOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken once off the whole order.'**
+  String get tradeRulesAmountWholeOrder;
+
+  /// No description provided for @tradeRulesAmountPerUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken off each unit.'**
+  String get tradeRulesAmountPerUnit;
+
+  /// No description provided for @tradeRulesLastDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Last day'**
+  String get tradeRulesLastDay;
+
+  /// No description provided for @tradeRulesClearLastDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the date'**
+  String get tradeRulesClearLastDay;
+
+  /// No description provided for @tradeRulesNoStacking.
+  ///
+  /// In en, this message translates to:
+  /// **'Discounts do not add up: the buyer gets the best one.'**
+  String get tradeRulesNoStacking;
+
+  /// No description provided for @tradeRulesDiscountLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the most discounts allowed. End one first.'**
+  String get tradeRulesDiscountLimit;
+
+  /// No description provided for @checkoutPriceSubtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get checkoutPriceSubtotal;
+
+  /// No description provided for @checkoutPriceDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get checkoutPriceDiscount;
+
+  /// No description provided for @checkoutPriceTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total to pay'**
+  String get checkoutPriceTotal;
+
+  /// No description provided for @checkoutBelowMinimum.
+  ///
+  /// In en, this message translates to:
+  /// **'This shop takes orders from {amount}.'**
+  String checkoutBelowMinimum(String amount);
+
+  /// No description provided for @checkoutBelowMinimumShort.
+  ///
+  /// In en, this message translates to:
+  /// **'The order is below the shop’s minimum amount.'**
+  String get checkoutBelowMinimumShort;
+
+  /// No description provided for @checkoutPriceChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The price was updated. Check the total and send again.'**
+  String get checkoutPriceChanged;
+
+  /// No description provided for @orderDiscountLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount: −{amount} so‘m'**
+  String orderDiscountLine(String amount);
 }
 
 class _AppLocalizationsDelegate

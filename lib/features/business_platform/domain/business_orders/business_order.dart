@@ -62,6 +62,7 @@ class BusinessOrder {
     required this.createdAt,
     required this.lines,
     this.branchName,
+    this.discountMinor = 0,
     this.fulfillment = OrderFulfillment.notStarted,
   });
 
@@ -71,6 +72,7 @@ class BusinessOrder {
       orderId: json['order_id'] as String? ?? '',
       status: BusinessOrderStatus.fromWire(json['status']),
       fulfillment: OrderFulfillment.fromWire(json['fulfillment_status']),
+      discountMinor: (json['discount_minor'] as num?)?.toInt() ?? 0,
       totalMinor: (json['total_minor'] as num?)?.toInt() ?? 0,
       currencyCode: json['currency_code'] as String? ?? 'UZS',
       branchName: json['branch_name'] as String?,
@@ -89,6 +91,8 @@ class BusinessOrder {
   final String orderId;
   final BusinessOrderStatus status;
   final OrderFulfillment fulfillment;
+  /// Already taken off [totalMinor].
+  final int discountMinor;
   final int totalMinor;
   final String currencyCode;
   final DateTime createdAt;

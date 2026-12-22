@@ -39,6 +39,7 @@ from app.db.models.search_discovery import (
     SearchIndexProjectionReceipt,
     SearchIndexRecord,
 )
+from app.db.models.trade_rules import Discount
 from app.db.models.wallet import LedgerEntry, LedgerTransaction, Wallet
 from app.db.models.payment import Payment, PaymentIdempotencyRecord, WalletHold
 
@@ -66,6 +67,7 @@ __all__ = [
     "SearchIndexProjectionReceipt",
     "SearchIndexRecord",
     "UserSavedPlace",
+    "Discount",
     "ConsumerCatalogInventory",
     "ConsumerCatalogInventoryEvent",
     "ConsumerCatalogItem",
