@@ -8,6 +8,12 @@ from app.db.models.business_onboarding import (
 )
 from app.db.models.notifications import UserNotification
 from app.db.models.push_devices import PushDeviceToken
+from app.db.models.business_profile import (
+    BranchHourException,
+    BranchOpeningHours,
+    Business,
+    BusinessBranch,
+)
 from app.db.models.identity import AuthAuditEvent, AuthSession, OtpChallenge, User
 from app.db.models.platform_roles import UserPlatformRoleAssignment
 from app.db.models.profile import UserPreferences, UserProfile
@@ -45,6 +51,10 @@ __all__ = [
     "OtpChallenge",
     "UserNotification",
     "PushDeviceToken",
+    "Business",
+    "BusinessBranch",
+    "BranchOpeningHours",
+    "BranchHourException",
     "User",
     "UserPlatformRoleAssignment",
     "UserPreferences",

@@ -6823,4 +6823,100 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get accountDeleteWalletNotEmpty =>
       'В кошельке ещё есть деньги. Чтобы закрыть аккаунт, обратитесь в поддержку.';
+
+  @override
+  String get businessLiveBranchesTitle => 'Филиалы и часы работы';
+
+  @override
+  String get businessLiveBranchesHint =>
+      'Покупатели видят эти адреса и часы работы.';
+
+  @override
+  String get businessLiveBranchesEmpty =>
+      'Филиалов пока нет. Добавьте первый филиал.';
+
+  @override
+  String get businessLiveBranchesAdd => 'Добавить филиал';
+
+  @override
+  String get businessLiveBranchesRefresh => 'Обновить филиалы';
+
+  @override
+  String get businessLiveBranchesLoadFailed => 'Не удалось загрузить филиалы.';
+
+  @override
+  String get businessLiveBranchesSuspended =>
+      'Бизнес приостановлен, филиалы изменить нельзя.';
+
+  @override
+  String get businessLiveBranchOpenNow => 'Сейчас открыто';
+
+  @override
+  String get businessLiveBranchClosedNow => 'Сейчас закрыто';
+
+  @override
+  String get businessLiveBranchNoHours => 'Часы работы не указаны';
+
+  @override
+  String get businessLiveBranchStatusActive => 'Работает';
+
+  @override
+  String get businessLiveBranchStatusTemporarilyClosed => 'Временно закрыт';
+
+  @override
+  String get businessLiveBranchStatusInactive => 'Не активен';
+
+  @override
+  String get businessLiveBranchNewTitle => 'Новый филиал';
+
+  @override
+  String get businessLiveBranchEditTitle => 'Изменить филиал';
+
+  @override
+  String get businessLiveBranchNameLabel => 'Название филиала';
+
+  @override
+  String get businessLiveBranchCityLabel => 'Город';
+
+  @override
+  String get businessLiveBranchAddressLabel => 'Адрес';
+
+  @override
+  String get businessLiveBranchLandmarkLabel => 'Ориентир (необязательно)';
+
+  @override
+  String get businessLiveBranchPhoneLabel => 'Телефон (необязательно)';
+
+  @override
+  String get businessLiveBranchStatusLabel => 'Статус';
+
+  @override
+  String get businessLiveBranchHoursTitle => 'Часы работы';
+
+  @override
+  String get businessLiveBranchHoursHint =>
+      'Если время закрытия раньше открытия, филиал закрывается после полуночи.';
+
+  @override
+  String get businessLiveBranchDayOff => 'Выходной';
+
+  @override
+  String get businessLiveBranchSave => 'Сохранить';
+
+  @override
+  String get businessLiveBranchRequired => 'Заполните поле';
+
+  @override
+  String get businessLiveBranchPhoneInvalid => 'Введите +998 и 9 цифр';
+
+  @override
+  String get businessLiveBranchSameTimes =>
+      'Время открытия и закрытия должно различаться';
+
+  @override
+  String get businessLiveBranchSaveFailed =>
+      'Не удалось сохранить. Попробуйте ещё раз.';
+
+  @override
+  String get businessLiveBranchSaved => 'Филиал сохранён';
 }

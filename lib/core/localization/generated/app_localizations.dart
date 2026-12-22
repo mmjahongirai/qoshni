@@ -12074,6 +12074,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This account still has money in its wallet. Contact support to close it.'**
   String get accountDeleteWalletNotEmpty;
+
+  /// No description provided for @businessLiveBranchesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Branches and opening hours'**
+  String get businessLiveBranchesTitle;
+
+  /// No description provided for @businessLiveBranchesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyers see these addresses and hours.'**
+  String get businessLiveBranchesHint;
+
+  /// No description provided for @businessLiveBranchesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No branches yet. Add your first branch.'**
+  String get businessLiveBranchesEmpty;
+
+  /// No description provided for @businessLiveBranchesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add branch'**
+  String get businessLiveBranchesAdd;
+
+  /// No description provided for @businessLiveBranchesRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh branches'**
+  String get businessLiveBranchesRefresh;
+
+  /// No description provided for @businessLiveBranchesLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Branches could not be loaded.'**
+  String get businessLiveBranchesLoadFailed;
+
+  /// No description provided for @businessLiveBranchesSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'The business is suspended, so branches cannot be changed.'**
+  String get businessLiveBranchesSuspended;
+
+  /// No description provided for @businessLiveBranchOpenNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Open now'**
+  String get businessLiveBranchOpenNow;
+
+  /// No description provided for @businessLiveBranchClosedNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed now'**
+  String get businessLiveBranchClosedNow;
+
+  /// No description provided for @businessLiveBranchNoHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening hours not set'**
+  String get businessLiveBranchNoHours;
+
+  /// No description provided for @businessLiveBranchStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get businessLiveBranchStatusActive;
+
+  /// No description provided for @businessLiveBranchStatusTemporarilyClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporarily closed'**
+  String get businessLiveBranchStatusTemporarilyClosed;
+
+  /// No description provided for @businessLiveBranchStatusInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Not active'**
+  String get businessLiveBranchStatusInactive;
+
+  /// No description provided for @businessLiveBranchNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New branch'**
+  String get businessLiveBranchNewTitle;
+
+  /// No description provided for @businessLiveBranchEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit branch'**
+  String get businessLiveBranchEditTitle;
+
+  /// No description provided for @businessLiveBranchNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch name'**
+  String get businessLiveBranchNameLabel;
+
+  /// No description provided for @businessLiveBranchCityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get businessLiveBranchCityLabel;
+
+  /// No description provided for @businessLiveBranchAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get businessLiveBranchAddressLabel;
+
+  /// No description provided for @businessLiveBranchLandmarkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Landmark (optional)'**
+  String get businessLiveBranchLandmarkLabel;
+
+  /// No description provided for @businessLiveBranchPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone (optional)'**
+  String get businessLiveBranchPhoneLabel;
+
+  /// No description provided for @businessLiveBranchStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get businessLiveBranchStatusLabel;
+
+  /// No description provided for @businessLiveBranchHoursTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening hours'**
+  String get businessLiveBranchHoursTitle;
+
+  /// No description provided for @businessLiveBranchHoursHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A closing time earlier than the opening time means it closes after midnight.'**
+  String get businessLiveBranchHoursHint;
+
+  /// No description provided for @businessLiveBranchDayOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Day off'**
+  String get businessLiveBranchDayOff;
+
+  /// No description provided for @businessLiveBranchSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get businessLiveBranchSave;
+
+  /// No description provided for @businessLiveBranchRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill this in'**
+  String get businessLiveBranchRequired;
+
+  /// No description provided for @businessLiveBranchPhoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter +998 and 9 digits'**
+  String get businessLiveBranchPhoneInvalid;
+
+  /// No description provided for @businessLiveBranchSameTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening and closing times must differ'**
+  String get businessLiveBranchSameTimes;
+
+  /// No description provided for @businessLiveBranchSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Try again.'**
+  String get businessLiveBranchSaveFailed;
+
+  /// No description provided for @businessLiveBranchSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch saved'**
+  String get businessLiveBranchSaved;
 }
 
 class _AppLocalizationsDelegate

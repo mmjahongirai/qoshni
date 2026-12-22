@@ -7,6 +7,7 @@ import 'package:qoshni/core/theme/app_tokens.dart';
 import 'package:qoshni/core/widgets/app_surface_card.dart';
 import 'package:qoshni/di/injection.dart';
 import 'package:qoshni/features/business_platform/presentation/business_profile_controller.dart';
+import 'package:qoshni/features/business_platform/presentation/widgets/business_live_branches_section.dart';
 import 'package:qoshni/features/business_platform/presentation/widgets/business_live_catalog_section.dart';
 import 'package:qoshni/features/business_platform/presentation/widgets/business_live_catalog_status_card.dart';
 import 'package:qoshni/features/business_platform/presentation/widgets/business_order_inbox_section.dart';
@@ -122,6 +123,8 @@ class _BusinessCenterBody extends StatelessWidget {
               const BusinessOrderInboxSection(),
               const SizedBox(height: AppSpacing.md),
               const BusinessLiveCatalogSection(),
+              const SizedBox(height: AppSpacing.md),
+              const BusinessLiveBranchesSection(),
               const SizedBox(height: AppSpacing.md),
               AppSurfaceCard(
                 onTap: () => context.push(RoutePaths.businessBranches),
