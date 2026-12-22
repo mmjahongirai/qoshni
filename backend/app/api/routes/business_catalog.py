@@ -61,6 +61,7 @@ _STATUS = {
     ConsumerCatalogWriteErrorCode.VALIDATION_FAILED.value: 422,
     ConsumerCatalogWriteErrorCode.BUSINESS_NOT_FOUND.value: status.HTTP_404_NOT_FOUND,
     ConsumerCatalogWriteErrorCode.BUSINESS_NOT_VERIFIED.value: status.HTTP_403_FORBIDDEN,
+    ConsumerCatalogWriteErrorCode.PERMISSION_DENIED.value: status.HTTP_403_FORBIDDEN,
     ConsumerCatalogWriteErrorCode.CATALOG_ITEM_EXISTS.value: status.HTTP_409_CONFLICT,
     ConsumerCatalogWriteErrorCode.CATALOG_ITEM_NOT_FOUND.value: status.HTTP_404_NOT_FOUND,
     InventoryAdminErrorCode.INVENTORY_ALREADY_OPEN.value: status.HTTP_409_CONFLICT,

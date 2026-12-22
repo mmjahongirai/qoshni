@@ -1,6 +1,8 @@
 /// Branches and opening hours as the server stores them.
 library;
 
+import 'package:qoshni/features/business_platform/domain/live_staff/live_staff.dart';
+
 enum LiveBranchStatus {
   active('active'),
   temporarilyClosed('temporarily_closed'),
@@ -215,13 +217,14 @@ List<LiveWeekdayHours> defaultLiveWeek() => [
         ),
     ];
 
-/// The owner's business as the server knows it.
+/// A business the signed-in person owns or works for.
 class LiveBusinessSummary {
   const LiveBusinessSummary({
     required this.businessId,
     required this.applicationId,
     required this.displayName,
     required this.isActive,
+    this.role = BusinessMemberRole.owner,
   });
 
   factory LiveBusinessSummary.fromJson(Map<String, dynamic> json) {
@@ -230,6 +233,7 @@ class LiveBusinessSummary {
       applicationId: json['application_id'] as String,
       displayName: json['display_name'] as String? ?? '',
       isActive: json['status'] == 'active',
+      role: BusinessMemberRole.fromWire(json['role']),
     );
   }
 
@@ -239,4 +243,5 @@ class LiveBusinessSummary {
 
   /// False while the business is suspended: branches are read-only.
   final bool isActive;
+  final BusinessMemberRole role;
 }

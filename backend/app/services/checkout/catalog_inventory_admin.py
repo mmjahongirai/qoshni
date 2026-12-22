@@ -35,6 +35,7 @@ class InventoryAdminErrorCode(StrEnum):
     VALIDATION_FAILED = "validation_failed"
     BUSINESS_NOT_FOUND = "business_not_found"
     BUSINESS_NOT_VERIFIED = "business_not_verified"
+    PERMISSION_DENIED = "permission_denied"
     CATALOG_ITEM_NOT_FOUND = "catalog_item_not_found"
     INVENTORY_ALREADY_OPEN = "inventory_already_open"
     INVENTORY_NOT_OPEN = "inventory_not_open"

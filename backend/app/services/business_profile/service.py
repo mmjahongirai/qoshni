@@ -1,4 +1,4 @@
-"""Owner access to businesses, their branches and branch opening hours.
+"""Owner and staff access to businesses, their branches and opening hours.
 
 A ``businesses`` row is created the first time the owner of a verified
 application asks for it, so applications verified before this table existed
@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from enum import StrEnum
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -35,6 +35,7 @@ from app.db.models.business_profile import (
     Business,
     BusinessBranch,
 )
+from app.db.models.business_staff import BusinessStaff
 from app.domain.business_profile import (
     BRANCH_HOUR_EXCEPTION_HORIZON_DAYS,
     BUSINESS_BRANCHES_MAX,
@@ -44,7 +45,9 @@ from app.domain.business_profile import (
     BusinessStatus,
     business_status_for,
 )
+from app.domain.business_staff import BusinessPermission, StaffStatus
 from app.services.auth.time_utils import utc_now
+from app.services.business_profile.access import BusinessAccess, application_access
 from app.services.business_profile.opening_state import DayHours, branch_zone, is_open_at
 
 
@@ -54,6 +57,12 @@ class BusinessProfileErrorCode(StrEnum):
     BUSINESS_NOT_ACTIVE = "business_not_active"
     BRANCH_LIMIT_REACHED = "branch_limit_reached"
     INVALID_EXCEPTION_DAY = "invalid_exception_day"
+    PERMISSION_DENIED = "permission_denied"
+    STAFF_NOT_FOUND = "staff_not_found"
+    STAFF_EXISTS = "staff_exists"
+    STAFF_LIMIT_REACHED = "staff_limit_reached"
+    STAFF_IS_OWNER = "staff_is_owner"
+    INVITATION_NOT_FOUND = "invitation_not_found"
 
 
 _HTTP_STATUS = {
@@ -62,6 +71,12 @@ _HTTP_STATUS = {
     BusinessProfileErrorCode.BUSINESS_NOT_ACTIVE: 409,
     BusinessProfileErrorCode.BRANCH_LIMIT_REACHED: 409,
     BusinessProfileErrorCode.INVALID_EXCEPTION_DAY: 422,
+    BusinessProfileErrorCode.PERMISSION_DENIED: 403,
+    BusinessProfileErrorCode.STAFF_NOT_FOUND: 404,
+    BusinessProfileErrorCode.STAFF_EXISTS: 409,
+    BusinessProfileErrorCode.STAFF_LIMIT_REACHED: 409,
+    BusinessProfileErrorCode.STAFF_IS_OWNER: 409,
+    BusinessProfileErrorCode.INVITATION_NOT_FOUND: 404,
 }
 
 
@@ -131,7 +146,9 @@ def _branch_counts(session: Session, business_ids: list[uuid.UUID]) -> dict[uuid
     return {business_id: count for business_id, count in rows}
 
 
-def _summary(business: Business, branch_count: int) -> BusinessSummaryView:
+def _summary(
+    business: Business, access: BusinessAccess, branch_count: int
+) -> BusinessSummaryView:
     return BusinessSummaryView(
         business_id=business.id,
         application_id=business.application_id,
@@ -139,14 +156,26 @@ def _summary(business: Business, branch_count: int) -> BusinessSummaryView:
         category=business.category,
         status=BusinessStatus(business.status),
         branch_count=branch_count,
+        role=access.role,
     )
 
 
-def list_my_businesses(session: Session, *, owner_user_id: uuid.UUID) -> list[BusinessSummaryView]:
+def list_my_businesses(session: Session, *, actor_user_id: uuid.UUID) -> list[BusinessSummaryView]:
+    staffed = (
+        select(Business.application_id)
+        .join(BusinessStaff, BusinessStaff.business_id == Business.id)
+        .where(
+            BusinessStaff.user_id == actor_user_id,
+            BusinessStaff.status == StaffStatus.ACTIVE.value,
+        )
+    )
     applications = session.scalars(
         select(BusinessOnboardingApplication)
         .where(
-            BusinessOnboardingApplication.owner_user_id == owner_user_id,
+            or_(
+                BusinessOnboardingApplication.owner_user_id == actor_user_id,
+                BusinessOnboardingApplication.id.in_(staffed),
+            ),
             BusinessOnboardingApplication.verification_status.in_(
                 BUSINESS_VISIBLE_VERIFICATION_STATUSES
             ),
@@ -155,26 +184,36 @@ def list_my_businesses(session: Session, *, owner_user_id: uuid.UUID) -> list[Bu
     ).all()
     businesses = [_ensure_business(session, application) for application in applications]
     counts = _branch_counts(session, [business.id for business in businesses])
-    return [_summary(business, counts.get(business.id, 0)) for business in businesses]
+    summaries: list[BusinessSummaryView] = []
+    for business in businesses:
+        access = application_access(
+            session, user_id=actor_user_id, application_id=business.application_id
+        )
+        if access is None:
+            continue
+        count = counts.get(business.id, 0)
+        if access.branch_ids is not None:
+            count = len(access.branch_ids)
+        summaries.append(_summary(business, access, count))
+    return summaries
 
 
-def _owned_business(
+def accessible_business(
     session: Session,
     *,
-    owner_user_id: uuid.UUID,
+    actor_user_id: uuid.UUID,
     business_id: uuid.UUID,
+    permission: BusinessPermission = BusinessPermission.VIEW,
     for_update: bool = False,
-) -> Business | BusinessProfileError:
+) -> tuple[Business, BusinessAccess] | BusinessProfileError:
+    """The business and the caller's access. Outsiders get "not found"."""
     query = (
         select(Business, BusinessOnboardingApplication)
         .join(
             BusinessOnboardingApplication,
             BusinessOnboardingApplication.id == Business.application_id,
         )
-        .where(
-            Business.id == business_id,
-            BusinessOnboardingApplication.owner_user_id == owner_user_id,
-        )
+        .where(Business.id == business_id)
     )
     if for_update:
         query = query.with_for_update(of=Business)
@@ -182,24 +221,41 @@ def _owned_business(
     if row is None:
         return _not_found()
     business, application = row
+    access = application_access(session, user_id=actor_user_id, application_id=application.id)
+    if access is None:
+        return _not_found()
+    if not access.can(permission):
+        return BusinessProfileError(
+            BusinessProfileErrorCode.PERMISSION_DENIED, "Your role does not allow this."
+        )
     _sync_from_application(business, application)
-    return business
+    return business, access
 
 
-def _active_business(
-    session: Session, *, owner_user_id: uuid.UUID, business_id: uuid.UUID
-) -> Business | BusinessProfileError:
-    business = _owned_business(
-        session, owner_user_id=owner_user_id, business_id=business_id, for_update=True
+def active_business(
+    session: Session,
+    *,
+    actor_user_id: uuid.UUID,
+    business_id: uuid.UUID,
+    permission: BusinessPermission,
+) -> tuple[Business, BusinessAccess] | BusinessProfileError:
+    """Like :func:`accessible_business`, locked for a change and not suspended."""
+    found = accessible_business(
+        session,
+        actor_user_id=actor_user_id,
+        business_id=business_id,
+        permission=permission,
+        for_update=True,
     )
-    if isinstance(business, BusinessProfileError):
-        return business
+    if isinstance(found, BusinessProfileError):
+        return found
+    business, access = found
     if business.status != BusinessStatus.ACTIVE.value:
         return BusinessProfileError(
             BusinessProfileErrorCode.BUSINESS_NOT_ACTIVE,
-            "The business is suspended; branches cannot be changed.",
+            "The business is suspended; it cannot be changed.",
         )
-    return business
+    return business, access
 
 
 def _hhmm(value: time | None) -> str | None:
@@ -293,48 +349,57 @@ def _branch_views(
     return views
 
 
-def _branches_of(session: Session, business_id: uuid.UUID) -> list[BusinessBranch]:
-    return list(
-        session.scalars(
-            select(BusinessBranch)
-            .where(BusinessBranch.business_id == business_id)
-            .order_by(BusinessBranch.created_at, BusinessBranch.id)
-        )
+def _branches_of(
+    session: Session, business_id: uuid.UUID, access: BusinessAccess
+) -> list[BusinessBranch]:
+    branches = session.scalars(
+        select(BusinessBranch)
+        .where(BusinessBranch.business_id == business_id)
+        .order_by(BusinessBranch.created_at, BusinessBranch.id)
     )
+    return [branch for branch in branches if access.covers_branch(branch.id)]
 
 
 def get_business(
-    session: Session, *, owner_user_id: uuid.UUID, business_id: uuid.UUID
+    session: Session, *, actor_user_id: uuid.UUID, business_id: uuid.UUID
 ) -> BusinessDetailView | BusinessProfileError:
-    business = _owned_business(session, owner_user_id=owner_user_id, business_id=business_id)
-    if isinstance(business, BusinessProfileError):
-        return business
-    branches = _branch_views(session, _branches_of(session, business.id), now=utc_now())
+    found = accessible_business(session, actor_user_id=actor_user_id, business_id=business_id)
+    if isinstance(found, BusinessProfileError):
+        return found
+    business, access = found
+    branches = _branch_views(session, _branches_of(session, business.id, access), now=utc_now())
     return BusinessDetailView(
-        **_summary(business, len(branches)).model_dump(),
+        **_summary(business, access, len(branches)).model_dump(),
         branches=branches,
     )
 
 
 def list_branches(
-    session: Session, *, owner_user_id: uuid.UUID, business_id: uuid.UUID
+    session: Session, *, actor_user_id: uuid.UUID, business_id: uuid.UUID
 ) -> list[BranchView] | BusinessProfileError:
-    business = _owned_business(session, owner_user_id=owner_user_id, business_id=business_id)
-    if isinstance(business, BusinessProfileError):
-        return business
-    return _branch_views(session, _branches_of(session, business.id), now=utc_now())
+    found = accessible_business(session, actor_user_id=actor_user_id, business_id=business_id)
+    if isinstance(found, BusinessProfileError):
+        return found
+    business, access = found
+    return _branch_views(session, _branches_of(session, business.id, access), now=utc_now())
 
 
 def create_branch(
     session: Session,
     *,
-    owner_user_id: uuid.UUID,
+    actor_user_id: uuid.UUID,
     business_id: uuid.UUID,
     request: BranchCreateRequest,
 ) -> BranchView | BusinessProfileError:
-    business = _active_business(session, owner_user_id=owner_user_id, business_id=business_id)
-    if isinstance(business, BusinessProfileError):
-        return business
+    found = active_business(
+        session,
+        actor_user_id=actor_user_id,
+        business_id=business_id,
+        permission=BusinessPermission.BRANCH_CREATE,
+    )
+    if isinstance(found, BusinessProfileError):
+        return found
+    business, _ = found
     count = session.scalar(
         select(func.count()).select_from(BusinessBranch).where(
             BusinessBranch.business_id == business.id
@@ -363,15 +428,15 @@ def create_branch(
     return _branch_views(session, [branch], now=utc_now())[0]
 
 
-def _owned_branch(
-    session: Session, *, business: Business, branch_id: uuid.UUID
+def _covered_branch(
+    session: Session, *, business: Business, access: BusinessAccess, branch_id: uuid.UUID
 ) -> BusinessBranch | BusinessProfileError:
     branch = session.scalar(
         select(BusinessBranch).where(
             BusinessBranch.id == branch_id, BusinessBranch.business_id == business.id
         )
     )
-    if branch is None:
+    if branch is None or not access.covers_branch(branch.id):
         return BusinessProfileError(BusinessProfileErrorCode.BRANCH_NOT_FOUND, "Branch not found.")
     return branch
 
@@ -379,15 +444,23 @@ def _owned_branch(
 def update_branch(
     session: Session,
     *,
-    owner_user_id: uuid.UUID,
+    actor_user_id: uuid.UUID,
     business_id: uuid.UUID,
     branch_id: uuid.UUID,
     request: BranchUpdateRequest,
 ) -> BranchView | BusinessProfileError:
-    business = _active_business(session, owner_user_id=owner_user_id, business_id=business_id)
-    if isinstance(business, BusinessProfileError):
-        return business
-    branch = _owned_branch(session, business=business, branch_id=branch_id)
+    found = active_business(
+        session,
+        actor_user_id=actor_user_id,
+        business_id=business_id,
+        permission=BusinessPermission.BRANCH_EDIT,
+    )
+    if isinstance(found, BusinessProfileError):
+        return found
+    business, access = found
+    branch = _covered_branch(
+        session, business=business, access=access, branch_id=branch_id
+    )
     if isinstance(branch, BusinessProfileError):
         return branch
     changes = request.model_dump(include=request.model_fields_set)
@@ -405,15 +478,23 @@ def update_branch(
 def replace_hours(
     session: Session,
     *,
-    owner_user_id: uuid.UUID,
+    actor_user_id: uuid.UUID,
     business_id: uuid.UUID,
     branch_id: uuid.UUID,
     request: BranchHoursRequest,
 ) -> BranchView | BusinessProfileError:
-    business = _active_business(session, owner_user_id=owner_user_id, business_id=business_id)
-    if isinstance(business, BusinessProfileError):
-        return business
-    branch = _owned_branch(session, business=business, branch_id=branch_id)
+    found = active_business(
+        session,
+        actor_user_id=actor_user_id,
+        business_id=business_id,
+        permission=BusinessPermission.BRANCH_EDIT,
+    )
+    if isinstance(found, BusinessProfileError):
+        return found
+    business, access = found
+    branch = _covered_branch(
+        session, business=business, access=access, branch_id=branch_id
+    )
     if isinstance(branch, BusinessProfileError):
         return branch
 

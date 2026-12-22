@@ -6,6 +6,7 @@ import 'package:qoshni/core/theme/app_tokens.dart';
 import 'package:qoshni/core/widgets/app_message_banner.dart';
 import 'package:qoshni/core/widgets/app_surface_card.dart';
 import 'package:qoshni/di/injection.dart';
+import 'package:qoshni/features/business_platform/presentation/widgets/staff_invitations_section.dart';
 import 'package:qoshni/features/notifications/account/account_notifications_section.dart';
 import 'package:qoshni/features/notifications/domain/qoshni_notification.dart';
 import 'package:qoshni/features/notifications/domain/qoshni_notification_category.dart';
@@ -183,6 +184,7 @@ class _InboxBody extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [
+            const StaffInvitationsSection(),
             const AccountNotificationsSection(),
             AppMessageBanner(
               message: l10n.notificationInboxDemoDisclaimer,

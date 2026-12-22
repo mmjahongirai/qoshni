@@ -8,6 +8,7 @@ from app.db.models.business_onboarding import (
 )
 from app.db.models.notifications import UserNotification
 from app.db.models.push_devices import PushDeviceToken
+from app.db.models.business_staff import BusinessStaff, BusinessStaffBranch
 from app.db.models.business_profile import (
     BranchHourException,
     BranchOpeningHours,
@@ -53,6 +54,8 @@ __all__ = [
     "PushDeviceToken",
     "Business",
     "BusinessBranch",
+    "BusinessStaff",
+    "BusinessStaffBranch",
     "BranchOpeningHours",
     "BranchHourException",
     "User",

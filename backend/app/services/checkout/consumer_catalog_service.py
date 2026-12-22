@@ -1,4 +1,8 @@
-"""Owner-scoped writes to the authoritative consumer catalog."""
+"""Business-scoped writes to the authoritative consumer catalog.
+
+``owner_user_id`` is the signed-in caller: the owner, or a staff member whose
+role includes the catalog.
+"""
 
 from __future__ import annotations
 
@@ -12,6 +16,7 @@ from sqlalchemy.orm import Session
 from app.db.models.business_onboarding import BusinessOnboardingApplication
 from app.db.models.consumer_catalog import ConsumerCatalogItem
 from app.domain.business_onboarding import VerificationStatus
+from app.domain.business_staff import BusinessPermission
 from app.domain.checkout_limits import CHECKOUT_CURRENCY_UZS
 from app.domain.consumer_catalog import (
     CATALOG_INITIAL_PRICING_REVISION,
@@ -21,12 +26,14 @@ from app.domain.consumer_catalog import (
     ConsumerCatalogItemStatus,
     ConsumerCatalogOfferingKind,
 )
+from app.services.business_profile.access import application_access
 
 
 class ConsumerCatalogWriteErrorCode(StrEnum):
     VALIDATION_FAILED = "validation_failed"
     BUSINESS_NOT_FOUND = "business_not_found"
     BUSINESS_NOT_VERIFIED = "business_not_verified"
+    PERMISSION_DENIED = "permission_denied"
     CATALOG_ITEM_EXISTS = "catalog_item_exists"
     CATALOG_ITEM_NOT_FOUND = "catalog_item_not_found"
 
@@ -50,8 +57,8 @@ def upsert_catalog_offering(
 ) -> ConsumerCatalogItem | ConsumerCatalogWriteError:
     """Create or update an offering; any price change bumps ``pricing_revision``.
 
-    Ownership is enforced by ``owner_user_id``: a non-owner gets the same
-    ``business_not_found`` as a missing business, so ownership is not disclosed.
+    Someone outside the business gets the same ``business_not_found`` as for a
+    missing business, so ownership is not disclosed.
     """
     item_id = catalog_item_stable_id.strip()
     clean_title = title.strip()
@@ -76,17 +83,13 @@ def upsert_catalog_offering(
             message="Unit price must be a non-negative integer amount of UZS.",
         )
 
-    application = session.get(BusinessOnboardingApplication, business_application_id)
-    if application is None or application.owner_user_id != owner_user_id:
-        return ConsumerCatalogWriteError(
-            code=ConsumerCatalogWriteErrorCode.BUSINESS_NOT_FOUND,
-            message="Business not found.",
-        )
-    if application.verification_status != VerificationStatus.VERIFIED.value:
-        return ConsumerCatalogWriteError(
-            code=ConsumerCatalogWriteErrorCode.BUSINESS_NOT_VERIFIED,
-            message="Only verified businesses can publish catalog offerings.",
-        )
+    application = _owned_application(
+        session,
+        owner_user_id=owner_user_id,
+        business_application_id=business_application_id,
+    )
+    if isinstance(application, ConsumerCatalogWriteError):
+        return application
 
     existing = session.execute(
         select(ConsumerCatalogItem).where(
@@ -126,10 +129,18 @@ def _owned_application(
     business_application_id: uuid.UUID,
 ) -> BusinessOnboardingApplication | ConsumerCatalogWriteError:
     application = session.get(BusinessOnboardingApplication, business_application_id)
-    if application is None or application.owner_user_id != owner_user_id:
+    access = application_access(
+        session, user_id=owner_user_id, application_id=business_application_id
+    )
+    if application is None or access is None:
         return ConsumerCatalogWriteError(
             code=ConsumerCatalogWriteErrorCode.BUSINESS_NOT_FOUND,
             message="Business not found.",
+        )
+    if not access.can(BusinessPermission.CATALOG):
+        return ConsumerCatalogWriteError(
+            code=ConsumerCatalogWriteErrorCode.PERMISSION_DENIED,
+            message="Your role does not include the catalog.",
         )
     if application.verification_status != VerificationStatus.VERIFIED.value:
         return ConsumerCatalogWriteError(

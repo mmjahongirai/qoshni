@@ -24,8 +24,12 @@ class BusinessLiveBranchesController extends ChangeNotifier {
 
   bool get isReady => integration.isLiveCatalogReady;
 
-  /// Owners of a suspended business can look but not change anything.
-  bool get canEdit => business?.isActive ?? false;
+  bool get _active => business?.isActive ?? false;
+
+  /// Nobody changes a suspended business; operators only look.
+  bool get canEdit => _active && (business?.role.editsBranches ?? false);
+
+  bool get canAdd => _active && (business?.role.addsBranches ?? false);
 
   LiveBranch? findById(String branchId) {
     for (final branch in branches) {
@@ -95,7 +99,10 @@ class BusinessLiveBranchesController extends ChangeNotifier {
   }) async {
     final token = integration.accessTokenReader.accessToken;
     final businessId = business?.businessId;
-    if (token == null || businessId == null || saving || !canEdit) {
+    if (token == null || businessId == null || saving) {
+      return null;
+    }
+    if (branchId == null ? !canAdd : !canEdit) {
       return null;
     }
     saving = true;

@@ -162,7 +162,7 @@ class _BusinessLiveBranchesSectionState
                         : null,
                     onTap: _branches.canEdit ? () => _openEditor(branch) : null,
                   ),
-                if (_branches.canEdit)
+                if (_branches.canAdd)
                   Align(
                     alignment: Alignment.centerLeft,
                     child: TextButton.icon(

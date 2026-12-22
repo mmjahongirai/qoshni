@@ -10,9 +10,11 @@ import 'package:qoshni/features/business_platform/presentation/business_profile_
 import 'package:qoshni/features/business_platform/presentation/widgets/business_live_branches_section.dart';
 import 'package:qoshni/features/business_platform/presentation/widgets/business_live_catalog_section.dart';
 import 'package:qoshni/features/business_platform/presentation/widgets/business_live_catalog_status_card.dart';
+import 'package:qoshni/features/business_platform/presentation/widgets/business_live_staff_section.dart';
 import 'package:qoshni/features/business_platform/presentation/widgets/business_order_inbox_section.dart';
 import 'package:qoshni/features/business_platform/presentation/widgets/business_planned_capabilities_section.dart';
 import 'package:qoshni/features/business_platform/presentation/widgets/business_profile_summary_card.dart';
+import 'package:qoshni/features/business_platform/presentation/widgets/staff_invitations_section.dart';
 import 'package:qoshni/routing/route_paths.dart';
 
 class BusinessCenterPage extends StatelessWidget {
@@ -79,6 +81,7 @@ class _BusinessCenterBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const StaffInvitationsSection(),
               AppSurfaceCard(
                 onTap: () => context.push(RoutePaths.businessOnboardingHub),
                 child: Row(
@@ -125,6 +128,8 @@ class _BusinessCenterBody extends StatelessWidget {
               const BusinessLiveCatalogSection(),
               const SizedBox(height: AppSpacing.md),
               const BusinessLiveBranchesSection(),
+              const SizedBox(height: AppSpacing.md),
+              const BusinessLiveStaffSection(),
               const SizedBox(height: AppSpacing.md),
               AppSurfaceCard(
                 onTap: () => context.push(RoutePaths.businessBranches),

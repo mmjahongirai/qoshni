@@ -22,6 +22,9 @@ class BusinessLiveCatalogController extends ChangeNotifier {
   List<AuthoritativeCatalogItem> items = const [];
   AuthoritativeCatalogFailure? failure;
 
+  /// Operators do not work with the catalog, so it is not requested for them.
+  bool get isAllowed => integration.role?.managesCatalog ?? true;
+
   Future<void> open() async {
     await integration.refresh();
     await load();
@@ -46,7 +49,7 @@ class BusinessLiveCatalogController extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    if (!integration.isLiveCatalogReady) {
+    if (!integration.isLiveCatalogReady || !isAllowed) {
       items = const [];
       loading = false;
       notifyListeners();

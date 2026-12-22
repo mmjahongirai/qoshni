@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from app.db.models.business_onboarding import BusinessOnboardingApplication
 from app.db.models.notifications import UserNotification
 from app.domain.notifications import NOTIFICATION_LIST_MAX, NotificationKind
+from app.services.business_profile.access import order_staff_user_ids
 from app.services.search_discovery.stable_ids import application_id_from_stable_id
 
 
@@ -75,7 +76,7 @@ def _applications(
     return sorted(rows, key=lambda row: str(row.id))
 
 
-def notify_business_owners(
+def notify_business_team(
     session: Session,
     *,
     kind: NotificationKind,
@@ -83,18 +84,21 @@ def notify_business_owners(
     business_stable_ids: Iterable[str],
     total_minor: int,
     currency_code: str,
+    branch_id: uuid.UUID | None = None,
 ) -> None:
-    """One notification per business in the order, sent to that business's owner."""
+    """Tell each business in the order: its owner and the staff who can see the order."""
     for application in _applications(session, business_stable_ids):
-        _add_once(
-            session,
-            recipient_user_id=application.owner_user_id,
-            kind=kind,
-            order_id=order_id,
-            total_minor=total_minor,
-            currency_code=currency_code,
-            application=application,
-        )
+        staff = order_staff_user_ids(session, application_id=application.id, branch_id=branch_id)
+        for recipient in dict.fromkeys([application.owner_user_id, *staff]):
+            _add_once(
+                session,
+                recipient_user_id=recipient,
+                kind=kind,
+                order_id=order_id,
+                total_minor=total_minor,
+                currency_code=currency_code,
+                application=application,
+            )
 
 
 def notify_buyer(

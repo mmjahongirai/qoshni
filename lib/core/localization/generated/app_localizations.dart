@@ -12254,6 +12254,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Branch saved'**
   String get businessLiveBranchSaved;
+
+  /// No description provided for @businessLiveStaffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get businessLiveStaffTitle;
+
+  /// No description provided for @businessLiveStaffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite people by phone number. Their role decides what they can do.'**
+  String get businessLiveStaffHint;
+
+  /// No description provided for @businessLiveStaffEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No staff yet.'**
+  String get businessLiveStaffEmpty;
+
+  /// No description provided for @businessLiveStaffAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add staff'**
+  String get businessLiveStaffAdd;
+
+  /// No description provided for @businessLiveStaffRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh staff'**
+  String get businessLiveStaffRefresh;
+
+  /// No description provided for @businessLiveStaffLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load staff.'**
+  String get businessLiveStaffLoadFailed;
+
+  /// No description provided for @businessLiveStaffRoleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get businessLiveStaffRoleOwner;
+
+  /// No description provided for @businessLiveStaffRoleManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager'**
+  String get businessLiveStaffRoleManager;
+
+  /// No description provided for @businessLiveStaffRoleOperator.
+  ///
+  /// In en, this message translates to:
+  /// **'Operator'**
+  String get businessLiveStaffRoleOperator;
+
+  /// No description provided for @businessLiveStaffRoleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get businessLiveStaffRoleLabel;
+
+  /// No description provided for @businessLiveStaffManagerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Manages orders, the catalog, opening hours and branch details.'**
+  String get businessLiveStaffManagerHint;
+
+  /// No description provided for @businessLiveStaffOperatorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Works with orders only.'**
+  String get businessLiveStaffOperatorHint;
+
+  /// No description provided for @businessLiveStaffAllBranches.
+  ///
+  /// In en, this message translates to:
+  /// **'All branches'**
+  String get businessLiveStaffAllBranches;
+
+  /// No description provided for @businessLiveStaffBranchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They see orders of the selected branches only. Orders without a branch stay hidden.'**
+  String get businessLiveStaffBranchHint;
+
+  /// No description provided for @businessLiveStaffPickBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one branch'**
+  String get businessLiveStaffPickBranch;
+
+  /// No description provided for @businessLiveStaffInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited, waiting for an answer'**
+  String get businessLiveStaffInvited;
+
+  /// No description provided for @businessLiveStaffInviteExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The invitation expired. Invite this number again.'**
+  String get businessLiveStaffInviteExpired;
+
+  /// No description provided for @businessLiveStaffEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit staff member'**
+  String get businessLiveStaffEditTitle;
+
+  /// No description provided for @businessLiveStaffPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get businessLiveStaffPhoneLabel;
+
+  /// No description provided for @businessLiveStaffPhoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'No SMS is sent. They sign in to the app with this number and accept.'**
+  String get businessLiveStaffPhoneHelp;
+
+  /// No description provided for @businessLiveStaffInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get businessLiveStaffInvite;
+
+  /// No description provided for @businessLiveStaffInviteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation created'**
+  String get businessLiveStaffInviteSaved;
+
+  /// No description provided for @businessLiveStaffSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff member saved'**
+  String get businessLiveStaffSaved;
+
+  /// No description provided for @businessLiveStaffSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Try again.'**
+  String get businessLiveStaffSaveFailed;
+
+  /// No description provided for @businessLiveStaffExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This number is already on your staff.'**
+  String get businessLiveStaffExists;
+
+  /// No description provided for @businessLiveStaffIsOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your number. The owner cannot be added as staff.'**
+  String get businessLiveStaffIsOwner;
+
+  /// No description provided for @businessLiveStaffLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The staff limit is reached.'**
+  String get businessLiveStaffLimit;
+
+  /// No description provided for @businessLiveStaffRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from staff'**
+  String get businessLiveStaffRemove;
+
+  /// No description provided for @businessLiveStaffWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw invitation'**
+  String get businessLiveStaffWithdraw;
+
+  /// No description provided for @businessLiveStaffRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove?'**
+  String get businessLiveStaffRemoveTitle;
+
+  /// No description provided for @businessLiveStaffRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{phone} loses access to this business at once.'**
+  String businessLiveStaffRemoveBody(String phone);
+
+  /// No description provided for @businessLiveStaffRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from staff'**
+  String get businessLiveStaffRemoved;
+
+  /// No description provided for @businessLiveStaffCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get businessLiveStaffCancel;
+
+  /// No description provided for @staffInvitationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{business} invites you to join its staff'**
+  String staffInvitationTitle(String business);
+
+  /// No description provided for @staffInvitationRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role: {role}'**
+  String staffInvitationRole(String role);
+
+  /// No description provided for @staffInvitationAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get staffInvitationAccept;
+
+  /// No description provided for @staffInvitationDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get staffInvitationDecline;
+
+  /// No description provided for @staffInvitationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer was not saved. Try again.'**
+  String get staffInvitationFailed;
 }
 
 class _AppLocalizationsDelegate

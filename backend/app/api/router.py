@@ -22,6 +22,7 @@ from app.api.routes.orders import router as orders_router
 from app.api.routes.payments import router as payments_router
 from app.api.routes.push_devices import router as push_devices_router
 from app.api.routes.business_profile import router as business_profile_router
+from app.api.routes.business_staff import invitations_router, router as business_staff_router
 from app.api.routes.wallets import router as wallets_router
 
 
@@ -46,3 +47,5 @@ api_router.include_router(notifications_router)
 api_router.include_router(push_devices_router)
 # Last: its /business/{business_id} paths must not shadow the fixed /business/... routes.
 api_router.include_router(business_profile_router)
+api_router.include_router(business_staff_router)
+api_router.include_router(invitations_router)
