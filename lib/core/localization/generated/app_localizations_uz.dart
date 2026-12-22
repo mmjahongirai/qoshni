@@ -6961,4 +6961,133 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get businessLiveBranchSaved => 'Filial saqlandi';
+
+  @override
+  String get businessLiveStaffTitle => 'Xodimlar';
+
+  @override
+  String get businessLiveStaffHint =>
+      'Xodimni telefon raqami bilan taklif qiling. Ruxsati roliga bog\'liq.';
+
+  @override
+  String get businessLiveStaffEmpty => 'Hali xodim yo\'q.';
+
+  @override
+  String get businessLiveStaffAdd => 'Xodim qo\'shish';
+
+  @override
+  String get businessLiveStaffRefresh => 'Xodimlarni yangilash';
+
+  @override
+  String get businessLiveStaffLoadFailed => 'Xodimlarni yuklab bo\'lmadi.';
+
+  @override
+  String get businessLiveStaffRoleOwner => 'Egasi';
+
+  @override
+  String get businessLiveStaffRoleManager => 'Menejer';
+
+  @override
+  String get businessLiveStaffRoleOperator => 'Operator';
+
+  @override
+  String get businessLiveStaffRoleLabel => 'Rol';
+
+  @override
+  String get businessLiveStaffManagerHint =>
+      'Buyurtmalar, katalog, ish vaqti va filial ma\'lumotini boshqaradi.';
+
+  @override
+  String get businessLiveStaffOperatorHint =>
+      'Faqat buyurtmalar bilan ishlaydi.';
+
+  @override
+  String get businessLiveStaffAllBranches => 'Barcha filiallar';
+
+  @override
+  String get businessLiveStaffBranchHint =>
+      'Xodim faqat belgilangan filiallar buyurtmalarini ko\'radi. Filiali noma\'lum buyurtmalar unga ko\'rinmaydi.';
+
+  @override
+  String get businessLiveStaffPickBranch => 'Kamida bitta filialni belgilang';
+
+  @override
+  String get businessLiveStaffInvited => 'Taklif yuborilgan, javob kutilmoqda';
+
+  @override
+  String get businessLiveStaffInviteExpired =>
+      'Taklif muddati tugagan. Shu raqamni qayta taklif qiling.';
+
+  @override
+  String get businessLiveStaffEditTitle => 'Xodimni tahrirlash';
+
+  @override
+  String get businessLiveStaffPhoneLabel => 'Telefon raqami';
+
+  @override
+  String get businessLiveStaffPhoneHelp =>
+      'SMS yuborilmaydi. Xodim shu raqam bilan ilovaga kirib, taklifni qabul qiladi.';
+
+  @override
+  String get businessLiveStaffInvite => 'Taklif qilish';
+
+  @override
+  String get businessLiveStaffInviteSaved => 'Taklif yaratildi';
+
+  @override
+  String get businessLiveStaffSaved => 'Xodim saqlandi';
+
+  @override
+  String get businessLiveStaffSaveFailed =>
+      'Saqlab bo\'lmadi. Qayta urinib ko\'ring.';
+
+  @override
+  String get businessLiveStaffExists => 'Bu raqam allaqachon xodimlar orasida.';
+
+  @override
+  String get businessLiveStaffIsOwner =>
+      'Bu sizning raqamingiz. Egasini xodim qilib bo\'lmaydi.';
+
+  @override
+  String get businessLiveStaffLimit => 'Xodimlar soni chegaraga yetdi.';
+
+  @override
+  String get businessLiveStaffRemove => 'Xodimni chiqarish';
+
+  @override
+  String get businessLiveStaffWithdraw => 'Taklifni bekor qilish';
+
+  @override
+  String get businessLiveStaffRemoveTitle => 'Chiqarilsinmi?';
+
+  @override
+  String businessLiveStaffRemoveBody(String phone) {
+    return '$phone raqamli odamning bu biznesga ruxsati darhol tugaydi.';
+  }
+
+  @override
+  String get businessLiveStaffRemoved => 'Xodim chiqarildi';
+
+  @override
+  String get businessLiveStaffCancel => 'Bekor qilish';
+
+  @override
+  String staffInvitationTitle(String business) {
+    return '$business sizni ishga taklif qilmoqda';
+  }
+
+  @override
+  String staffInvitationRole(String role) {
+    return 'Rolingiz: $role';
+  }
+
+  @override
+  String get staffInvitationAccept => 'Qabul qilish';
+
+  @override
+  String get staffInvitationDecline => 'Rad etish';
+
+  @override
+  String get staffInvitationFailed =>
+      'Javob saqlanmadi. Qayta urinib ko\'ring.';
 }

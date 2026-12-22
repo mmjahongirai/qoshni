@@ -6919,4 +6919,131 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get businessLiveBranchSaved => 'Филиал сохранён';
+
+  @override
+  String get businessLiveStaffTitle => 'Сотрудники';
+
+  @override
+  String get businessLiveStaffHint =>
+      'Пригласите сотрудника по номеру телефона. Доступ зависит от роли.';
+
+  @override
+  String get businessLiveStaffEmpty => 'Сотрудников пока нет.';
+
+  @override
+  String get businessLiveStaffAdd => 'Добавить сотрудника';
+
+  @override
+  String get businessLiveStaffRefresh => 'Обновить сотрудников';
+
+  @override
+  String get businessLiveStaffLoadFailed => 'Не удалось загрузить сотрудников.';
+
+  @override
+  String get businessLiveStaffRoleOwner => 'Владелец';
+
+  @override
+  String get businessLiveStaffRoleManager => 'Менеджер';
+
+  @override
+  String get businessLiveStaffRoleOperator => 'Оператор';
+
+  @override
+  String get businessLiveStaffRoleLabel => 'Роль';
+
+  @override
+  String get businessLiveStaffManagerHint =>
+      'Управляет заказами, каталогом, часами работы и данными филиала.';
+
+  @override
+  String get businessLiveStaffOperatorHint => 'Работает только с заказами.';
+
+  @override
+  String get businessLiveStaffAllBranches => 'Все филиалы';
+
+  @override
+  String get businessLiveStaffBranchHint =>
+      'Сотрудник видит заказы только отмеченных филиалов. Заказы без филиала ему не видны.';
+
+  @override
+  String get businessLiveStaffPickBranch => 'Отметьте хотя бы один филиал';
+
+  @override
+  String get businessLiveStaffInvited => 'Приглашение отправлено, ждём ответа';
+
+  @override
+  String get businessLiveStaffInviteExpired =>
+      'Срок приглашения истёк. Пригласите этот номер ещё раз.';
+
+  @override
+  String get businessLiveStaffEditTitle => 'Изменить сотрудника';
+
+  @override
+  String get businessLiveStaffPhoneLabel => 'Номер телефона';
+
+  @override
+  String get businessLiveStaffPhoneHelp =>
+      'SMS не отправляется. Сотрудник входит в приложение с этим номером и принимает приглашение.';
+
+  @override
+  String get businessLiveStaffInvite => 'Пригласить';
+
+  @override
+  String get businessLiveStaffInviteSaved => 'Приглашение создано';
+
+  @override
+  String get businessLiveStaffSaved => 'Сотрудник сохранён';
+
+  @override
+  String get businessLiveStaffSaveFailed =>
+      'Не удалось сохранить. Попробуйте ещё раз.';
+
+  @override
+  String get businessLiveStaffExists => 'Этот номер уже среди сотрудников.';
+
+  @override
+  String get businessLiveStaffIsOwner =>
+      'Это ваш номер. Владельца нельзя добавить как сотрудника.';
+
+  @override
+  String get businessLiveStaffLimit => 'Достигнут предел числа сотрудников.';
+
+  @override
+  String get businessLiveStaffRemove => 'Удалить сотрудника';
+
+  @override
+  String get businessLiveStaffWithdraw => 'Отозвать приглашение';
+
+  @override
+  String get businessLiveStaffRemoveTitle => 'Удалить?';
+
+  @override
+  String businessLiveStaffRemoveBody(String phone) {
+    return 'Доступ номера $phone к этому бизнесу сразу прекратится.';
+  }
+
+  @override
+  String get businessLiveStaffRemoved => 'Сотрудник удалён';
+
+  @override
+  String get businessLiveStaffCancel => 'Отмена';
+
+  @override
+  String staffInvitationTitle(String business) {
+    return '$business приглашает вас в команду';
+  }
+
+  @override
+  String staffInvitationRole(String role) {
+    return 'Ваша роль: $role';
+  }
+
+  @override
+  String get staffInvitationAccept => 'Принять';
+
+  @override
+  String get staffInvitationDecline => 'Отклонить';
+
+  @override
+  String get staffInvitationFailed => 'Ответ не сохранён. Попробуйте ещё раз.';
 }

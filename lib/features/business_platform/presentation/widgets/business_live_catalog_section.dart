@@ -42,6 +42,9 @@ class _BusinessLiveCatalogSectionState
     return ListenableBuilder(
       listenable: Listenable.merge([_catalog, _catalog.integration]),
       builder: (context, _) {
+        if (!_catalog.isAllowed) {
+          return const SizedBox.shrink();
+        }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

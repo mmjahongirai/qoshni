@@ -20,6 +20,7 @@ from app.domain.business_profile import (
     BranchStatus,
     BusinessStatus,
 )
+from app.domain.business_staff import BusinessRole
 
 _PHONE_SEPARATORS = re.compile(r"[\s\-()]")
 _PHONE = re.compile(BRANCH_PHONE_PATTERN)
@@ -236,7 +237,10 @@ class BusinessSummaryView(BaseModel):
     display_name: str
     category: str | None
     status: BusinessStatus
+    # For staff limited to some branches, only those are counted.
     branch_count: int
+    # The caller's role in this business.
+    role: BusinessRole
 
 
 class MyBusinessesResponse(BaseModel):

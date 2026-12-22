@@ -1,4 +1,4 @@
-"""Owner endpoints for businesses, branches and opening hours."""
+"""Owner and staff endpoints for businesses, branches and opening hours."""
 
 from __future__ import annotations
 
@@ -27,6 +27,7 @@ from app.services.business_profile.service import BusinessProfileError
 router = APIRouter(prefix="/business", tags=["business-profile"])
 
 _ERRORS = {
+    403: {"model": BusinessProfileErrorResponse},
     404: {"model": BusinessProfileErrorResponse},
     409: {"model": BusinessProfileErrorResponse},
     422: {"model": BusinessProfileErrorResponse},
@@ -46,8 +47,8 @@ def get_my_businesses(
     principal: AuthenticatedPrincipal = Depends(get_current_principal),
     session: Session = Depends(get_db),
 ) -> MyBusinessesResponse:
-    """Businesses of the signed-in owner (one per verified application)."""
-    businesses = service.list_my_businesses(session, owner_user_id=principal.user_id)
+    """Businesses the caller owns or works for, with the caller's role in each."""
+    businesses = service.list_my_businesses(session, actor_user_id=principal.user_id)
     session.commit()
     return MyBusinessesResponse(businesses=businesses)
 
@@ -58,7 +59,7 @@ def get_business(
     principal: AuthenticatedPrincipal = Depends(get_current_principal),
     session: Session = Depends(get_db),
 ) -> BusinessDetailView | JSONResponse:
-    result = service.get_business(session, owner_user_id=principal.user_id, business_id=business_id)
+    result = service.get_business(session, actor_user_id=principal.user_id, business_id=business_id)
     if isinstance(result, BusinessProfileError):
         return _error(session, result)
     session.commit()
@@ -71,7 +72,7 @@ def get_branches(
     principal: AuthenticatedPrincipal = Depends(get_current_principal),
     session: Session = Depends(get_db),
 ) -> BranchListResponse | JSONResponse:
-    result = service.list_branches(session, owner_user_id=principal.user_id, business_id=business_id)
+    result = service.list_branches(session, actor_user_id=principal.user_id, business_id=business_id)
     if isinstance(result, BusinessProfileError):
         return _error(session, result)
     session.commit()
@@ -91,7 +92,7 @@ def post_branch(
     session: Session = Depends(get_db),
 ) -> BranchView | JSONResponse:
     result = service.create_branch(
-        session, owner_user_id=principal.user_id, business_id=business_id, request=body
+        session, actor_user_id=principal.user_id, business_id=business_id, request=body
     )
     if isinstance(result, BusinessProfileError):
         return _error(session, result)
@@ -113,7 +114,7 @@ def patch_branch(
 ) -> BranchView | JSONResponse:
     result = service.update_branch(
         session,
-        owner_user_id=principal.user_id,
+        actor_user_id=principal.user_id,
         business_id=business_id,
         branch_id=branch_id,
         request=body,
@@ -139,7 +140,7 @@ def put_branch_hours(
     """Replace the branch's weekly hours and exception days in one go."""
     result = service.replace_hours(
         session,
-        owner_user_id=principal.user_id,
+        actor_user_id=principal.user_id,
         business_id=business_id,
         branch_id=branch_id,
         request=body,

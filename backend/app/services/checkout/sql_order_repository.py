@@ -11,17 +11,23 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.db.models.business_onboarding import BusinessOnboardingApplication
+from app.db.models.business_profile import Business, BusinessBranch
+from app.domain.business_profile import BranchStatus
+from app.domain.business_staff import BusinessPermission
+from app.services.business_profile.access import BusinessAccess, application_access
 from app.services.checkout.sql_inventory import (
     consume_reservation_stock,
     release_reservation_stock,
 )
 from app.domain.notifications import NotificationKind
 from app.services.notifications.order_notifications import (
-    notify_business_owners,
+    notify_business_team,
     notify_buyer,
 )
-from app.services.search_discovery.stable_ids import stable_id_for_application
+from app.services.search_discovery.stable_ids import (
+    application_id_from_stable_id,
+    stable_id_for_application,
+)
 
 from app.db.models.consumer_orders import (
     ConsumerOrder,
@@ -59,6 +65,7 @@ def _to_record(order: ConsumerOrder) -> ConsumerOrderRecord:
         total_minor=order.total_minor,
         checkout_correlation_id=order.checkout_correlation_id,
         checkout_quote_id=order.checkout_quote_id,
+        branch_id=order.branch_id,
         idempotency_key=order.idempotency_key,
         lines=[
             OrderLineSnapshot(
@@ -118,13 +125,35 @@ class SqlAlchemyOrderPlacementStore:
             )
         )
 
+    def _single_branch(self, order: ConsumerOrderRecord) -> uuid.UUID | None:
+        """The serving branch when the business has exactly one it still runs."""
+        stable_ids = {line.business_stable_id for line in order.lines}
+        if len(stable_ids) != 1:
+            return None
+        application_id = application_id_from_stable_id(next(iter(stable_ids)))
+        if application_id is None:
+            return None
+        branch_ids = self._session.scalars(
+            select(BusinessBranch.id)
+            .join(Business, Business.id == BusinessBranch.business_id)
+            .where(
+                Business.application_id == application_id,
+                BusinessBranch.status != BranchStatus.INACTIVE.value,
+            )
+            .limit(2)
+        ).all()
+        return branch_ids[0] if len(branch_ids) == 1 else None
+
     def persist_new_order(self, order: ConsumerOrderRecord) -> None:
+        if order.branch_id is None:
+            order.branch_id = self._single_branch(order)
         row = ConsumerOrder(
             id=order.order_id,
             buyer_user_id=order.buyer_user_id,
             checkout_correlation_id=order.checkout_correlation_id,
             checkout_quote_id=order.checkout_quote_id,
             idempotency_key=order.idempotency_key,
+            branch_id=order.branch_id,
             status=order.status.value,
             payment_status=order.payment_status.value,
             fulfillment_status=order.fulfillment_status.value,
@@ -164,8 +193,9 @@ class SqlAlchemyOrderPlacementStore:
             for res_id, line in zip(order.reservation_ids, order.lines, strict=True)
         ]
         self._session.add(row)
-        notify_business_owners(
+        notify_business_team(
             self._session,
+            branch_id=order.branch_id,
             kind=NotificationKind.ORDER_PLACED,
             order_id=order.order_id,
             business_stable_ids=[line.business_stable_id for line in order.lines],
@@ -265,6 +295,12 @@ BUYER_ORDER_LIST_MAX = 100
 
 
 class SqlOrderLifecycleService:
+    """Order transitions and lists.
+
+    In the business methods ``owner_user_id`` is the signed-in caller: the
+    owner, or a staff member whose branches cover the order.
+    """
+
     def __init__(self, session: Session) -> None:
         self._session = session
 
@@ -277,7 +313,7 @@ class SqlOrderLifecycleService:
             "currency_code": order.currency_code,
         }
         if kind == NotificationKind.ORDER_CANCELLED:
-            notify_business_owners(self._session, **facts)
+            notify_business_team(self._session, branch_id=order.branch_id, **facts)
         else:
             notify_buyer(self._session, buyer_user_id=order.buyer_user_id, **facts)
 
@@ -384,14 +420,8 @@ class SqlOrderLifecycleService:
         Already-rejected orders return the current record and do not release
         again. The caller commits a success and rolls back every other outcome.
         """
-        application = self._session.get(BusinessOnboardingApplication, business_application_id)
-        if application is None or application.owner_user_id != owner_user_id:
-            return OrderRejectionResult(outcome=OrderRejectionOutcome.NOT_FOUND)
-        order = self._load_order(order_id)
-        if order is None or not order.items:
-            return OrderRejectionResult(outcome=OrderRejectionOutcome.NOT_FOUND)
-        expected_business = stable_id_for_application(business_application_id)
-        if any(item.business_stable_id != expected_business for item in order.items):
+        order = self._load_business_order(owner_user_id, business_application_id, order_id)
+        if order is None:
             return OrderRejectionResult(outcome=OrderRejectionOutcome.NOT_FOUND)
         current = ConsumerOrderStatus(order.status)
         if current == ConsumerOrderStatus.REJECTED:
@@ -439,15 +469,35 @@ class SqlOrderLifecycleService:
             record=_to_record(order),
         )
 
-    def _owned_application(
+    def _orders_access(
         self,
-        owner_user_id: uuid.UUID,
+        user_id: uuid.UUID,
         business_application_id: uuid.UUID,
-    ) -> BusinessOnboardingApplication | None:
-        application = self._session.get(BusinessOnboardingApplication, business_application_id)
-        if application is None or application.owner_user_id != owner_user_id:
+    ) -> BusinessAccess | None:
+        access = application_access(
+            self._session, user_id=user_id, application_id=business_application_id
+        )
+        if access is None or not access.can(BusinessPermission.ORDERS):
             return None
-        return application
+        return access
+
+    def _load_business_order(
+        self,
+        user_id: uuid.UUID,
+        business_application_id: uuid.UUID,
+        order_id: uuid.UUID,
+    ) -> ConsumerOrder | None:
+        """The order, if it is only this business's and the caller may handle it."""
+        access = self._orders_access(user_id, business_application_id)
+        if access is None:
+            return None
+        order = self._load_order(order_id)
+        if order is None or not order.items:
+            return None
+        expected_business = stable_id_for_application(business_application_id)
+        if any(item.business_stable_id != expected_business for item in order.items):
+            return None
+        return order if access.covers_branch(order.branch_id) else None
 
     def list_business_orders(
         self,
@@ -456,8 +506,12 @@ class SqlOrderLifecycleService:
         business_application_id: uuid.UUID,
         limit: int = 50,
     ) -> list[ConsumerOrderRecord] | None:
-        """Newest orders that contain this business's items. None if not the owner."""
-        if self._owned_application(owner_user_id, business_application_id) is None:
+        """Newest orders that contain this business's items. None without access.
+
+        Staff limited to some branches get only the orders of those branches.
+        """
+        access = self._orders_access(owner_user_id, business_application_id)
+        if access is None:
             return None
         business_stable_id = stable_id_for_application(business_application_id)
         order_ids = (
@@ -466,10 +520,11 @@ class SqlOrderLifecycleService:
             .distinct()
         )
         bounded = max(1, min(limit, BUSINESS_ORDER_LIST_MAX))
+        query = select(ConsumerOrder).where(ConsumerOrder.id.in_(order_ids))
+        if access.branch_ids is not None:
+            query = query.where(ConsumerOrder.branch_id.in_(access.branch_ids))
         orders = self._session.scalars(
-            select(ConsumerOrder)
-            .where(ConsumerOrder.id.in_(order_ids))
-            .order_by(ConsumerOrder.created_at.desc(), ConsumerOrder.id)
+            query.order_by(ConsumerOrder.created_at.desc(), ConsumerOrder.id)
             .limit(bounded)
         ).all()
         return [_to_record(order) for order in orders]
@@ -515,13 +570,8 @@ class SqlOrderLifecycleService:
         Already-accepted orders return the current record without consuming
         again. The caller commits a success and rolls back every other outcome.
         """
-        if self._owned_application(owner_user_id, business_application_id) is None:
-            return OrderAcceptanceResult(outcome=OrderAcceptanceOutcome.NOT_FOUND)
-        order = self._load_order(order_id)
-        if order is None or not order.items:
-            return OrderAcceptanceResult(outcome=OrderAcceptanceOutcome.NOT_FOUND)
-        expected_business = stable_id_for_application(business_application_id)
-        if any(item.business_stable_id != expected_business for item in order.items):
+        order = self._load_business_order(owner_user_id, business_application_id, order_id)
+        if order is None:
             return OrderAcceptanceResult(outcome=OrderAcceptanceOutcome.NOT_FOUND)
         current = ConsumerOrderStatus(order.status)
         if current == ConsumerOrderStatus.ACCEPTED:
@@ -578,7 +628,7 @@ class SqlOrderLifecycleService:
     ) -> FulfillmentUpdateResult:
         """Mark an accepted order ``ready`` or ``fulfilled`` and tell the buyer.
 
-        Only the owner of the order's business may do this, and only after the
+        Only the order's business may do this, and only after the
         order was accepted. Steps never go backwards. Repeating the current
         step returns the record without a second notification. The caller
         commits a success and rolls back every other outcome.
@@ -586,13 +636,8 @@ class SqlOrderLifecycleService:
         allowed_from = _FULFILLMENT_FROM.get(target)
         if allowed_from is None:
             return FulfillmentUpdateResult(outcome=FulfillmentUpdateOutcome.INVALID_TRANSITION)
-        if self._owned_application(owner_user_id, business_application_id) is None:
-            return FulfillmentUpdateResult(outcome=FulfillmentUpdateOutcome.NOT_FOUND)
-        order = self._load_order(order_id)
-        if order is None or not order.items:
-            return FulfillmentUpdateResult(outcome=FulfillmentUpdateOutcome.NOT_FOUND)
-        expected_business = stable_id_for_application(business_application_id)
-        if any(item.business_stable_id != expected_business for item in order.items):
+        order = self._load_business_order(owner_user_id, business_application_id, order_id)
+        if order is None:
             return FulfillmentUpdateResult(outcome=FulfillmentUpdateOutcome.NOT_FOUND)
         if order.status != ConsumerOrderStatus.ACCEPTED.value:
             return FulfillmentUpdateResult(outcome=FulfillmentUpdateOutcome.INVALID_TRANSITION)

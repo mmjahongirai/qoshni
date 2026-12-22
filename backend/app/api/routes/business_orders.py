@@ -53,6 +53,8 @@ class FulfillmentUpdateRequest(BaseModel):
 
 class BusinessOrderView(BaseModel):
     order_id: uuid.UUID
+    # Null when the serving branch is not known.
+    branch_id: uuid.UUID | None
     status: ConsumerOrderStatus
     payment_status: ConsumerOrderPaymentStatus
     fulfillment_status: ConsumerOrderFulfillmentStatus
@@ -123,6 +125,7 @@ def get_business_orders(
         orders=[
             BusinessOrderView(
                 order_id=record.order_id,
+                branch_id=record.branch_id,
                 status=record.status,
                 payment_status=record.payment_status,
                 fulfillment_status=record.fulfillment_status,

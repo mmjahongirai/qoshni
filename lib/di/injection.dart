@@ -93,6 +93,11 @@ import 'package:qoshni/features/wallet/domain/wallet.dart';
 import 'package:qoshni/features/business_platform/data/authoritative_catalog_api_repository.dart';
 import 'package:qoshni/features/business_platform/data/business_order_api_repository.dart';
 import 'package:qoshni/features/business_platform/data/live_branch_api_repository.dart';
+import 'package:qoshni/features/business_platform/data/live_business_lookup.dart';
+import 'package:qoshni/features/business_platform/data/live_staff_api_repository.dart';
+import 'package:qoshni/features/business_platform/application/business_live_staff_controller.dart';
+import 'package:qoshni/features/business_platform/application/staff_invitations_controller.dart';
+import 'package:qoshni/features/business_platform/domain/live_staff/live_staff_repository.dart';
 import 'package:qoshni/features/business_platform/domain/live_branches/live_branch_repository.dart';
 import 'package:qoshni/features/business_platform/domain/business_orders/business_order_repository.dart';
 import 'package:qoshni/features/business_platform/domain/authoritative_catalog/authoritative_catalog_repository.dart';
@@ -866,9 +871,7 @@ Future<void> configureDependencies(AppConfig config) async {
       () => BusinessCatalogIntegrationController(
         config: getIt<AppConfig>(),
         accessTokenReader: AuthAccessTokenReader(getIt<AuthController>()),
-        applications: OnboardingVerifiedApplicationLookup(
-          getIt<OnboardingRepository>(),
-        ),
+        applications: LiveBusinessLookup(getIt<LiveBranchRepository>()),
         catalog: getIt<AuthoritativeCatalogRepository>(),
       ),
     )
@@ -893,6 +896,21 @@ Future<void> configureDependencies(AppConfig config) async {
       () => BusinessLiveBranchesController(
         integration: getIt<BusinessCatalogIntegrationController>(),
         repository: getIt<LiveBranchRepository>(),
+      ),
+    )
+    ..registerLazySingleton<LiveStaffRepository>(
+      () => LiveStaffApiRepository(apiClient: getIt<ApiClient>()),
+    )
+    ..registerLazySingleton<BusinessLiveStaffController>(
+      () => BusinessLiveStaffController(
+        branches: getIt<BusinessLiveBranchesController>(),
+        repository: getIt<LiveStaffRepository>(),
+      ),
+    )
+    ..registerLazySingleton<StaffInvitationsController>(
+      () => StaffInvitationsController(
+        integration: getIt<BusinessCatalogIntegrationController>(),
+        repository: getIt<LiveStaffRepository>(),
       ),
     )
     ..registerLazySingleton<PaymentRepository>(

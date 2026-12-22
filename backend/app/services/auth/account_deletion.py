@@ -6,8 +6,8 @@ and a shop keeps its own sales history. Instead the account is anonymised:
 * the phone number is replaced by a random tombstone, so the number is freed
   and signing in with it later starts a brand-new account;
 * status becomes ``disabled`` and every session is revoked;
-* profile, preferences, saved places, notifications, push device tokens
-  and pending OTP challenges for the phone are deleted;
+* profile, preferences, saved places, notifications, push device tokens,
+  staff memberships and pending OTP challenges for the phone are deleted;
 * orders still waiting for the shop are cancelled, releasing their stock.
 
 Orders already decided keep their price snapshots for the shop's records but
@@ -24,10 +24,11 @@ import uuid
 from dataclasses import dataclass
 from enum import StrEnum
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
 from app.db.models.business_onboarding import BusinessOnboardingApplication
+from app.db.models.business_staff import BusinessStaff
 from app.db.models.consumer_orders import ConsumerOrder
 from app.db.models.identity import AuthSession, OtpChallenge, User
 from app.db.models.notifications import UserNotification
@@ -135,6 +136,13 @@ def delete_account(
     session.execute(delete(UserSavedPlace).where(UserSavedPlace.user_id == user_id))
     session.execute(delete(UserNotification).where(UserNotification.recipient_user_id == user_id))
     session.execute(delete(PushDeviceToken).where(PushDeviceToken.user_id == user_id))
+
+    # Staff access and open invitations go too; the number may get a new holder.
+    session.execute(
+        delete(BusinessStaff).where(
+            or_(BusinessStaff.user_id == user_id, BusinessStaff.phone_e164 == phone)
+        )
+    )
 
     user.phone_e164 = _phone_tombstone()
     user.phone_verified_at = None

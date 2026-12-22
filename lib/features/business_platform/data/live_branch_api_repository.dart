@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:qoshni/core/network/api_client.dart';
+import 'package:qoshni/features/business_platform/data/business_api_failure.dart';
 import 'package:qoshni/features/business_platform/domain/authoritative_catalog/authoritative_catalog.dart';
 import 'package:qoshni/features/business_platform/domain/live_branches/live_branch.dart';
 import 'package:qoshni/features/business_platform/domain/live_branches/live_branch_repository.dart';
@@ -132,7 +133,7 @@ class LiveBranchApiRepository implements LiveBranchRepository {
     } on AuthoritativeCatalogFailure {
       rethrow;
     } on DioException catch (error) {
-      throw _mapDioError(error);
+      throw businessApiFailure(error);
     }
   }
 
@@ -140,32 +141,6 @@ class LiveBranchApiRepository implements LiveBranchRepository {
     return const AuthoritativeCatalogFailure(
       code: AuthoritativeCatalogErrorCode.malformedResponse,
       message: 'Unexpected branch response.',
-    );
-  }
-
-  AuthoritativeCatalogFailure _mapDioError(DioException error) {
-    if (error.type == DioExceptionType.connectionError ||
-        error.type == DioExceptionType.connectionTimeout ||
-        error.type == DioExceptionType.receiveTimeout ||
-        error.type == DioExceptionType.sendTimeout) {
-      return const AuthoritativeCatalogFailure(
-        code: AuthoritativeCatalogErrorCode.network,
-        message: 'Network connection failed.',
-      );
-    }
-    final data = error.response?.data;
-    final payload = data is Map ? Map<String, dynamic>.from(data) : null;
-    return AuthoritativeCatalogFailure(
-      code: switch (error.response?.statusCode) {
-        401 => AuthoritativeCatalogErrorCode.authenticationRequired,
-        403 => AuthoritativeCatalogErrorCode.forbidden,
-        404 => AuthoritativeCatalogErrorCode.notFound,
-        409 => AuthoritativeCatalogErrorCode.conflict,
-        422 => AuthoritativeCatalogErrorCode.validationFailed,
-        _ => AuthoritativeCatalogErrorCode.unknown,
-      },
-      message: (payload?['message'] as String?) ?? 'Request failed.',
-      serverCode: payload?['code'] as String?,
     );
   }
 }

@@ -91,6 +91,10 @@ class ConsumerOrder(Base):
         Uuid, ForeignKey("checkout_quotes.id", ondelete="SET NULL"), nullable=True
     )
     idempotency_key: Mapped[str] = mapped_column(String(128), nullable=False)
+    # The branch that serves the order; null when it is not known.
+    branch_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("business_branches.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     status: Mapped[str] = mapped_column(String(32), nullable=False)
     payment_status: Mapped[str] = mapped_column(String(32), nullable=False)
     fulfillment_status: Mapped[str] = mapped_column(String(32), nullable=False)

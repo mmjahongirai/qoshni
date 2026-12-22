@@ -6999,4 +6999,130 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get businessLiveBranchSaved => 'Branch saved';
+
+  @override
+  String get businessLiveStaffTitle => 'Staff';
+
+  @override
+  String get businessLiveStaffHint =>
+      'Invite people by phone number. Their role decides what they can do.';
+
+  @override
+  String get businessLiveStaffEmpty => 'No staff yet.';
+
+  @override
+  String get businessLiveStaffAdd => 'Add staff';
+
+  @override
+  String get businessLiveStaffRefresh => 'Refresh staff';
+
+  @override
+  String get businessLiveStaffLoadFailed => 'Could not load staff.';
+
+  @override
+  String get businessLiveStaffRoleOwner => 'Owner';
+
+  @override
+  String get businessLiveStaffRoleManager => 'Manager';
+
+  @override
+  String get businessLiveStaffRoleOperator => 'Operator';
+
+  @override
+  String get businessLiveStaffRoleLabel => 'Role';
+
+  @override
+  String get businessLiveStaffManagerHint =>
+      'Manages orders, the catalog, opening hours and branch details.';
+
+  @override
+  String get businessLiveStaffOperatorHint => 'Works with orders only.';
+
+  @override
+  String get businessLiveStaffAllBranches => 'All branches';
+
+  @override
+  String get businessLiveStaffBranchHint =>
+      'They see orders of the selected branches only. Orders without a branch stay hidden.';
+
+  @override
+  String get businessLiveStaffPickBranch => 'Select at least one branch';
+
+  @override
+  String get businessLiveStaffInvited => 'Invited, waiting for an answer';
+
+  @override
+  String get businessLiveStaffInviteExpired =>
+      'The invitation expired. Invite this number again.';
+
+  @override
+  String get businessLiveStaffEditTitle => 'Edit staff member';
+
+  @override
+  String get businessLiveStaffPhoneLabel => 'Phone number';
+
+  @override
+  String get businessLiveStaffPhoneHelp =>
+      'No SMS is sent. They sign in to the app with this number and accept.';
+
+  @override
+  String get businessLiveStaffInvite => 'Invite';
+
+  @override
+  String get businessLiveStaffInviteSaved => 'Invitation created';
+
+  @override
+  String get businessLiveStaffSaved => 'Staff member saved';
+
+  @override
+  String get businessLiveStaffSaveFailed => 'Could not save. Try again.';
+
+  @override
+  String get businessLiveStaffExists => 'This number is already on your staff.';
+
+  @override
+  String get businessLiveStaffIsOwner =>
+      'This is your number. The owner cannot be added as staff.';
+
+  @override
+  String get businessLiveStaffLimit => 'The staff limit is reached.';
+
+  @override
+  String get businessLiveStaffRemove => 'Remove from staff';
+
+  @override
+  String get businessLiveStaffWithdraw => 'Withdraw invitation';
+
+  @override
+  String get businessLiveStaffRemoveTitle => 'Remove?';
+
+  @override
+  String businessLiveStaffRemoveBody(String phone) {
+    return '$phone loses access to this business at once.';
+  }
+
+  @override
+  String get businessLiveStaffRemoved => 'Removed from staff';
+
+  @override
+  String get businessLiveStaffCancel => 'Cancel';
+
+  @override
+  String staffInvitationTitle(String business) {
+    return '$business invites you to join its staff';
+  }
+
+  @override
+  String staffInvitationRole(String role) {
+    return 'Your role: $role';
+  }
+
+  @override
+  String get staffInvitationAccept => 'Accept';
+
+  @override
+  String get staffInvitationDecline => 'Decline';
+
+  @override
+  String get staffInvitationFailed => 'Your answer was not saved. Try again.';
 }
