@@ -2070,5 +2070,16 @@
   "@staffInvitationRole": { "placeholders": { "role": { "type": "String" } } },
   "staffInvitationAccept": "Qabul qilish",
   "staffInvitationDecline": "Rad etish",
-  "staffInvitationFailed": "Javob saqlanmadi. Qayta urinib ko'ring."
+  "staffInvitationFailed": "Javob saqlanmadi. Qayta urinib ko'ring.",
+  "checkoutBranchTitle": "Filial",
+  "checkoutBranchOpen": "Hozir ochiq",
+  "checkoutBranchPaused": "Vaqtincha yopiq",
+  "checkoutBranchOpensToday": "Yopiq. Bugun soat {time} da ochiladi",
+  "checkoutBranchOpensTomorrow": "Yopiq. Ertaga soat {time} da ochiladi",
+  "checkoutBranchOpensOn": "Yopiq. {date}, soat {time} da ochiladi",
+  "checkoutBranchChoose": "Buyurtma beradigan filialni tanlang.",
+  "checkoutBranchClosed": "Bu filial hozir yopiq, buyurtma qabul qilmaydi.",
+  "checkoutBranchAllClosed": "Do‘kon hozir yopiq, buyurtma qabul qilmaydi.",
+  "checkoutBranchNoneAvailable": "Do‘konning ishlayotgan filiali yo‘q.",
+  "checkoutBranchUnavailable": "Bu filial endi buyurtma qabul qilmaydi. Boshqasini tanlang."
 }

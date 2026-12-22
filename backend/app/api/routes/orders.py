@@ -26,7 +26,10 @@ from app.api.schemas.order_placement import (
 )
 from app.core.database import get_db
 from app.db.models.business_onboarding import BusinessOnboardingApplication
+from app.db.models.business_profile import BusinessBranch
 from app.services.auth.principal import AuthenticatedPrincipal
+from app.services.auth.time_utils import utc_now
+from app.services.business_profile.serving_branch import ServingBranchProblem, serving_branch
 from app.services.checkout.catalog_authority import ConsumerCatalogAuthority
 from app.services.checkout.checkout_quote_service import validate_quote_for_placement
 from app.services.checkout.inventory_reservation_service import InventoryReservationService
@@ -96,6 +99,9 @@ def _error_status(code: OrderPlacementErrorCode) -> int:
         OrderPlacementErrorCode.STALE_QUOTE,
         OrderPlacementErrorCode.INSUFFICIENT_STOCK,
         OrderPlacementErrorCode.UNSUPPORTED_MULTI_BUSINESS,
+        OrderPlacementErrorCode.BRANCH_REQUIRED,
+        OrderPlacementErrorCode.BRANCH_UNAVAILABLE,
+        OrderPlacementErrorCode.BRANCH_CLOSED,
     }:
         return 400
     if code == OrderPlacementErrorCode.IDEMPOTENCY_CONFLICT:
@@ -170,6 +176,32 @@ def _quote_validator(session: Session, catalog: ConsumerCatalogAuthority):
     return validate
 
 
+_BRANCH_PROBLEM_MESSAGES = {
+    ServingBranchProblem.BRANCH_REQUIRED: "Choose the branch that should serve this order.",
+    ServingBranchProblem.BRANCH_UNAVAILABLE: "This branch does not take orders.",
+    ServingBranchProblem.BRANCH_CLOSED: "The branch is closed now.",
+}
+
+
+def _branch_resolver(session: Session):
+    def resolve(command: PlaceOrderCommand) -> uuid.UUID | None | OrderPlacementError:
+        # Placement has already refused orders that span several businesses.
+        result = serving_branch(
+            session,
+            application_id=application_id_from_stable_id(command.lines[0].business_stable_id),
+            requested_branch_id=command.branch_id,
+            now=utc_now(),
+        )
+        if isinstance(result, ServingBranchProblem):
+            return OrderPlacementError(
+                code=OrderPlacementErrorCode(result.value),
+                message=_BRANCH_PROBLEM_MESSAGES[result],
+            )
+        return result
+
+    return resolve
+
+
 @router.post(
     "",
     response_model=PlaceOrderResponse,
@@ -207,12 +239,14 @@ def post_place_order(
         server_quote_revision=payload.server_quote_revision,
         lines=payload.lines,
         client_submitted_total_minor=payload.client_submitted_total_minor,
+        branch_id=payload.branch_id,
     )
     deps = OrderPlacementDependencies(
         catalog=catalog,
         store=SqlAlchemyOrderPlacementStore(session),
         inventory=_inventory_for(session, catalog),
         validate_quote=_quote_validator(session, catalog),
+        resolve_branch=_branch_resolver(session),
     )
     result = place_order(command, deps)
     if isinstance(result, OrderPlacementError):
@@ -320,7 +354,18 @@ def _business_names(session: Session, records) -> dict[str, str]:
     return names
 
 
-def _buyer_order_view(record, names: dict[str, str]) -> BuyerOrderView:
+def _branches_by_id(session: Session, records) -> dict[uuid.UUID, BusinessBranch]:
+    ids = {record.branch_id for record in records if record.branch_id is not None}
+    if not ids:
+        return {}
+    rows = session.query(BusinessBranch).filter(BusinessBranch.id.in_(ids))
+    return {row.id: row for row in rows}
+
+
+def _buyer_order_view(
+    record, names: dict[str, str], branches: dict[uuid.UUID, BusinessBranch]
+) -> BuyerOrderView:
+    branch = branches.get(record.branch_id)
     business_ids = {line.business_stable_id for line in record.lines}
     display_name = None
     if len(business_ids) == 1:
@@ -334,6 +379,8 @@ def _buyer_order_view(record, names: dict[str, str]) -> BuyerOrderView:
         subtotal_minor=record.subtotal_minor,
         total_minor=record.total_minor,
         business_display_name=display_name,
+        branch_name=branch.name if branch else None,
+        branch_address=f"{branch.city}, {branch.address_text}" if branch else None,
         created_at=record.created_at,
         updated_at=record.updated_at,
         lines=[
@@ -369,7 +416,8 @@ def get_my_orders(
         limit=limit,
     )
     names = _business_names(session, records)
-    return BuyerOrderListResponse(orders=[_buyer_order_view(r, names) for r in records])
+    branches = _branches_by_id(session, records)
+    return BuyerOrderListResponse(orders=[_buyer_order_view(r, names, branches) for r in records])
 
 
 @router.get(
@@ -397,4 +445,6 @@ def get_my_order(
                 message="Order not found.",
             ).model_dump(),
         )
-    return _buyer_order_view(record, _business_names(session, [record]))
+    return _buyer_order_view(
+        record, _business_names(session, [record]), _branches_by_id(session, [record])
+    )

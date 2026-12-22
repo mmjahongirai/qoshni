@@ -87,3 +87,35 @@ def is_open_at(
     if hours.runs_past_midnight:
         return now >= hours.opens_at
     return hours.opens_at <= now < hours.closes_at
+
+
+# Regular hours repeat weekly; the rest covers a long run of closed exception days.
+NEXT_OPENING_HORIZON_DAYS = 60
+
+
+def next_opening(
+    *,
+    status: str,
+    weekly: Mapping[int, DayHours],
+    exceptions: Mapping[date, DayHours],
+    timezone_name: str,
+    at: datetime,
+) -> datetime | None:
+    """The next opening after ``at`` in the branch's time zone.
+
+    ``None`` when it is not known: the branch is not ``active`` (the owner
+    reopens it by hand) or no opening is planned within the horizon.
+    """
+    if status != BranchStatus.ACTIVE.value:
+        return None
+    zone = branch_zone(timezone_name)
+    local = at.astimezone(zone)
+    for offset in range(NEXT_OPENING_HORIZON_DAYS + 1):
+        day = local.date() + timedelta(days=offset)
+        hours = _hours_for(day, weekly, exceptions)
+        if hours is None or hours.is_closed or hours.opens_at is None:
+            continue
+        opening = datetime.combine(day, hours.opens_at, tzinfo=zone)
+        if opening > local:
+            return opening
+    return None

@@ -9,6 +9,8 @@ from sqlalchemy.orm import Session
 
 from app.api.deps.access import get_current_principal
 from app.api.schemas.consumer_catalog import (
+    BuyerBranchListResponse,
+    BuyerBranchView,
     ConsumerCatalogErrorResponse,
     ConsumerCatalogItemView,
     ConsumerCatalogResponse,
@@ -21,6 +23,8 @@ from app.domain.business_onboarding import VerificationStatus
 from app.domain.checkout_limits import CHECKOUT_CURRENCY_UZS
 from app.domain.consumer_catalog import ConsumerCatalogItemStatus
 from app.services.auth.principal import AuthenticatedPrincipal
+from app.services.auth.time_utils import utc_now
+from app.services.business_profile.serving_branch import buyer_branches
 from app.services.search_discovery.stable_ids import application_id_from_stable_id
 
 router = APIRouter(prefix="/catalog", tags=["consumer-catalog"])
@@ -31,6 +35,18 @@ def _error(status_code: int, code: str, message: str) -> JSONResponse:
         status_code=status_code,
         content=ConsumerCatalogErrorResponse(code=code, message=message).model_dump(),
     )
+
+
+def _verified_application(
+    session: Session, business_stable_id: str
+) -> BusinessOnboardingApplication | None:
+    application_id = application_id_from_stable_id(business_stable_id)
+    if application_id is None:
+        return None
+    application = session.get(BusinessOnboardingApplication, application_id)
+    if application is None or application.verification_status != VerificationStatus.VERIFIED.value:
+        return None
+    return application
 
 
 @router.get(
@@ -47,11 +63,8 @@ def list_business_offerings(
     if not settings.consumer_catalog_enabled:
         return _error(503, "authoritative_catalog_unavailable", "The catalog is not available yet.")
 
-    application_id = application_id_from_stable_id(business_stable_id)
-    application = (
-        session.get(BusinessOnboardingApplication, application_id) if application_id is not None else None
-    )
-    if application is None or application.verification_status != VerificationStatus.VERIFIED.value:
+    application = _verified_application(session, business_stable_id)
+    if application is None:
         return _error(404, "business_not_found", "Business not found.")
 
     rows = session.execute(
@@ -86,5 +99,46 @@ def list_business_offerings(
                 ),
             )
             for item, balance in rows
+        ],
+    )
+
+
+@router.get(
+    "/businesses/{business_stable_id}/branches",
+    response_model=BuyerBranchListResponse,
+    responses={404: {"model": ConsumerCatalogErrorResponse}, 503: {"model": ConsumerCatalogErrorResponse}},
+)
+def list_business_branches(
+    business_stable_id: str,
+    session: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+    _principal: AuthenticatedPrincipal = Depends(get_current_principal),
+) -> BuyerBranchListResponse | JSONResponse:
+    """The branches a buyer can choose from, and when a closed one opens next."""
+    if not settings.consumer_catalog_enabled:
+        return _error(503, "authoritative_catalog_unavailable", "The catalog is not available yet.")
+    application = _verified_application(session, business_stable_id)
+    if application is None:
+        return _error(404, "business_not_found", "Business not found.")
+
+    available = buyer_branches(session, application_id=application.id, now=utc_now())
+    return BuyerBranchListResponse(
+        accepts_orders=available.accepts_orders,
+        branches=[
+            BuyerBranchView(
+                branch_id=option.branch.id,
+                name=option.branch.name,
+                city=option.branch.city,
+                address_text=option.branch.address_text,
+                landmark=option.branch.landmark,
+                is_open_now=option.is_open_now,
+                accepts_orders=option.accepts_orders,
+                next_open_day=option.next_opening.date() if option.next_opening else None,
+                next_open_time=(
+                    option.next_opening.strftime("%H:%M") if option.next_opening else None
+                ),
+                next_open_in_days=option.next_opening_in_days,
+            )
+            for option in available.branches
         ],
     )

@@ -61,6 +61,7 @@ class BusinessOrder {
     required this.currencyCode,
     required this.createdAt,
     required this.lines,
+    this.branchName,
     this.fulfillment = OrderFulfillment.notStarted,
   });
 
@@ -72,6 +73,7 @@ class BusinessOrder {
       fulfillment: OrderFulfillment.fromWire(json['fulfillment_status']),
       totalMinor: (json['total_minor'] as num?)?.toInt() ?? 0,
       currencyCode: json['currency_code'] as String? ?? 'UZS',
+      branchName: json['branch_name'] as String?,
       createdAt:
           DateTime.tryParse(json['created_at'] as String? ?? '')?.toLocal() ??
               DateTime.fromMillisecondsSinceEpoch(0),
@@ -91,6 +93,9 @@ class BusinessOrder {
   final String currencyCode;
   final DateTime createdAt;
   final List<BusinessOrderLine> lines;
+
+  /// The branch serving the order; null when it has none.
+  final String? branchName;
 
   /// An accepted order the shop can say is waiting for pickup.
   bool get canMarkReady =>

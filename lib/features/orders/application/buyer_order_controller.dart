@@ -70,6 +70,8 @@ class BuyerOrderController extends ChangeNotifier {
               totalMinor: order.totalMinor,
               currencyCode: order.currencyCode,
               businessName: order.businessName,
+              branchName: order.branchName,
+              branchAddress: order.branchAddress,
               createdAt: order.createdAt,
               lines: order.lines,
             )

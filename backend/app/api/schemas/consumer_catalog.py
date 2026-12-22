@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import uuid
+from datetime import date
+
 from pydantic import BaseModel
 
 from app.domain.consumer_catalog import ConsumerCatalogOfferingKind
@@ -23,6 +26,27 @@ class ConsumerCatalogResponse(BaseModel):
     business_title: str
     service_category: str | None
     items: list[ConsumerCatalogItemView]
+
+
+class BuyerBranchView(BaseModel):
+    branch_id: uuid.UUID
+    name: str
+    city: str
+    address_text: str
+    landmark: str | None
+    # Null when the branch has no hours set; such a branch takes orders.
+    is_open_now: bool | None
+    accepts_orders: bool
+    # Next opening in the branch's own time zone; null when open or not known.
+    next_open_day: date | None
+    next_open_time: str | None
+    next_open_in_days: int | None
+
+
+class BuyerBranchListResponse(BaseModel):
+    # True for a business that has not entered any branch.
+    accepts_orders: bool
+    branches: list[BuyerBranchView]
 
 
 class ConsumerCatalogErrorResponse(BaseModel):

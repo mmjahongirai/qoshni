@@ -7,6 +7,9 @@ enum QoshniOrderPlacementOutcome {
   outOfStock,
   idempotencyConflict,
   unsupportedMultiBusiness,
+  branchRequired,
+  branchUnavailable,
+  branchClosed,
   success,
 }
 

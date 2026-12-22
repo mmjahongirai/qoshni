@@ -12482,6 +12482,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your answer was not saved. Try again.'**
   String get staffInvitationFailed;
+
+  /// No description provided for @checkoutBranchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch'**
+  String get checkoutBranchTitle;
+
+  /// No description provided for @checkoutBranchOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open now'**
+  String get checkoutBranchOpen;
+
+  /// No description provided for @checkoutBranchPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporarily closed'**
+  String get checkoutBranchPaused;
+
+  /// No description provided for @checkoutBranchOpensToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed. Opens today at {time}'**
+  String checkoutBranchOpensToday(String time);
+
+  /// No description provided for @checkoutBranchOpensTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed. Opens tomorrow at {time}'**
+  String checkoutBranchOpensTomorrow(String time);
+
+  /// No description provided for @checkoutBranchOpensOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed. Opens {date} at {time}'**
+  String checkoutBranchOpensOn(String date, String time);
+
+  /// No description provided for @checkoutBranchChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the branch to order from.'**
+  String get checkoutBranchChoose;
+
+  /// No description provided for @checkoutBranchClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This branch is closed now and takes no orders.'**
+  String get checkoutBranchClosed;
+
+  /// No description provided for @checkoutBranchAllClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop is closed now and takes no orders.'**
+  String get checkoutBranchAllClosed;
+
+  /// No description provided for @checkoutBranchNoneAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop has no working branch.'**
+  String get checkoutBranchNoneAvailable;
+
+  /// No description provided for @checkoutBranchUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This branch no longer takes orders. Choose another one.'**
+  String get checkoutBranchUnavailable;
 }
 
 class _AppLocalizationsDelegate

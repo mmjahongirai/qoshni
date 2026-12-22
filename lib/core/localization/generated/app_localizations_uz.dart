@@ -7090,4 +7090,47 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get staffInvitationFailed =>
       'Javob saqlanmadi. Qayta urinib ko\'ring.';
+
+  @override
+  String get checkoutBranchTitle => 'Filial';
+
+  @override
+  String get checkoutBranchOpen => 'Hozir ochiq';
+
+  @override
+  String get checkoutBranchPaused => 'Vaqtincha yopiq';
+
+  @override
+  String checkoutBranchOpensToday(String time) {
+    return 'Yopiq. Bugun soat $time da ochiladi';
+  }
+
+  @override
+  String checkoutBranchOpensTomorrow(String time) {
+    return 'Yopiq. Ertaga soat $time da ochiladi';
+  }
+
+  @override
+  String checkoutBranchOpensOn(String date, String time) {
+    return 'Yopiq. $date, soat $time da ochiladi';
+  }
+
+  @override
+  String get checkoutBranchChoose => 'Buyurtma beradigan filialni tanlang.';
+
+  @override
+  String get checkoutBranchClosed =>
+      'Bu filial hozir yopiq, buyurtma qabul qilmaydi.';
+
+  @override
+  String get checkoutBranchAllClosed =>
+      'Do‘kon hozir yopiq, buyurtma qabul qilmaydi.';
+
+  @override
+  String get checkoutBranchNoneAvailable =>
+      'Do‘konning ishlayotgan filiali yo‘q.';
+
+  @override
+  String get checkoutBranchUnavailable =>
+      'Bu filial endi buyurtma qabul qilmaydi. Boshqasini tanlang.';
 }

@@ -7125,4 +7125,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get staffInvitationFailed => 'Your answer was not saved. Try again.';
+
+  @override
+  String get checkoutBranchTitle => 'Branch';
+
+  @override
+  String get checkoutBranchOpen => 'Open now';
+
+  @override
+  String get checkoutBranchPaused => 'Temporarily closed';
+
+  @override
+  String checkoutBranchOpensToday(String time) {
+    return 'Closed. Opens today at $time';
+  }
+
+  @override
+  String checkoutBranchOpensTomorrow(String time) {
+    return 'Closed. Opens tomorrow at $time';
+  }
+
+  @override
+  String checkoutBranchOpensOn(String date, String time) {
+    return 'Closed. Opens $date at $time';
+  }
+
+  @override
+  String get checkoutBranchChoose => 'Choose the branch to order from.';
+
+  @override
+  String get checkoutBranchClosed =>
+      'This branch is closed now and takes no orders.';
+
+  @override
+  String get checkoutBranchAllClosed =>
+      'The shop is closed now and takes no orders.';
+
+  @override
+  String get checkoutBranchNoneAvailable => 'The shop has no working branch.';
+
+  @override
+  String get checkoutBranchUnavailable =>
+      'This branch no longer takes orders. Choose another one.';
 }

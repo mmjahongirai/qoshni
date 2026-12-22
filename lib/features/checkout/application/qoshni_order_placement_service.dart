@@ -33,6 +33,7 @@ class QoshniOrderPlacementService {
     required QoshniPriceQuote pricedCartSnapshot,
     required QoshniServerCheckoutQuote serverQuote,
     required String idempotencyKey,
+    String? branchId,
   }) async {
     if (!isRemoteConfigured) {
       return const QoshniOrderPlacementResult(
@@ -63,6 +64,7 @@ class QoshniOrderPlacementService {
       checkoutCorrelationId: session.correlationReference,
       lines: lines,
       clientSubmittedTotalMinor: pricedCartSnapshot.totalSom,
+      branchId: branchId,
     );
 
     try {
@@ -113,6 +115,15 @@ class QoshniOrderPlacementService {
         return const QoshniOrderPlacementResult(
           outcome: QoshniOrderPlacementOutcome.staleQuote,
         );
+      }
+      final branchOutcome = switch (code) {
+        'branch_required' => QoshniOrderPlacementOutcome.branchRequired,
+        'branch_unavailable' => QoshniOrderPlacementOutcome.branchUnavailable,
+        'branch_closed' => QoshniOrderPlacementOutcome.branchClosed,
+        _ => null,
+      };
+      if (branchOutcome != null) {
+        return QoshniOrderPlacementResult(outcome: branchOutcome);
       }
       return QoshniOrderPlacementResult(
         outcome: QoshniOrderPlacementOutcome.validationFailed,

@@ -2070,5 +2070,16 @@
   "@staffInvitationRole": { "placeholders": { "role": { "type": "String" } } },
   "staffInvitationAccept": "Принять",
   "staffInvitationDecline": "Отклонить",
-  "staffInvitationFailed": "Ответ не сохранён. Попробуйте ещё раз."
+  "staffInvitationFailed": "Ответ не сохранён. Попробуйте ещё раз.",
+  "checkoutBranchTitle": "Филиал",
+  "checkoutBranchOpen": "Сейчас открыто",
+  "checkoutBranchPaused": "Временно закрыто",
+  "checkoutBranchOpensToday": "Закрыто. Откроется сегодня в {time}",
+  "checkoutBranchOpensTomorrow": "Закрыто. Откроется завтра в {time}",
+  "checkoutBranchOpensOn": "Закрыто. Откроется {date} в {time}",
+  "checkoutBranchChoose": "Выберите филиал для заказа.",
+  "checkoutBranchClosed": "Этот филиал сейчас закрыт и не принимает заказы.",
+  "checkoutBranchAllClosed": "Магазин сейчас закрыт и не принимает заказы.",
+  "checkoutBranchNoneAvailable": "У магазина нет работающих филиалов.",
+  "checkoutBranchUnavailable": "Этот филиал больше не принимает заказы. Выберите другой."
 }
