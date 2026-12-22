@@ -37,3 +37,41 @@ jobs:
 
       - name: Run tests
         run: python -m pytest -v
+
+  postgres-access:
+    name: Direct table access (PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: qoshni_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Check that outside roles cannot reach the tables
+        env:
+          QOSHNI_TEST_POSTGRES_URL: postgresql+psycopg://postgres@localhost:5432/qoshni_test
+        run: python -m pytest -v tests/test_direct_table_access_postgres.py

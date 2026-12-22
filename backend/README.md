@@ -68,6 +68,10 @@ Use `.env` only for local values. Never commit secrets or credentials.
   does not run `CREATE EXTENSION postgis` in the baseline migration.
 - For Supabase, use a **direct/session** database connection string when running
   `alembic upgrade head`. Avoid transaction-pooler URLs for DDL migrations.
+- Only the backend may reach the tables. Supabase's `anon` and `authenticated`
+  roles have no grants, and row-level security is on for every table. A migration
+  that creates a table must also run `ALTER TABLE ... ENABLE ROW LEVEL SECURITY`
+  on PostgreSQL; `tests/test_direct_table_access_postgres.py` checks this in CI.
 
 ```powershell
 # Requires QOSHNI_DATABASE_URL in the environment or backend/.env
