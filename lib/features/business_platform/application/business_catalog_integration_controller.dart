@@ -235,6 +235,34 @@ class BusinessCatalogIntegrationController extends ChangeNotifier {
     });
   }
 
+  Future<AuthoritativeCatalogItem?> addImage({
+    required String catalogItemId,
+    required List<int> bytes,
+  }) {
+    return _live((token, applicationId) {
+      return catalog.addImage(
+        accessToken: token,
+        applicationId: applicationId,
+        catalogItemId: catalogItemId,
+        bytes: bytes,
+      );
+    });
+  }
+
+  Future<AuthoritativeCatalogItem?> removeImage({
+    required String catalogItemId,
+    required String mediaId,
+  }) {
+    return _live((token, applicationId) {
+      return catalog.removeImage(
+        accessToken: token,
+        applicationId: applicationId,
+        catalogItemId: catalogItemId,
+        mediaId: mediaId,
+      );
+    });
+  }
+
   Future<AuthoritativeCatalogItem?> updateCategory({
     required String catalogItemId,
     required String? categoryId,

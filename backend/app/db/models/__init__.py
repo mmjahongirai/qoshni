@@ -21,6 +21,7 @@ from app.db.models.profile import UserPreferences, UserProfile
 from app.db.models.saved_places import UserSavedPlace
 from app.db.models.consumer_catalog import (
     CatalogCategory,
+    CatalogItemMedia,
     ConsumerCatalogInventory,
     ConsumerCatalogInventoryEvent,
     ConsumerCatalogItem,
@@ -70,6 +71,7 @@ __all__ = [
     "UserSavedPlace",
     "BusinessDeliverySettings",
     "CatalogCategory",
+    "CatalogItemMedia",
     "Discount",
     "ConsumerCatalogInventory",
     "ConsumerCatalogInventoryEvent",

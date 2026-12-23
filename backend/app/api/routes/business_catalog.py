@@ -6,10 +6,12 @@ import uuid
 
 from typing import NoReturn
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 
+from app.api.catalog_image_views import catalog_image_views
 from app.api.deps.access import get_current_principal
+from app.api.deps.object_storage import get_product_image_storage
 from app.core.database import get_db
 from app.api.schemas.business_catalog import (
     CatalogInventoryErrorResponse,
@@ -32,7 +34,13 @@ from app.db.models.consumer_catalog import (
     ConsumerCatalogInventoryEvent,
     ConsumerCatalogItem,
 )
-from app.domain.consumer_catalog import ConsumerCatalogInventoryEventKind, ConsumerCatalogItemStatus, ConsumerCatalogOfferingKind
+from app.domain.consumer_catalog import (
+    PRODUCT_IMAGE_MAX_UPLOAD_BYTES,
+    ConsumerCatalogInventoryEventKind,
+    ConsumerCatalogItemStatus,
+    ConsumerCatalogOfferingKind,
+)
+from app.services.checkout.catalog_media import add_catalog_image, remove_catalog_image
 from app.services.checkout.catalog_inventory_admin import (
     InventoryAdminError,
     InventoryAdminErrorCode,
@@ -53,6 +61,7 @@ from app.services.checkout.consumer_catalog_service import (
     set_catalog_offering_status,
 )
 from app.services.checkout.reservation_maintenance import sweep_stale_reservations
+from app.services.object_storage.port import StoragePort
 
 router = APIRouter(
     prefix="/business/onboarding/applications/{application_id}/catalog",
@@ -67,6 +76,11 @@ _STATUS = {
     ConsumerCatalogWriteErrorCode.CATALOG_ITEM_EXISTS.value: status.HTTP_409_CONFLICT,
     ConsumerCatalogWriteErrorCode.CATALOG_ITEM_NOT_FOUND.value: status.HTTP_404_NOT_FOUND,
     ConsumerCatalogWriteErrorCode.CATEGORY_NOT_FOUND.value: status.HTTP_404_NOT_FOUND,
+    ConsumerCatalogWriteErrorCode.IMAGE_NOT_FOUND.value: status.HTTP_404_NOT_FOUND,
+    ConsumerCatalogWriteErrorCode.IMAGE_LIMIT_REACHED.value: status.HTTP_409_CONFLICT,
+    ConsumerCatalogWriteErrorCode.IMAGE_STORAGE_UNAVAILABLE.value: (
+        status.HTTP_503_SERVICE_UNAVAILABLE
+    ),
     InventoryAdminErrorCode.INVENTORY_ALREADY_OPEN.value: status.HTTP_409_CONFLICT,
     InventoryAdminErrorCode.INVENTORY_NOT_OPEN.value: status.HTTP_409_CONFLICT,
     InventoryAdminErrorCode.BELOW_RESERVED.value: status.HTTP_409_CONFLICT,
@@ -92,6 +106,7 @@ def _item_view(item: ConsumerCatalogItem) -> CatalogItemView:
         currency_code=item.currency_code,
         pricing_revision=item.pricing_revision,
         status=ConsumerCatalogItemStatus(item.status),
+        images=catalog_image_views(item),
         created_at=item.created_at,
         updated_at=item.updated_at,
     )
@@ -238,6 +253,62 @@ def patch_catalog_item_status(
     if isinstance(result, ConsumerCatalogWriteError):
         _fail(result)
     session.commit()
+    return _item_view(result)
+
+
+@router.post(
+    "/items/{catalog_item_id}/media",
+    response_model=CatalogItemView,
+    status_code=status.HTTP_201_CREATED,
+)
+def post_catalog_item_image(
+    application_id: uuid.UUID,
+    catalog_item_id: uuid.UUID,
+    file: UploadFile = File(...),
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    session: Session = Depends(get_db),
+    storage: StoragePort = Depends(get_product_image_storage),
+) -> CatalogItemView:
+    data = file.file.read(PRODUCT_IMAGE_MAX_UPLOAD_BYTES + 1)
+    if len(data) > PRODUCT_IMAGE_MAX_UPLOAD_BYTES:
+        _fail(
+            ConsumerCatalogWriteError(
+                code=ConsumerCatalogWriteErrorCode.IMAGE_TOO_LARGE,
+                message="The photo is larger than 10 MB.",
+            )
+        )
+    result = add_catalog_image(
+        session,
+        storage,
+        owner_user_id=principal.user_id,
+        business_application_id=application_id,
+        catalog_item_id=catalog_item_id,
+        data=data,
+    )
+    if isinstance(result, ConsumerCatalogWriteError):
+        _fail(result)
+    return _item_view(result)
+
+
+@router.delete("/items/{catalog_item_id}/media/{media_id}", response_model=CatalogItemView)
+def delete_catalog_item_image(
+    application_id: uuid.UUID,
+    catalog_item_id: uuid.UUID,
+    media_id: uuid.UUID,
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    session: Session = Depends(get_db),
+    storage: StoragePort = Depends(get_product_image_storage),
+) -> CatalogItemView:
+    result = remove_catalog_image(
+        session,
+        storage,
+        owner_user_id=principal.user_id,
+        business_application_id=application_id,
+        catalog_item_id=catalog_item_id,
+        media_id=media_id,
+    )
+    if isinstance(result, ConsumerCatalogWriteError):
+        _fail(result)
     return _item_view(result)
 
 

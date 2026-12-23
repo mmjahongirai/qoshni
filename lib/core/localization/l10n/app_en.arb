@@ -2700,5 +2700,15 @@
   "@orderDeliveryLine": { "placeholders": { "amount": { "type": "String" } } },
   "businessLiveCatalogCategory": "Category",
   "businessLiveCatalogCategoryNone": "Not chosen",
-  "businessLiveCatalogCategoriesFailed": "Categories did not load."
+  "businessLiveCatalogCategoriesFailed": "Categories did not load.",
+  "businessLiveCatalogPhotoAdd": "Add photo",
+  "businessLiveCatalogPhotoRemove": "Remove photo",
+  "businessLiveCatalogPhotoRemoveTitle": "Remove this photo?",
+  "businessLiveCatalogPhotoLabel": "{title}, photo {number}",
+  "@businessLiveCatalogPhotoLabel": { "placeholders": { "title": { "type": "String" }, "number": { "type": "int" } } },
+  "businessLiveCatalogPhotoInvalid": "Choose a JPEG, PNG or WebP photo.",
+  "businessLiveCatalogPhotoTooLarge": "The photo is larger than 10 MB. Choose a smaller one.",
+  "businessLiveCatalogPhotoLimit": "An offering can have up to {count} photos.",
+  "@businessLiveCatalogPhotoLimit": { "placeholders": { "count": { "type": "int" } } },
+  "businessLiveCatalogPhotoUnavailable": "Photos cannot be saved right now. Try again later."
 }

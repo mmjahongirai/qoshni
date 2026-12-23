@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.db.models.business_onboarding import BusinessOnboardingApplication
 from app.db.models.consumer_catalog import CatalogCategory, ConsumerCatalogItem
@@ -37,6 +37,11 @@ class ConsumerCatalogWriteErrorCode(StrEnum):
     CATALOG_ITEM_EXISTS = "catalog_item_exists"
     CATALOG_ITEM_NOT_FOUND = "catalog_item_not_found"
     CATEGORY_NOT_FOUND = "category_not_found"
+    IMAGE_INVALID = "image_invalid"
+    IMAGE_TOO_LARGE = "image_too_large"
+    IMAGE_LIMIT_REACHED = "image_limit_reached"
+    IMAGE_NOT_FOUND = "image_not_found"
+    IMAGE_STORAGE_UNAVAILABLE = "image_storage_unavailable"
 
 
 @dataclass(frozen=True, slots=True)
@@ -272,6 +277,7 @@ def list_catalog_offerings(
     return list(
         session.scalars(
             select(ConsumerCatalogItem)
+            .options(selectinload(ConsumerCatalogItem.images))
             .where(ConsumerCatalogItem.business_application_id == business_application_id)
             .order_by(ConsumerCatalogItem.created_at, ConsumerCatalogItem.catalog_item_stable_id)
         )

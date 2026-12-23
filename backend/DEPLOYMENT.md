@@ -60,7 +60,7 @@ Set these in the hosting platform's secret/env settings. Never commit values.
 | `QOSHNI_DATABASE_URL` (alias `DATABASE_URL`) | yes | PostgreSQL URL, e.g. `postgresql+psycopg://...`. Leave unset to run without a database: health works, data endpoints fail. Use the provider's pooled URL for the app and a direct/session URL for migrations. |
 | `QOSHNI_AUTH_SECRET_DIGEST_KEY` | yes | Server-only HMAC key for OTP and refresh-token digests. Generate per environment. |
 | `QOSHNI_MALWARE_SCANNER_HOST` / `_PORT` / `_TIMEOUT_SECONDS` | no | Self-hosted ClamAV address. |
-| `QOSHNI_OBJECT_STORAGE_PROVIDER` (`s3`), `_BUCKET`, `_REGION`, `_ENDPOINT` | no | Private bucket for onboarding documents. `local` is rejected in production. |
+| `QOSHNI_OBJECT_STORAGE_PROVIDER` (`s3`), `_BUCKET`, `_REGION`, `_ENDPOINT` | no | Private bucket for product photos and onboarding documents. `local` is rejected in production. |
 | `QOSHNI_OBJECT_STORAGE_ACCESS_KEY_ID`, `QOSHNI_OBJECT_STORAGE_SECRET_ACCESS_KEY` | yes | Bucket credentials. |
 
 ### Test sign-in accounts (before an SMS gateway exists)

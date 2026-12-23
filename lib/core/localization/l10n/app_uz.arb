@@ -2148,5 +2148,15 @@
   "@orderDeliveryLine": { "placeholders": { "amount": { "type": "String" } } },
   "businessLiveCatalogCategory": "Kategoriya",
   "businessLiveCatalogCategoryNone": "Tanlanmagan",
-  "businessLiveCatalogCategoriesFailed": "Kategoriyalar yuklanmadi."
+  "businessLiveCatalogCategoriesFailed": "Kategoriyalar yuklanmadi.",
+  "businessLiveCatalogPhotoAdd": "Rasm qo‘shish",
+  "businessLiveCatalogPhotoRemove": "Rasmni o‘chirish",
+  "businessLiveCatalogPhotoRemoveTitle": "Bu rasm o‘chirilsinmi?",
+  "businessLiveCatalogPhotoLabel": "{title}, {number}-rasm",
+  "@businessLiveCatalogPhotoLabel": { "placeholders": { "title": { "type": "String" }, "number": { "type": "int" } } },
+  "businessLiveCatalogPhotoInvalid": "JPEG, PNG yoki WebP formatidagi rasm tanlang.",
+  "businessLiveCatalogPhotoTooLarge": "Rasm 10 MB dan katta. Kichikroq rasm tanlang.",
+  "businessLiveCatalogPhotoLimit": "Bitta mahsulotga {count} tagacha rasm qo‘yiladi.",
+  "@businessLiveCatalogPhotoLimit": { "placeholders": { "count": { "type": "int" } } },
+  "businessLiveCatalogPhotoUnavailable": "Hozir rasmlarni saqlab bo‘lmayapti. Keyinroq urinib ko‘ring."
 }

@@ -2148,5 +2148,15 @@
   "@orderDeliveryLine": { "placeholders": { "amount": { "type": "String" } } },
   "businessLiveCatalogCategory": "Категория",
   "businessLiveCatalogCategoryNone": "Не выбрана",
-  "businessLiveCatalogCategoriesFailed": "Категории не загрузились."
+  "businessLiveCatalogCategoriesFailed": "Категории не загрузились.",
+  "businessLiveCatalogPhotoAdd": "Добавить фото",
+  "businessLiveCatalogPhotoRemove": "Удалить фото",
+  "businessLiveCatalogPhotoRemoveTitle": "Удалить это фото?",
+  "businessLiveCatalogPhotoLabel": "{title}, фото {number}",
+  "@businessLiveCatalogPhotoLabel": { "placeholders": { "title": { "type": "String" }, "number": { "type": "int" } } },
+  "businessLiveCatalogPhotoInvalid": "Выберите фото в формате JPEG, PNG или WebP.",
+  "businessLiveCatalogPhotoTooLarge": "Фото больше 10 МБ. Выберите файл поменьше.",
+  "businessLiveCatalogPhotoLimit": "У товара может быть до {count} фото.",
+  "@businessLiveCatalogPhotoLimit": { "placeholders": { "count": { "type": "int" } } },
+  "businessLiveCatalogPhotoUnavailable": "Сейчас фото не сохраняются. Попробуйте позже."
 }

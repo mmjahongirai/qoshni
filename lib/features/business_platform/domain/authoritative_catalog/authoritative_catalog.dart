@@ -144,6 +144,19 @@ class LiveCatalogCategory {
       };
 }
 
+/// One photo of an offering, with full addresses.
+class LiveCatalogImage {
+  const LiveCatalogImage({
+    required this.mediaId,
+    required this.thumbnailUrl,
+    required this.mediumUrl,
+  });
+
+  final String mediaId;
+  final String thumbnailUrl;
+  final String mediumUrl;
+}
+
 class AuthoritativeCatalogItem {
   const AuthoritativeCatalogItem({
     required this.catalogItemId,
@@ -158,6 +171,7 @@ class AuthoritativeCatalogItem {
     required this.createdAt,
     required this.updatedAt,
     this.categoryId,
+    this.images = const [],
   });
 
   final String catalogItemId;
@@ -172,10 +186,17 @@ class AuthoritativeCatalogItem {
 
   /// Null when the item is not in a category.
   final String? categoryId;
+
+  /// The first one is the cover.
+  final List<LiveCatalogImage> images;
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  factory AuthoritativeCatalogItem.fromJson(Map<String, dynamic> json) {
+  /// The server sends photo paths; [baseUrl] makes them full addresses.
+  factory AuthoritativeCatalogItem.fromJson(
+    Map<String, dynamic> json, {
+    String baseUrl = '',
+  }) {
     return AuthoritativeCatalogItem(
       catalogItemId: _string(json, 'catalog_item_id'),
       businessApplicationId: _string(json, 'business_application_id'),
@@ -189,6 +210,16 @@ class AuthoritativeCatalogItem {
       pricingRevision: _int(json, 'pricing_revision'),
       status: AuthoritativeCatalogItemStatus.parse(_string(json, 'status')),
       categoryId: json['category_id'] as String?,
+      images: [
+        for (final image
+            in (json['images'] as List? ?? const [])
+                .whereType<Map<String, dynamic>>())
+          LiveCatalogImage(
+            mediaId: _string(image, 'media_id'),
+            thumbnailUrl: '$baseUrl${_string(image, 'thumbnail_path')}',
+            mediumUrl: '$baseUrl${_string(image, 'medium_path')}',
+          ),
+      ],
       createdAt: DateTime.parse(_string(json, 'created_at')),
       updatedAt: DateTime.parse(_string(json, 'updated_at')),
     );

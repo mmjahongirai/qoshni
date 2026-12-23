@@ -107,6 +107,54 @@ Dio _dio({
 }
 
 void main() {
+  test('photos: upload is a form, addresses are complete', () async {
+    final sent = <RequestOptions>[];
+    final repository = _repository(
+      _dio(
+        data: {
+          ..._item(),
+          'images': [
+            {
+              'media_id': 'm1',
+              'thumbnail_path': '/api/v1/catalog/media/m1/200',
+              'medium_path': '/api/v1/catalog/media/m1/800',
+            },
+          ],
+        },
+        onRequest: sent.add,
+      ),
+    );
+    final item = await repository.addImage(
+      accessToken: 'session-token',
+      applicationId: _applicationId,
+      catalogItemId: _itemId,
+      bytes: [1, 2, 3],
+    );
+    expect(
+      item.images.single.thumbnailUrl,
+      'https://api.example.test/api/v1/catalog/media/m1/200',
+    );
+    expect(
+      item.images.single.mediumUrl,
+      'https://api.example.test/api/v1/catalog/media/m1/800',
+    );
+    await repository.removeImage(
+      accessToken: 'session-token',
+      applicationId: _applicationId,
+      catalogItemId: _itemId,
+      mediaId: 'm1',
+    );
+    expect(sent.map((r) => '${r.method} ${r.path}'), [
+      'POST /api/v1/business/onboarding/applications/$_applicationId'
+          '/catalog/items/$_itemId/media',
+      'DELETE /api/v1/business/onboarding/applications/$_applicationId'
+          '/catalog/items/$_itemId/media/m1',
+    ]);
+    final form = sent.first.data as FormData;
+    expect(form.files.single.key, 'file');
+    expect(form.files.single.value.length, 3);
+  });
+
   test('list sends bearer token and application id, not a profile id', () async {
     String? authorization;
     String? path;
@@ -459,6 +507,24 @@ class _FailingCatalog implements AuthoritativeCatalogRepository {
     required String accessToken,
     required String applicationId,
   }) async =>
+      throw failure;
+
+  @override
+  Future<AuthoritativeCatalogItem> addImage({
+    required String accessToken,
+    required String applicationId,
+    required String catalogItemId,
+    required List<int> bytes,
+  }) =>
+      throw failure;
+
+  @override
+  Future<AuthoritativeCatalogItem> removeImage({
+    required String accessToken,
+    required String applicationId,
+    required String catalogItemId,
+    required String mediaId,
+  }) =>
       throw failure;
 
   @override

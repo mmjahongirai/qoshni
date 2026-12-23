@@ -10,6 +10,20 @@ abstract class AuthoritativeCatalogRepository {
   });
 
   /// A null [categoryId] takes the item out of its category.
+  Future<AuthoritativeCatalogItem> addImage({
+    required String accessToken,
+    required String applicationId,
+    required String catalogItemId,
+    required List<int> bytes,
+  });
+
+  Future<AuthoritativeCatalogItem> removeImage({
+    required String accessToken,
+    required String applicationId,
+    required String catalogItemId,
+    required String mediaId,
+  });
+
   Future<AuthoritativeCatalogItem> updateCategory({
     required String accessToken,
     required String applicationId,

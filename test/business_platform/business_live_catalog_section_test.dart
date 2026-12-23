@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -54,6 +55,38 @@ class _Catalog implements AuthoritativeCatalogRepository {
   List<LiveCatalogCategory>? categories = const [];
   AuthoritativeCatalogItem? categorized;
   int inventoryCalls = 0;
+  final photoCalls = <String>[];
+  AuthoritativeCatalogItem? photographed;
+  String? photoRefusal;
+
+  AuthoritativeCatalogItem _photoAnswer(String call) {
+    photoCalls.add(call);
+    final refusal = photoRefusal;
+    if (refusal != null) {
+      throw AuthoritativeCatalogFailure(
+        code: AuthoritativeCatalogErrorCode.validationFailed,
+        message: 'refused',
+        serverCode: refusal,
+      );
+    }
+    return photographed!;
+  }
+
+  @override
+  Future<AuthoritativeCatalogItem> addImage({
+    required String accessToken,
+    required String applicationId,
+    required String catalogItemId,
+    required List<int> bytes,
+  }) async => _photoAnswer('add ${bytes.length}');
+
+  @override
+  Future<AuthoritativeCatalogItem> removeImage({
+    required String accessToken,
+    required String applicationId,
+    required String catalogItemId,
+    required String mediaId,
+  }) async => _photoAnswer('remove $mediaId');
   String? lastApplicationId;
   int? lastPrice;
   String? lastStableId;
@@ -248,6 +281,7 @@ AuthoritativeCatalogItem _item({
   AuthoritativeCatalogItemStatus status = AuthoritativeCatalogItemStatus.active,
   String stableId = 'bread',
   String? categoryId,
+  List<LiveCatalogImage> images = const [],
 }) {
   return AuthoritativeCatalogItem(
     catalogItemId: _itemId,
@@ -262,6 +296,7 @@ AuthoritativeCatalogItem _item({
     createdAt: DateTime.utc(2026, 11, 4),
     updatedAt: DateTime.utc(2026, 11, 4),
     categoryId: categoryId,
+    images: images,
   );
 }
 
@@ -295,6 +330,7 @@ Future<void> _pump(
   WidgetTester tester,
   BusinessLiveCatalogController catalog, {
   bool settle = true,
+  CatalogPhotoPicker? pickPhoto,
 }) async {
   tester.view.physicalSize = const Size(900, 1800);
   tester.view.devicePixelRatio = 1;
@@ -307,7 +343,12 @@ Future<void> _pump(
       locale: const Locale('en'),
       home: Scaffold(
         body: SingleChildScrollView(
-          child: BusinessLiveCatalogSection(catalog: catalog),
+          child: pickPhoto == null
+              ? BusinessLiveCatalogSection(catalog: catalog)
+              : BusinessLiveCatalogSection(
+                  catalog: catalog,
+                  pickPhoto: pickPhoto,
+                ),
         ),
       ),
     ),
@@ -633,5 +674,72 @@ void main() {
     expect(find.text('Server bread'), findsOneWidget);
     expect(find.text('Categories did not load.'), findsOneWidget);
     expect(find.byKey(const Key('live-catalog-error')), findsNothing);
+  });
+
+  testWidgets('photos are added and removed', (tester) async {
+    LiveCatalogImage photo(String id) => LiveCatalogImage(
+          mediaId: id,
+          thumbnailUrl: 'https://api.example.test/$id/200',
+          mediumUrl: 'https://api.example.test/$id/800',
+        );
+    Uint8List? picked;
+    final repository = _Catalog()..listResult = [_item()];
+    await _pump(
+      tester,
+      _controller(repository),
+      pickPhoto: () async => picked,
+    );
+    final add = find.byKey(const Key('live-catalog-photo-add-$_itemId'));
+
+    Future<void> tapAdd() async {
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+    }
+
+    // Nothing chosen, then a photo that is too large: nothing is sent.
+    await tapAdd();
+    picked = Uint8List(liveCatalogMaxImageBytes + 1);
+    await tapAdd();
+    expect(repository.photoCalls, isEmpty);
+    expect(find.textContaining('larger than 10 MB'), findsWidgets);
+
+    picked = Uint8List(3);
+    repository.photoRefusal = 'image_invalid';
+    await tapAdd();
+    expect(find.text('Choose a JPEG, PNG or WebP photo.'), findsWidgets);
+
+    repository
+      ..photoRefusal = null
+      ..photographed = _item(images: [for (final id in 'abcde'.split('')) photo(id)]);
+    await tapAdd();
+    expect(repository.photoCalls, ['add 3', 'add 3']);
+    final image = tester.widget<Image>(
+      find.byKey(const Key('live-catalog-photo-a')),
+    );
+    expect(
+      (image.image as NetworkImage).url,
+      'https://api.example.test/a/200',
+    );
+    // Five is the limit.
+    expect(add, findsNothing);
+
+    final remove = find.byKey(const Key('live-catalog-photo-remove-a'));
+    await tester.tap(remove);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(repository.photoCalls, hasLength(2));
+
+    repository.photographed = _item(images: [photo('b')]);
+    await tester.tap(remove);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const Key('live-catalog-photo-remove-confirm')),
+    );
+    await tester.pumpAndSettle();
+    expect(repository.photoCalls.last, 'remove a');
+    expect(find.byKey(const Key('live-catalog-photo-a')), findsNothing);
+    expect(find.byKey(const Key('live-catalog-photo-b')), findsOneWidget);
+    expect(add, findsOneWidget);
   });
 }

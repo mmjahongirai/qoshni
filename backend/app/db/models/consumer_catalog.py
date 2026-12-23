@@ -17,7 +17,7 @@ from sqlalchemy import (
     Uuid,
     func,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 from app.domain.checkout_limits import CHECKOUT_CURRENCY_UZS
@@ -59,6 +59,27 @@ class CatalogCategory(Base):
     name_ru: Mapped[str] = mapped_column(String(80), nullable=False)
     name_en: Mapped[str] = mapped_column(String(80), nullable=False)
     sort_order: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
+class CatalogItemMedia(Base):
+    """One photo of an offering; the first one is its cover.
+
+    The files' storage keys follow from the id, see ``media_storage_key``.
+    """
+
+    __tablename__ = "catalog_item_media"
+    __table_args__ = (
+        UniqueConstraint("catalog_item_id", "sort_order", name="uq_catalog_item_media_item_order"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    catalog_item_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("consumer_catalog_items.id", ondelete="CASCADE"), nullable=False
+    )
+    sort_order: Mapped[int] = mapped_column(Integer, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
 
 
 class ConsumerCatalogInventory(Base):
@@ -250,6 +271,10 @@ class ConsumerCatalogItem(Base):
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+    images: Mapped[list[CatalogItemMedia]] = relationship(
+        order_by="CatalogItemMedia.sort_order", viewonly=True
     )
 
     def __repr__(self) -> str:

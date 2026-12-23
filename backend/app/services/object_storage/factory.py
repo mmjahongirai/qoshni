@@ -50,6 +50,10 @@ def create_object_storage(settings: Settings) -> StoragePort:
                 connect_timeout=10,
                 read_timeout=60,
                 retries={"max_attempts": 2, "mode": "standard"},
+                # Supabase Storage and other S3-compatible services need these.
+                s3={"addressing_style": "path"} if settings.object_storage_endpoint else None,
+                request_checksum_calculation="when_required",
+                response_checksum_validation="when_required",
             ),
         )
         return S3ObjectStorage(client=client, bucket=bucket.strip())

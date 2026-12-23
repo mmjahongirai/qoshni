@@ -12902,6 +12902,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Categories did not load.'**
   String get businessLiveCatalogCategoriesFailed;
+
+  /// No description provided for @businessLiveCatalogPhotoAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get businessLiveCatalogPhotoAdd;
+
+  /// No description provided for @businessLiveCatalogPhotoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get businessLiveCatalogPhotoRemove;
+
+  /// No description provided for @businessLiveCatalogPhotoRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this photo?'**
+  String get businessLiveCatalogPhotoRemoveTitle;
+
+  /// No description provided for @businessLiveCatalogPhotoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, photo {number}'**
+  String businessLiveCatalogPhotoLabel(String title, int number);
+
+  /// No description provided for @businessLiveCatalogPhotoInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a JPEG, PNG or WebP photo.'**
+  String get businessLiveCatalogPhotoInvalid;
+
+  /// No description provided for @businessLiveCatalogPhotoTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is larger than 10 MB. Choose a smaller one.'**
+  String get businessLiveCatalogPhotoTooLarge;
+
+  /// No description provided for @businessLiveCatalogPhotoLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'An offering can have up to {count} photos.'**
+  String businessLiveCatalogPhotoLimit(int count);
+
+  /// No description provided for @businessLiveCatalogPhotoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos cannot be saved right now. Try again later.'**
+  String get businessLiveCatalogPhotoUnavailable;
 }
 
 class _AppLocalizationsDelegate
