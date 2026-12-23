@@ -22,9 +22,15 @@ def create_object_storage(settings: Settings) -> StoragePort:
         bucket = settings.object_storage_bucket
         if not bucket or not bucket.strip():
             raise StorageConfigurationError("S3 object storage requires QOSHNI_OBJECT_STORAGE_BUCKET.")
-        access_key = settings.object_storage_access_key_id
-        secret_key = settings.object_storage_secret_access_key
-        if access_key is None or secret_key is None:
+        # A blank value on the server is the same as none; pasted ones may carry spaces.
+        access_key, secret_key = (
+            value.get_secret_value().strip() if value is not None else ""
+            for value in (
+                settings.object_storage_access_key_id,
+                settings.object_storage_secret_access_key,
+            )
+        )
+        if not access_key or not secret_key:
             raise StorageConfigurationError(
                 "S3 object storage requires access key credentials.",
             )
@@ -39,8 +45,8 @@ def create_object_storage(settings: Settings) -> StoragePort:
             raise StorageConfigurationError("S3 object storage dependencies are unavailable.") from error
 
         session = boto3.session.Session(
-            aws_access_key_id=access_key.get_secret_value(),
-            aws_secret_access_key=secret_key.get_secret_value(),
+            aws_access_key_id=access_key,
+            aws_secret_access_key=secret_key,
             region_name=region.strip(),
         )
         client = session.client(

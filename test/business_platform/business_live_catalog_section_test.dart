@@ -64,7 +64,9 @@ class _Catalog implements AuthoritativeCatalogRepository {
     final refusal = photoRefusal;
     if (refusal != null) {
       throw AuthoritativeCatalogFailure(
-        code: AuthoritativeCatalogErrorCode.validationFailed,
+        code: refusal == 'image_storage_unavailable'
+            ? AuthoritativeCatalogErrorCode.catalogUnavailable
+            : AuthoritativeCatalogErrorCode.validationFailed,
         message: 'refused',
         serverCode: refusal,
       );
@@ -708,11 +710,18 @@ void main() {
     await tapAdd();
     expect(find.text('Choose a JPEG, PNG or WebP photo.'), findsWidgets);
 
+    // Photo storage being down must not close the catalog.
+    repository.photoRefusal = 'image_storage_unavailable';
+    await tapAdd();
+    expect(find.byKey(const Key('live-catalog-closed')), findsNothing);
+    expect(find.byKey(const Key('live-catalog-error')), findsOneWidget);
+    expect(add, findsOneWidget);
+
     repository
       ..photoRefusal = null
       ..photographed = _item(images: [for (final id in 'abcde'.split('')) photo(id)]);
     await tapAdd();
-    expect(repository.photoCalls, ['add 3', 'add 3']);
+    expect(repository.photoCalls, ['add 3', 'add 3', 'add 3']);
     final image = tester.widget<Image>(
       find.byKey(const Key('live-catalog-photo-a')),
     );
@@ -728,7 +737,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(repository.photoCalls, hasLength(2));
+    expect(repository.photoCalls, hasLength(3));
 
     repository.photographed = _item(images: [photo('b')]);
     await tester.tap(remove);

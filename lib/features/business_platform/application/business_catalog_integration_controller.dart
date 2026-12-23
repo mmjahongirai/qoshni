@@ -431,6 +431,10 @@ class BusinessCatalogIntegrationController extends ChangeNotifier {
       case AuthoritativeCatalogErrorCode.apiNotConfigured:
         phase = BusinessCatalogLinkPhase.unavailable;
         blocker = BusinessCatalogLinkBlocker.apiNotConfigured;
+      case AuthoritativeCatalogErrorCode.catalogUnavailable
+          when failure.serverCode == 'image_storage_unavailable':
+        // Only photos are down; the rest of the catalog still works.
+        break;
       case AuthoritativeCatalogErrorCode.catalogUnavailable:
         phase = BusinessCatalogLinkPhase.unavailable;
         blocker = BusinessCatalogLinkBlocker.lookupFailed;
