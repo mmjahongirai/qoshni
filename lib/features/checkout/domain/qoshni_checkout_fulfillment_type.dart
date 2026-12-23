@@ -6,6 +6,9 @@ enum QoshniCheckoutFulfillmentType {
 }
 
 extension QoshniCheckoutFulfillmentTypeCodec on QoshniCheckoutFulfillmentType {
+  /// The shop comes to the buyer, so it has to know where.
+  bool get needsAddress => this != QoshniCheckoutFulfillmentType.pickup;
+
   String get wireValue {
     switch (this) {
       case QoshniCheckoutFulfillmentType.pickup:

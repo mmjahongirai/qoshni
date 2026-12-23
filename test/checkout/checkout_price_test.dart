@@ -6,6 +6,7 @@ import 'package:qoshni/core/localization/generated/app_localizations.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_price_controller.dart';
 import 'package:qoshni/features/checkout/data/checkout_quote_dtos.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_fulfillment_type.dart';
+import 'package:qoshni/features/checkout/domain/qoshni_delivery_target.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_price_quote.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_server_price.dart';
 import 'package:qoshni/features/home/presentation/widgets/checkout_price_summary.dart';
@@ -57,7 +58,7 @@ void main() {
 
   test('a total the buyer has not seen needs another tap', () async {
     final controller =
-        QoshniCheckoutPriceController(fetch: (_, _) async => _price(8000));
+        QoshniCheckoutPriceController(fetch: (_, _, _) async => _price(8000));
     await controller.load([_line], _pickup);
     expect(controller.confirmSeen(_price(8000)), isTrue);
     expect(controller.confirmSeen(_price(7200, discount: 800)), isFalse);
@@ -67,7 +68,7 @@ void main() {
 
   test('an unknown price leaves the decision to the server', () async {
     final controller =
-        QoshniCheckoutPriceController(fetch: (_, _) async => null);
+        QoshniCheckoutPriceController(fetch: (_, _, _) async => null);
     await controller.load([_line], _pickup);
     expect(controller.canOrder, isTrue);
     expect(controller.confirmSeen(_price(8000)), isFalse);
@@ -78,7 +79,7 @@ void main() {
     final slow = Completer<QoshniServerPrice?>();
     var calls = 0;
     final controller = QoshniCheckoutPriceController(
-      fetch: (_, _) =>
+      fetch: (_, _, _) =>
           calls++ == 0 ? slow.future : Future.value(_price(2)),
     );
     final first = controller.load([_line], _pickup);
@@ -92,10 +93,58 @@ void main() {
     expect(controller.loading, isFalse);
   });
 
+  test('the price is asked for the chosen address and branch', () async {
+    QoshniDeliveryTarget? asked;
+    final controller = QoshniCheckoutPriceController(
+      fetch: (_, _, target) async {
+        asked = target;
+        return _price(1);
+      },
+    );
+    await controller.load(
+      [_line],
+      QoshniCheckoutFulfillmentType.delivery,
+      const QoshniDeliveryTarget(savedPlaceId: 'home', branchId: 'b'),
+    );
+    expect(asked?.toJson(), {'saved_place_id': 'home', 'branch_id': 'b'});
+  });
+
+  testWidgets('each delivery problem is named and stops the order',
+      (tester) async {
+    for (final (code, text) in [
+      ('address_required', 'Add or choose a delivery address.'),
+      (
+        'out_of_delivery_area',
+        'The shop does not deliver this far. Choose another address or pickup.',
+      ),
+    ]) {
+      final controller = QoshniCheckoutPriceController(
+        fetch: (_, _, _) async => QoshniServerPrice.fromJson({
+          'total_minor': 8000,
+          'delivery_available': false,
+          'delivery_problem': code,
+        }),
+      );
+      await controller.load([_line], QoshniCheckoutFulfillmentType.delivery);
+      await tester.pumpWidget(
+        MaterialApp(
+          key: ValueKey(code),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: Scaffold(body: CheckoutPriceSummary(controller: controller)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(text), findsOneWidget);
+      expect(controller.canOrder, isFalse);
+    }
+  });
+
   testWidgets('shows the discount and why a small order is refused',
       (tester) async {
     final controller = QoshniCheckoutPriceController(
-      fetch: (_, _) async =>
+      fetch: (_, _, _) async =>
           _price(7200, discount: 800, minimum: 50000, meets: false),
     );
     await controller.load([_line], _pickup);
@@ -123,7 +172,7 @@ void main() {
     Map<String, dynamic> answer,
   ) async {
     final controller = QoshniCheckoutPriceController(
-      fetch: (_, _) async => QoshniServerPrice.fromJson(answer),
+      fetch: (_, _, _) async => QoshniServerPrice.fromJson(answer),
     );
     await controller.load([_line], QoshniCheckoutFulfillmentType.delivery);
     await tester.pumpWidget(

@@ -1,3 +1,5 @@
+import 'package:qoshni/features/checkout/domain/qoshni_checkout_fulfillment_type.dart';
+import 'package:qoshni/features/location/domain/address_parts.dart';
 import 'package:qoshni/features/orders/domain/order_fulfillment.dart';
 
 /// Server status of a consumer order, as the owner inbox sees it.
@@ -65,6 +67,10 @@ class BusinessOrder {
     this.discountMinor = 0,
     this.deliveryFeeMinor = 0,
     this.fulfillment = OrderFulfillment.notStarted,
+    this.type = QoshniCheckoutFulfillmentType.pickup,
+    this.deliveryAddress,
+    this.deliveryDistanceM,
+    this.isPaid = false,
   });
 
   factory BusinessOrder.fromJson(Map<String, dynamic> json) {
@@ -73,6 +79,13 @@ class BusinessOrder {
       orderId: json['order_id'] as String? ?? '',
       status: BusinessOrderStatus.fromWire(json['status']),
       fulfillment: OrderFulfillment.fromWire(json['fulfillment_status']),
+      type: QoshniCheckoutFulfillmentTypeCodec.tryParse(
+            json['fulfillment_type'] as String?,
+          ) ??
+          QoshniCheckoutFulfillmentType.pickup,
+      deliveryAddress: OrderDeliveryAddress.tryParse(json['delivery_address']),
+      deliveryDistanceM: (json['delivery_distance_m'] as num?)?.toInt(),
+      isPaid: json['payment_status'] == 'paid',
       discountMinor: (json['discount_minor'] as num?)?.toInt() ?? 0,
       deliveryFeeMinor: (json['delivery_fee_minor'] as num?)?.toInt() ?? 0,
       totalMinor: (json['total_minor'] as num?)?.toInt() ?? 0,
@@ -93,6 +106,13 @@ class BusinessOrder {
   final String orderId;
   final BusinessOrderStatus status;
   final OrderFulfillment fulfillment;
+  final QoshniCheckoutFulfillmentType type;
+
+  /// Null for pickup, and once the order no longer needs it.
+  final OrderDeliveryAddress? deliveryAddress;
+  final int? deliveryDistanceM;
+  final bool isPaid;
+
   /// Already taken off [totalMinor].
   final int discountMinor;
   final int deliveryFeeMinor;
@@ -107,6 +127,35 @@ class BusinessOrder {
   /// An accepted order the shop can say is waiting for pickup.
   bool get canMarkReady =>
       status == BusinessOrderStatus.accepted && fulfillment.canMarkReady;
+
+  /// An accepted order the shop can say is on its way to the buyer.
+  bool get canSendOut =>
+      type.needsAddress &&
+      status == BusinessOrderStatus.accepted &&
+      fulfillment.canSendOut;
+
+  bool get canTakeCash => status == BusinessOrderStatus.accepted && !isPaid;
+
+  /// This order after a decision; the server's answer carries only the states.
+  BusinessOrder afterUpdate(BusinessOrder updated) => BusinessOrder(
+        orderId: orderId,
+        status: updated.status,
+        fulfillment: updated.fulfillment,
+        isPaid: updated.isPaid,
+        totalMinor: updated.totalMinor,
+        currencyCode: updated.currencyCode,
+        createdAt: createdAt,
+        lines: updated.lines.isEmpty ? lines : updated.lines,
+        branchName: branchName,
+        discountMinor: discountMinor,
+        deliveryFeeMinor: deliveryFeeMinor,
+        type: type,
+        deliveryAddress: updated.status == BusinessOrderStatus.accepted &&
+                updated.fulfillment != OrderFulfillment.fulfilled
+            ? deliveryAddress
+            : null,
+        deliveryDistanceM: deliveryDistanceM,
+      );
 
   /// An accepted order the shop can say was handed to the buyer.
   bool get canHandOver =>

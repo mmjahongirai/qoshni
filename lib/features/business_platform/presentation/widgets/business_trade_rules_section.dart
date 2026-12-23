@@ -15,9 +15,9 @@ String tradeAmountLabel(AppLocalizations l10n, int amountMinor) =>
     );
 
 /// Whole so'm typed by a person: spaces are fine, anything else is not.
-int? parseTradeAmount(String text, {int min = 1}) {
+int? parseTradeAmount(String text, {int min = 1, int max = tradeAmountMax}) {
   final value = int.tryParse(text.replaceAll(RegExp(r'\s'), ''));
-  return value != null && value >= min && value <= tradeAmountMax ? value : null;
+  return value != null && value >= min && value <= max ? value : null;
 }
 
 /// Minimum order, delivery and discounts of the linked business.
@@ -64,16 +64,28 @@ class _BusinessTradeRulesSectionState extends State<BusinessTradeRulesSection> {
     if (fee == null) {
       return l10n.tradeRulesDeliveryOff;
     }
-    if (fee == 0) {
-      return l10n.tradeRulesDeliveryFree;
-    }
-    final amount = tradeAmountLabel(l10n, fee);
-    return freeOver == null
-        ? amount
-        : l10n.tradeRulesDeliveryFreeOver(
-            amount,
-            tradeAmountLabel(l10n, freeOver),
-          );
+    final perKm = _rules.delivery.perKmMinor;
+    final radius = _rules.delivery.radiusM;
+    final amount = perKm != null
+        ? l10n.tradeRulesDeliveryPerKm(
+            tradeAmountLabel(l10n, fee),
+            tradeAmountLabel(l10n, perKm),
+          )
+        : fee == 0
+            ? l10n.tradeRulesDeliveryFree
+            : tradeAmountLabel(l10n, fee);
+    return [
+      freeOver == null || (fee == 0 && perKm == null)
+          ? amount
+          : l10n.tradeRulesDeliveryFreeOver(
+              amount,
+              tradeAmountLabel(l10n, freeOver),
+            ),
+      if (radius != null)
+        l10n.tradeRulesDeliveryRadius(
+          NumberFormat('0.#', l10n.localeName).format(radius / 1000),
+        ),
+    ].join(' · ');
   }
 
   Future<void> _edit(Widget dialog) async {
@@ -284,6 +296,18 @@ class _DeliveryDialogState extends State<_DeliveryDialog> {
   late final TextEditingController _freeOver = TextEditingController(
     text: widget.controller.delivery.freeOverMinor?.toString() ?? '',
   );
+  late bool _byDistance = widget.controller.delivery.perKmMinor != null;
+  late final TextEditingController _perKm = TextEditingController(
+    text: widget.controller.delivery.perKmMinor?.toString() ?? '',
+  );
+  late final TextEditingController _radius = TextEditingController(
+    text: switch (widget.controller.delivery.radiusM) {
+      final metres? => (metres / 1000).ceil().toString(),
+      null => '',
+    },
+  );
+  String? _perKmError;
+  String? _radiusError;
   String? _feeError;
   String? _freeOverError;
   String? _saveError;
@@ -293,6 +317,8 @@ class _DeliveryDialogState extends State<_DeliveryDialog> {
   void dispose() {
     _fee.dispose();
     _freeOver.dispose();
+    _perKm.dispose();
+    _radius.dispose();
     super.dispose();
   }
 
@@ -300,6 +326,11 @@ class _DeliveryDialogState extends State<_DeliveryDialog> {
     final l10n = AppLocalizations.of(context);
     final fee = parseTradeAmount(_fee.text, min: 0);
     final freeOver = parseTradeAmount(_freeOver.text);
+    final perKm = parseTradeAmount(_perKm.text, max: deliveryPerKmMax);
+    final radius = parseTradeAmount(_radius.text, max: deliveryRadiusKmMax);
+    // The fee by distance needs a limit; a flat fee may do without one.
+    final radiusMissing =
+        radius == null && (_byDistance || _radius.text.trim().isNotEmpty);
     setState(() {
       _saveError = null;
       _feeError = _delivers && fee == null ? l10n.tradeRulesAmountInvalid : null;
@@ -307,14 +338,28 @@ class _DeliveryDialogState extends State<_DeliveryDialog> {
           _delivers && _freeOver.text.trim().isNotEmpty && freeOver == null
               ? l10n.tradeRulesAmountInvalid
               : null;
+      _perKmError = _delivers && _byDistance && perKm == null
+          ? l10n.tradeRulesAmountInvalid
+          : null;
+      _radiusError = _delivers && radiusMissing
+          ? l10n.tradeRulesRadiusInvalid(deliveryRadiusKmMax)
+          : null;
     });
-    if (_feeError != null || _freeOverError != null) {
+    if (_feeError != null ||
+        _freeOverError != null ||
+        _perKmError != null ||
+        _radiusError != null) {
       return;
     }
     setState(() => _busy = true);
     final saved = await widget.controller.saveDelivery(
       _delivers
-          ? DeliverySettings(feeMinor: fee, freeOverMinor: freeOver)
+          ? DeliverySettings(
+              feeMinor: fee,
+              freeOverMinor: freeOver,
+              perKmMinor: _byDistance ? perKm : null,
+              radiusM: radius == null ? null : radius * 1000,
+            )
           : const DeliverySettings(),
     );
     if (!mounted) {
@@ -326,7 +371,10 @@ class _DeliveryDialogState extends State<_DeliveryDialog> {
     }
     setState(() {
       _busy = false;
-      _saveError = l10n.tradeRulesSaveFailed;
+      _saveError = widget.controller.failure?.serverCode ==
+              'branch_location_required'
+          ? l10n.tradeRulesBranchPointNeeded
+          : l10n.tradeRulesSaveFailed;
     });
   }
 
@@ -378,9 +426,37 @@ class _DeliveryDialogState extends State<_DeliveryDialog> {
               _amountField(
                 'trade-delivery-fee',
                 _fee,
-                l10n.tradeRulesDeliveryFee,
+                _byDistance
+                    ? l10n.tradeRulesDeliveryStartFee
+                    : l10n.tradeRulesDeliveryFee,
                 l10n.tradeRulesDeliveryFeeHelp,
                 _feeError,
+              ),
+              SwitchListTile(
+                key: const ValueKey('trade-delivery-by-distance'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.tradeRulesDeliveryByDistance),
+                value: _byDistance,
+                onChanged: _busy
+                    ? null
+                    : (value) => setState(() => _byDistance = value),
+              ),
+              if (_byDistance)
+                _amountField(
+                  'trade-delivery-per-km',
+                  _perKm,
+                  l10n.tradeRulesPerKm,
+                  l10n.tradeRulesPerKmHelp,
+                  _perKmError,
+                ),
+              _amountField(
+                'trade-delivery-radius',
+                _radius,
+                l10n.tradeRulesRadius,
+                _byDistance
+                    ? l10n.tradeRulesRadiusHelpDistance
+                    : l10n.tradeRulesRadiusHelp,
+                _radiusError,
               ),
               _amountField(
                 'trade-delivery-free-over',

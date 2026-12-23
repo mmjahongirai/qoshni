@@ -21,11 +21,19 @@ abstract class BusinessOrderRepository {
     required String orderId,
   });
 
-  /// Move an accepted order to [step] (only `ready` or `fulfilled`).
+  /// Move an accepted order to [step] (`ready`, `out_for_delivery` or
+  /// `fulfilled`).
   Future<BusinessOrder> updateFulfillment({
     required String accessToken,
     required String applicationId,
     required String orderId,
     required OrderFulfillment step,
+  });
+
+  /// Record that the shop got the buyer's cash.
+  Future<BusinessOrder> collectCash({
+    required String accessToken,
+    required String applicationId,
+    required String orderId,
   });
 }

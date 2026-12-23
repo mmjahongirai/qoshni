@@ -3,6 +3,7 @@ import 'package:qoshni/core/config/app_config.dart';
 import 'package:qoshni/features/auth/presentation/auth_controller.dart';
 import 'package:qoshni/features/location/data/in_memory_qoshni_saved_place_repository.dart';
 import 'package:qoshni/features/location/data/remote_qoshni_saved_place_repository.dart';
+import 'package:qoshni/features/location/domain/address_parts.dart';
 import 'package:qoshni/features/location/domain/qoshni_geo_coordinates.dart';
 import 'package:qoshni/features/location/domain/qoshni_geocoding_suggestion.dart';
 import 'package:qoshni/features/location/domain/qoshni_saved_place.dart';
@@ -35,6 +36,23 @@ class QoshniSavedPlacesController extends ChangeNotifier {
   String? lastErrorMessage;
 
   QoshniSavedPlaceRepository? _repository;
+  String? _repositoryOwner;
+  String? _selectedId;
+
+  /// The address for the next delivery: the chosen one, else the newest.
+  QoshniSavedPlace? get selected {
+    for (final place in places) {
+      if (place.id == _selectedId) {
+        return place;
+      }
+    }
+    return places.isEmpty ? null : places.first;
+  }
+
+  void select(String placeId) {
+    _selectedId = placeId;
+    notifyListeners();
+  }
 
   bool get canUseRemote =>
       _config.apiConfigured &&
@@ -75,6 +93,40 @@ class QoshniSavedPlacesController extends ChangeNotifier {
     return created;
   }
 
+  /// Adds an address, or changes [placeId], and chooses it. False on failure.
+  Future<bool> saveAddress({
+    String? placeId,
+    required String label,
+    required QoshniGeoCoordinates coordinates,
+    required AddressParts address,
+  }) async {
+    try {
+      final repo = _repositoryForSession();
+      final saved = placeId == null
+          ? await repo.create(
+              label: label,
+              coordinates: coordinates,
+              address: address,
+            )
+          : await repo.update(
+              placeId: placeId,
+              label: label,
+              coordinates: coordinates,
+              address: address,
+            );
+      places = [
+        saved,
+        for (final place in places)
+          if (place.id != saved.id) place,
+      ];
+      _selectedId = saved.id;
+      notifyListeners();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> deletePlace(String placeId) async {
     final repo = _repositoryForSession();
     await repo.delete(placeId: placeId);
@@ -83,11 +135,18 @@ class QoshniSavedPlacesController extends ChangeNotifier {
   }
 
   QoshniSavedPlaceRepository _repositoryForSession() {
-    final cached = _repository;
     final userId = _authController.userId;
-    if (cached != null) {
+    // Places belong to one account: never show them after a change of user.
+    final owner = canUseRemote ? userId : null;
+    final cached = _repository;
+    if (cached != null && _repositoryOwner == owner) {
       return cached;
     }
+    if (cached != null) {
+      places = const [];
+      _selectedId = null;
+    }
+    _repositoryOwner = owner;
     if (canUseRemote && userId != null) {
       _repository = RemoteQoshniSavedPlaceRepository(
         apiClient: _apiClient,
@@ -102,10 +161,4 @@ class QoshniSavedPlacesController extends ChangeNotifier {
     return _repository!;
   }
 
-  void resetSessionRepository() {
-    _repository = null;
-    places = const [];
-    phase = QoshniSavedPlacesPhase.idle;
-    notifyListeners();
-  }
 }

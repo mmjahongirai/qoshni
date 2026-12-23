@@ -11,6 +11,8 @@ import 'package:qoshni/features/home/presentation/cart/cart_currency_format.dart
 import 'package:qoshni/features/home/presentation/orders/demo_order_date_format.dart';
 import 'package:qoshni/features/orders/application/buyer_order_controller.dart';
 import 'package:qoshni/features/orders/domain/buyer_order.dart';
+import 'package:qoshni/features/checkout/domain/qoshni_checkout_fulfillment_type.dart';
+import 'package:qoshni/features/location/presentation/address_text.dart';
 import 'package:qoshni/features/orders/domain/order_fulfillment.dart';
 import 'package:qoshni/routing/route_paths.dart';
 
@@ -188,7 +190,11 @@ String myOrderDisplayLabel(AppLocalizations l10n, BuyerOrder order) {
   if (order.status == BuyerOrderStatus.accepted) {
     switch (order.fulfillment) {
       case OrderFulfillment.ready:
-        return l10n.myOrdersStatusReady;
+        return order.type.needsAddress
+            ? l10n.myOrdersStatusPacked
+            : l10n.myOrdersStatusReady;
+      case OrderFulfillment.outForDelivery:
+        return l10n.myOrdersStatusOut;
       case OrderFulfillment.fulfilled:
         return l10n.myOrdersStatusFulfilled;
       case OrderFulfillment.notStarted ||
@@ -255,6 +261,20 @@ class _OrderCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.xxs),
             Text(
               [branch, order.branchAddress].whereType<String>().join(' · '),
+              style: textTheme.bodyMedium,
+            ),
+          ],
+          if (order.deliveryAddress case final address?) ...[
+            const SizedBox(height: AppSpacing.xxs),
+            Text(
+              [
+                l10n.checkoutFulfillmentDelivery,
+                ?addressText(
+                  l10n,
+                  address.parts,
+                  description: address.description,
+                ),
+              ].join(': '),
               style: textTheme.bodyMedium,
             ),
           ],

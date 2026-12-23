@@ -1,3 +1,24 @@
+/// Why the server cannot bring the order to the buyer.
+enum QoshniDeliveryProblem {
+  unavailable('delivery_unavailable'),
+  addressRequired('address_required'),
+  branchRequired('branch_required'),
+  outOfArea('out_of_delivery_area');
+
+  const QoshniDeliveryProblem(this.wire);
+
+  final String wire;
+
+  static QoshniDeliveryProblem? fromWire(Object? value) {
+    for (final problem in values) {
+      if (problem.wire == value) {
+        return problem;
+      }
+    }
+    return null;
+  }
+}
+
 /// What the server charges for the cart, in whole so'm.
 class QoshniServerPrice {
   const QoshniServerPrice({
@@ -5,7 +26,7 @@ class QoshniServerPrice {
     required this.discountMinor,
     required this.totalMinor,
     this.deliveryFeeMinor = 0,
-    this.deliveryAvailable = true,
+    this.deliveryProblem,
     this.minimumOrderMinor,
     this.meetsMinimum = true,
   });
@@ -17,7 +38,10 @@ class QoshniServerPrice {
       discountMinor: (json['discount_minor'] as num?)?.toInt() ?? 0,
       totalMinor: total,
       deliveryFeeMinor: (json['delivery_fee_minor'] as num?)?.toInt() ?? 0,
-      deliveryAvailable: json['delivery_available'] as bool? ?? true,
+      deliveryProblem: json['delivery_available'] == false
+          ? QoshniDeliveryProblem.fromWire(json['delivery_problem']) ??
+              QoshniDeliveryProblem.unavailable
+          : null,
       minimumOrderMinor: (json['minimum_order_minor'] as num?)?.toInt(),
       meetsMinimum: json['meets_minimum'] as bool? ?? true,
     );
@@ -28,8 +52,9 @@ class QoshniServerPrice {
   final int totalMinor;
   final int deliveryFeeMinor;
 
-  /// False when delivery was chosen and the shop does not deliver.
-  final bool deliveryAvailable;
+  /// Set when the order was to be brought to the buyer and cannot be.
+  final QoshniDeliveryProblem? deliveryProblem;
+  bool get deliveryAvailable => deliveryProblem == null;
 
   /// Smallest order the shop takes, before discounts; null means any.
   final int? minimumOrderMinor;

@@ -827,7 +827,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkoutServerOrderUnavailableBody =>
-      'Price and stock come from the server catalog. Only “Namuna” sample businesses exist for now; payment and delivery are not connected yet.';
+      'Price and stock come from the server catalog. Only “Namuna” sample businesses exist for now; online payment is not connected yet.';
 
   @override
   String get checkoutServerOrderTryAction => 'Place order on server';
@@ -7402,4 +7402,213 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get businessLiveCatalogPhotoUnavailable =>
       'Photos cannot be saved right now. Try again later.';
+
+  @override
+  String get mapPointLabel => 'Point on the map';
+
+  @override
+  String get mapPointHelp =>
+      'Use the button below, or paste coordinates copied from a map app.';
+
+  @override
+  String get mapPointRequired => 'A point on the map is needed';
+
+  @override
+  String get mapPointInvalid => 'For example: 41.311081, 69.240562';
+
+  @override
+  String get mapPointUseDevice => 'Use my current location';
+
+  @override
+  String get mapPointDeviceFailed =>
+      'Your location could not be read. Allow it in the browser or phone, or type the coordinates.';
+
+  @override
+  String get addressNewTitle => 'Add an address';
+
+  @override
+  String get addressEditTitle => 'Edit address';
+
+  @override
+  String get addressLabel => 'Name of the address';
+
+  @override
+  String get addressDefaultLabel => 'Home';
+
+  @override
+  String get addressRegion => 'Region or city';
+
+  @override
+  String get addressDistrict => 'District';
+
+  @override
+  String get addressMahalla => 'Neighbourhood';
+
+  @override
+  String get addressStreet => 'Street';
+
+  @override
+  String get addressHouse => 'House';
+
+  @override
+  String get addressEntrance => 'Entrance';
+
+  @override
+  String get addressFloor => 'Floor';
+
+  @override
+  String get addressApartment => 'Apartment';
+
+  @override
+  String get addressLandmark => 'Landmark';
+
+  @override
+  String get addressContactPhone => 'Phone to call';
+
+  @override
+  String get addressContactPhoneHelp =>
+      'The shop will call this number about the delivery.';
+
+  @override
+  String get addressContactPhoneInvalid => 'Enter a phone number';
+
+  @override
+  String get addressStreetOrLandmark => 'Enter a street or a landmark';
+
+  @override
+  String get addressSaveFailed => 'The change was not saved. Try again.';
+
+  @override
+  String addressEntranceValue(String value) {
+    return 'entrance $value';
+  }
+
+  @override
+  String addressFloorValue(String value) {
+    return 'floor $value';
+  }
+
+  @override
+  String addressApartmentValue(String value) {
+    return 'apt. $value';
+  }
+
+  @override
+  String addressLandmarkValue(String value) {
+    return 'Landmark: $value';
+  }
+
+  @override
+  String get checkoutAddressTitle => 'Where to deliver';
+
+  @override
+  String get checkoutAddressSignIn => 'Sign in to choose an address.';
+
+  @override
+  String get checkoutAddressLoadFailed => 'Your addresses were not loaded.';
+
+  @override
+  String get checkoutAddressRequired => 'Add or choose a delivery address.';
+
+  @override
+  String get checkoutOutOfDeliveryArea =>
+      'The shop does not deliver this far. Choose another address or pickup.';
+
+  @override
+  String get checkoutTooManyOpenOrders =>
+      'Wait until your open orders are finished. After you receive your first order there is no limit.';
+
+  @override
+  String get checkoutPaymentCash =>
+      'Payment: cash to the shop when you get the order.';
+
+  @override
+  String get myOrdersStatusPacked => 'Ready — it will leave soon';
+
+  @override
+  String get myOrdersStatusOut => 'On its way';
+
+  @override
+  String get accountNotificationOrderOut => 'Your order is on its way';
+
+  @override
+  String get businessOrdersStatusPacked => 'Ready, not sent yet';
+
+  @override
+  String get businessOrdersStatusOut => 'On its way';
+
+  @override
+  String get businessOrdersMarkOut => 'Sent out';
+
+  @override
+  String get businessOrdersPaid => 'Money received';
+
+  @override
+  String get businessOrdersTakeCash => 'Cash received';
+
+  @override
+  String businessOrdersPhone(String phone) {
+    return 'Phone: $phone';
+  }
+
+  @override
+  String businessOrdersPoint(String point) {
+    return 'On the map: $point';
+  }
+
+  @override
+  String businessOrdersDistance(String km) {
+    return 'Distance: $km km (straight line)';
+  }
+
+  @override
+  String tradeRulesDeliveryPerKm(String fee, String perKm) {
+    return '$fee + $perKm per km';
+  }
+
+  @override
+  String tradeRulesDeliveryRadius(String km) {
+    return 'up to $km km';
+  }
+
+  @override
+  String get tradeRulesDeliveryStartFee => 'Starting fee, so‘m';
+
+  @override
+  String get tradeRulesDeliveryByDistance => 'The fee grows with distance';
+
+  @override
+  String get tradeRulesPerKm => 'For each km, so‘m';
+
+  @override
+  String get tradeRulesPerKmHelp =>
+      'Measured in a straight line from the branch and rounded up to a whole km.';
+
+  @override
+  String get tradeRulesRadius => 'Furthest distance, km';
+
+  @override
+  String get tradeRulesRadiusHelp => 'Leave empty for no limit.';
+
+  @override
+  String get tradeRulesRadiusHelpDistance =>
+      'Orders from further away are not taken.';
+
+  @override
+  String tradeRulesRadiusInvalid(int max) {
+    return 'Enter a whole number from 1 to $max';
+  }
+
+  @override
+  String get tradeRulesBranchPointNeeded =>
+      'First set a point on the map for every branch.';
+
+  @override
+  String get addressDelete => 'Delete';
+
+  @override
+  String get addressDeleteQuestion => 'Delete this address?';
+
+  @override
+  String get addressDeleteKeep => 'Keep';
 }

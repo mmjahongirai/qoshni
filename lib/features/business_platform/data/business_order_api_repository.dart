@@ -79,6 +79,20 @@ class BusinessOrderApiRepository implements BusinessOrderRepository {
     return BusinessOrder.fromJson(data);
   }
 
+  @override
+  Future<BusinessOrder> collectCash({
+    required String accessToken,
+    required String applicationId,
+    required String orderId,
+  }) async {
+    final data = await _send(
+      accessToken: accessToken,
+      method: 'POST',
+      path: '${_orders(applicationId)}/$orderId/cash-collected',
+    );
+    return BusinessOrder.fromJson(data);
+  }
+
   Future<Map<String, dynamic>> _send({
     required String accessToken,
     required String method,

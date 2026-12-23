@@ -6,6 +6,7 @@ enum AccountNotificationKind {
   orderRejected('order_rejected'),
   orderExpired('order_expired'),
   orderReady('order_ready'),
+  orderOutForDelivery('order_out_for_delivery'),
   orderFulfilled('order_fulfilled'),
   unknown('');
 

@@ -139,6 +139,8 @@ String accountNotificationTitle(
       AccountNotificationKind.orderExpired =>
         l10n.accountNotificationOrderExpired,
       AccountNotificationKind.orderReady => l10n.accountNotificationOrderReady,
+      AccountNotificationKind.orderOutForDelivery =>
+        l10n.accountNotificationOrderOut,
       AccountNotificationKind.orderFulfilled =>
         l10n.accountNotificationOrderFulfilled,
       AccountNotificationKind.unknown => l10n.accountNotificationOrderUpdated,
