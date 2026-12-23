@@ -1,5 +1,6 @@
 import 'package:qoshni/features/checkout/data/order_placement_dtos.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_server_checkout_quote.dart';
+import 'package:qoshni/features/checkout/domain/qoshni_server_price.dart';
 
 class CheckoutQuoteIssueRequestDto {
   const CheckoutQuoteIssueRequestDto({
@@ -27,6 +28,7 @@ class CheckoutQuoteIssueResponseDto {
     required this.expiresAt,
     required this.currencyCode,
     required this.totalMinor,
+    this.price,
   });
 
   factory CheckoutQuoteIssueResponseDto.fromJson(Map<String, dynamic> json) {
@@ -36,6 +38,7 @@ class CheckoutQuoteIssueResponseDto {
       expiresAt: DateTime.parse(json['expires_at'] as String),
       currencyCode: json['currency_code']?.toString() ?? '',
       totalMinor: (json['total_minor'] as num?)?.toInt() ?? 0,
+      price: json['total_minor'] is num ? QoshniServerPrice.fromJson(json) : null,
     );
   }
 
@@ -44,11 +47,13 @@ class CheckoutQuoteIssueResponseDto {
   final DateTime expiresAt;
   final String currencyCode;
   final int totalMinor;
+  final QoshniServerPrice? price;
 
   QoshniServerCheckoutQuote toServerCheckoutQuote() {
     return QoshniServerCheckoutQuote(
       quoteId: quoteId,
       pricingRevision: pricingRevision,
+      price: price,
     );
   }
 }

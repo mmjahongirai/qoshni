@@ -134,6 +134,11 @@ import 'package:qoshni/features/business_platform/presentation/business_owner_pr
 import 'package:qoshni/features/business_platform/presentation/business_profile_controller.dart';
 import 'package:qoshni/features/checkout/application/qoshni_cart_service.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_branch_controller.dart';
+import 'package:qoshni/features/checkout/application/qoshni_checkout_price_controller.dart';
+import 'package:qoshni/features/checkout/data/checkout_price_api.dart';
+import 'package:qoshni/features/business_platform/application/business_trade_rules_controller.dart';
+import 'package:qoshni/features/business_platform/data/trade_rules_api_repository.dart';
+import 'package:qoshni/features/business_platform/domain/trade_rules/trade_rules.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_controller.dart';
 import 'package:qoshni/features/checkout/data/branch_availability_api.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_pricing_service.dart';
@@ -259,6 +264,15 @@ Future<void> configureDependencies(AppConfig config) async {
     ..registerLazySingleton<QoshniCheckoutBranchController>(
       () => QoshniCheckoutBranchController(
         fetch: BranchAvailabilityApi(
+          appConfig: getIt<AppConfig>(),
+          apiClient: getIt<ApiClient>(),
+          accessTokenProvider: () async => getIt<AuthController>().accessToken,
+        ).fetch,
+      ),
+    )
+    ..registerLazySingleton<QoshniCheckoutPriceController>(
+      () => QoshniCheckoutPriceController(
+        fetch: CheckoutPriceApi(
           appConfig: getIt<AppConfig>(),
           apiClient: getIt<ApiClient>(),
           accessTokenProvider: () async => getIt<AuthController>().accessToken,
@@ -916,6 +930,16 @@ Future<void> configureDependencies(AppConfig config) async {
       () => BusinessLiveStaffController(
         branches: getIt<BusinessLiveBranchesController>(),
         repository: getIt<LiveStaffRepository>(),
+      ),
+    )
+    ..registerLazySingleton<TradeRulesRepository>(
+      () => TradeRulesApiRepository(apiClient: getIt<ApiClient>()),
+    )
+    ..registerLazySingleton<BusinessTradeRulesController>(
+      () => BusinessTradeRulesController(
+        branches: getIt<BusinessLiveBranchesController>(),
+        repository: getIt<TradeRulesRepository>(),
+        loadItems: getIt<BusinessCatalogIntegrationController>().listItems,
       ),
     )
     ..registerLazySingleton<StaffInvitationsController>(

@@ -55,7 +55,8 @@ def _orm_checks(table: str) -> set[str]:
 
 
 def test_upgrade_matches_the_models(alembic_config: Config, engine: Engine) -> None:
-    command.upgrade(alembic_config, _REVISION)
+    # The models describe the latest revision, so later changes are included.
+    command.upgrade(alembic_config, "head")
     inspector = inspect(engine)
 
     assert _TABLES <= set(inspector.get_table_names())

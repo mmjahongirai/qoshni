@@ -62,6 +62,7 @@ class BuyerOrder {
     this.businessName,
     this.branchName,
     this.branchAddress,
+    this.discountMinor = 0,
     this.fulfillment = OrderFulfillment.notStarted,
   });
 
@@ -71,6 +72,7 @@ class BuyerOrder {
       orderId: json['order_id'] as String? ?? '',
       status: BuyerOrderStatus.fromWire(json['status']),
       fulfillment: OrderFulfillment.fromWire(json['fulfillment_status']),
+      discountMinor: (json['discount_minor'] as num?)?.toInt() ?? 0,
       totalMinor: (json['total_minor'] as num?)?.toInt() ?? 0,
       currencyCode: json['currency_code'] as String? ?? 'UZS',
       businessName: json['business_display_name'] as String?,
@@ -91,6 +93,8 @@ class BuyerOrder {
   final String orderId;
   final BuyerOrderStatus status;
   final OrderFulfillment fulfillment;
+  /// Already taken off [totalMinor].
+  final int discountMinor;
   final int totalMinor;
   final String currencyCode;
   final String? businessName;

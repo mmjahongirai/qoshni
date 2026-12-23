@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -14,6 +15,7 @@ from app.api.schemas.checkout_preparation import (
 )
 from app.domain.checkout_limits import CHECKOUT_CURRENCY_UZS
 from app.services.checkout.catalog_authority import ConsumerCatalogAuthority
+from app.services.checkout.order_charges import OrderCharges
 
 
 class CheckoutPreparationErrorCode(StrEnum):
@@ -81,6 +83,7 @@ def prepare_checkout_pricing(
 def prepare_checkout_with_catalog(
     payload: CheckoutPrepareRequest,
     catalog: ConsumerCatalogAuthority,
+    charges_for: Callable[[list[CheckoutPreparedLineView]], OrderCharges] | None = None,
 ) -> CheckoutPrepareSuccessResponse | CheckoutPreparationError:
     """Price every line from the catalog; ``client_submitted_total_minor`` is never used."""
     if not catalog.is_operational():
@@ -118,15 +121,18 @@ def prepare_checkout_with_catalog(
         )
 
     subtotal = sum(line.line_subtotal_minor for line in priced)
+    charges = OrderCharges() if charges_for is None else charges_for(priced)
     return CheckoutPrepareSuccessResponse(
         session_correlation_id=new_checkout_correlation_id(),
         quoted_at=datetime.now(UTC),
         currency_code=CHECKOUT_CURRENCY_UZS,
         subtotal_minor=subtotal,
-        discount_minor=0,
+        discount_minor=charges.discount_minor,
         delivery_fee_minor=0,
         tax_minor=0,
-        total_minor=subtotal,
+        total_minor=subtotal - charges.discount_minor,
+        minimum_order_minor=charges.minimum_order_minor,
+        meets_minimum=charges.meets_minimum,
         lines=priced,
         cart_revision=payload.cart_revision,
         is_demo_pricing=False,

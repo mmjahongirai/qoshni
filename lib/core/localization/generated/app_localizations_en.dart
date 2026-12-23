@@ -7167,4 +7167,154 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get checkoutBranchUnavailable =>
       'This branch no longer takes orders. Choose another one.';
+
+  @override
+  String get tradeRulesTitle => 'Selling rules';
+
+  @override
+  String get tradeRulesRefresh => 'Refresh';
+
+  @override
+  String get tradeRulesLoadFailed =>
+      'Selling rules did not load. Try refreshing.';
+
+  @override
+  String tradeRulesAmount(String amount) {
+    return '$amount so‘m';
+  }
+
+  @override
+  String get tradeRulesMinimumTitle => 'Minimum order amount';
+
+  @override
+  String get tradeRulesMinimumNone => 'No minimum';
+
+  @override
+  String get tradeRulesMinimumHelp =>
+      'Counted before discounts. Leave empty for no minimum.';
+
+  @override
+  String get tradeRulesDiscounts => 'Discounts';
+
+  @override
+  String get tradeRulesNoDiscounts => 'No discounts yet.';
+
+  @override
+  String get tradeRulesAddDiscount => 'Add discount';
+
+  @override
+  String get tradeRulesAllItems => 'All products and services';
+
+  @override
+  String get tradeRulesStateEnded => 'Ended';
+
+  @override
+  String get tradeRulesStateNoEnd => 'No end date';
+
+  @override
+  String tradeRulesStateFrom(String date) {
+    return 'Starts $date';
+  }
+
+  @override
+  String tradeRulesStateUntil(String date) {
+    return 'Until $date';
+  }
+
+  @override
+  String get tradeRulesEnd => 'End';
+
+  @override
+  String get tradeRulesEndTitle => 'End this discount?';
+
+  @override
+  String get tradeRulesEndBody =>
+      'New orders are charged without it. An ended discount cannot be turned on again.';
+
+  @override
+  String get tradeRulesEnded => 'Discount ended';
+
+  @override
+  String get tradeRulesSaved => 'Saved';
+
+  @override
+  String get tradeRulesSaveFailed => 'Not saved. Try again.';
+
+  @override
+  String get tradeRulesKindPercent => 'Percent';
+
+  @override
+  String get tradeRulesKindAmount => 'Amount';
+
+  @override
+  String get tradeRulesPercentLabel => 'Discount, %';
+
+  @override
+  String get tradeRulesAmountLabel => 'Amount, so‘m';
+
+  @override
+  String tradeRulesPercentInvalid(int max) {
+    return 'Enter a whole number from 1 to $max';
+  }
+
+  @override
+  String get tradeRulesAmountInvalid =>
+      'Enter a whole number, for example 50 000';
+
+  @override
+  String get tradeRulesAmountAbovePrice =>
+      'The discount must be less than the item price';
+
+  @override
+  String get tradeRulesAppliesTo => 'Applies to';
+
+  @override
+  String get tradeRulesItemsFailed => 'The item list did not load.';
+
+  @override
+  String get tradeRulesAmountWholeOrder => 'Taken once off the whole order.';
+
+  @override
+  String get tradeRulesAmountPerUnit => 'Taken off each unit.';
+
+  @override
+  String get tradeRulesLastDay => 'Last day';
+
+  @override
+  String get tradeRulesClearLastDay => 'Clear the date';
+
+  @override
+  String get tradeRulesNoStacking =>
+      'Discounts do not add up: the buyer gets the best one.';
+
+  @override
+  String get tradeRulesDiscountLimit =>
+      'You have the most discounts allowed. End one first.';
+
+  @override
+  String get checkoutPriceSubtotal => 'Items';
+
+  @override
+  String get checkoutPriceDiscount => 'Discount';
+
+  @override
+  String get checkoutPriceTotal => 'Total to pay';
+
+  @override
+  String checkoutBelowMinimum(String amount) {
+    return 'This shop takes orders from $amount.';
+  }
+
+  @override
+  String get checkoutBelowMinimumShort =>
+      'The order is below the shop’s minimum amount.';
+
+  @override
+  String get checkoutPriceChanged =>
+      'The price was updated. Check the total and send again.';
+
+  @override
+  String orderDiscountLine(String amount) {
+    return 'Discount: −$amount so‘m';
+  }
 }

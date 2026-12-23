@@ -41,6 +41,7 @@ from app.domain.business_profile import (
     BranchStatus,
     BusinessStatus,
 )
+from app.domain.trade_rules import TRADE_AMOUNT_MAX_MINOR
 
 
 def _in_values(column: str, enum_type: type[StrEnum]) -> str:
@@ -63,6 +64,11 @@ class Business(Base):
         CheckConstraint(_in_values("status", BusinessStatus), name="business_status_valid"),
         CheckConstraint("length(trim(display_name)) > 0", name="business_display_name_not_blank"),
         UniqueConstraint("application_id", name="uq_businesses_application_id"),
+        CheckConstraint(
+            "min_order_minor IS NULL OR "
+            f"(min_order_minor >= 1 AND min_order_minor <= {TRADE_AMOUNT_MAX_MINOR})",
+            name="business_min_order_bounds",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
@@ -77,6 +83,8 @@ class Business(Base):
     category: Mapped[str | None] = mapped_column(String(32), nullable=True)
     status: Mapped[str] = mapped_column(String(16), nullable=False)
     logo_ref: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    # Smallest order, before discounts; null means no minimum.
+    min_order_minor: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

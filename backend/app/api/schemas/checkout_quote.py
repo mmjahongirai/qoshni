@@ -19,4 +19,6 @@ class CheckoutQuoteIssueResponse(BaseModel):
     pricing_revision: int
     expires_at: datetime
     currency_code: str
+    subtotal_minor: int
+    discount_minor: int
     total_minor: int

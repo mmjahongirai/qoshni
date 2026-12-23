@@ -14,6 +14,7 @@ from app.db.models.consumer_orders import CheckoutQuote, CheckoutQuoteLine
 from app.domain.checkout_fulfillment import CheckoutFulfillmentType
 from app.domain.checkout_limits import CHECKOUT_CURRENCY_UZS
 from app.services.checkout.catalog_authority import ConsumerCatalogAuthority
+from app.services.checkout.order_charges import order_charges
 from app.services.checkout.order_placement_store import fingerprint_place_order_request
 from app.services.checkout.preparation_service import validate_prepare_request
 
@@ -23,6 +24,7 @@ CHECKOUT_QUOTE_TTL = timedelta(minutes=15)
 class CheckoutQuoteErrorCode(StrEnum):
     VALIDATION_FAILED = "validation_failed"
     AUTHORITATIVE_CATALOG_UNAVAILABLE = "authoritative_catalog_unavailable"
+    BELOW_MINIMUM_ORDER = "below_minimum_order"
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,6 +38,8 @@ class IssuedCheckoutQuote:
     quote_id: uuid.UUID
     pricing_revision: int
     expires_at: datetime
+    subtotal_minor: int
+    discount_minor: int
     total_minor: int
     currency_code: str
 
@@ -120,8 +124,16 @@ def issue_checkout_quote(
             )
         )
 
+    now = datetime.now(UTC)
+    charges = order_charges(session, snapshots, now=now)
+    if not charges.meets_minimum:
+        return CheckoutQuoteError(
+            code=CheckoutQuoteErrorCode.BELOW_MINIMUM_ORDER,
+            message="The order is below the minimum of this business.",
+        )
+    total = subtotal - charges.discount_minor
     quote_id = uuid.uuid4()
-    expires_at = datetime.now(UTC) + CHECKOUT_QUOTE_TTL
+    expires_at = now + CHECKOUT_QUOTE_TTL
     quote = CheckoutQuote(
         id=quote_id,
         buyer_user_id=buyer_user_id,
@@ -129,7 +141,8 @@ def issue_checkout_quote(
         fulfillment_type=fulfillment_type.value,
         currency_code=CHECKOUT_CURRENCY_UZS,
         subtotal_minor=subtotal,
-        total_minor=subtotal,
+        discount_minor=charges.discount_minor,
+        total_minor=total,
         pricing_revision=pricing_revision,
         cart_revision=cart_revision,
         expires_at=expires_at,
@@ -144,7 +157,9 @@ def issue_checkout_quote(
         quote_id=quote_id,
         pricing_revision=pricing_revision,
         expires_at=expires_at,
-        total_minor=subtotal,
+        subtotal_minor=subtotal,
+        discount_minor=charges.discount_minor,
+        total_minor=total,
         currency_code=CHECKOUT_CURRENCY_UZS,
     )
 
@@ -159,6 +174,7 @@ def validate_quote_for_placement(
     fulfillment_type: CheckoutFulfillmentType,
     lines: list[CheckoutCartLineRequest],
     catalog: ConsumerCatalogAuthority | None = None,
+    now: datetime | None = None,
 ) -> CheckoutQuoteError | None:
     quote = session.get(CheckoutQuote, server_quote_id)
     if quote is None or quote.buyer_user_id != buyer_user_id:
@@ -191,7 +207,16 @@ def validate_quote_for_placement(
             message="Checkout quote does not match placement fingerprint.",
         )
     if catalog is not None:
-        return _catalog_drift_error(quote, catalog)
+        drift = _catalog_drift_error(quote, catalog)
+        if drift is not None:
+            return drift
+    # Same lines and unit prices as quoted, so only the discount can differ.
+    charges = order_charges(session, quote.lines, now=now or datetime.now(UTC))
+    if charges.discount_minor != quote.discount_minor:
+        return CheckoutQuoteError(
+            code=CheckoutQuoteErrorCode.VALIDATION_FAILED,
+            message="The discount changed since the quote; request a new quote.",
+        )
     return None
 
 

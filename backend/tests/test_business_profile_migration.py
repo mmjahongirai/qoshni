@@ -45,7 +45,8 @@ def engine(sqlite_url: str) -> Generator[Engine, None, None]:
 def test_upgrade_creates_tables_with_orm_constraint_names(
     alembic_config: Config, engine: Engine
 ) -> None:
-    command.upgrade(alembic_config, _REVISION)
+    # The models describe the latest revision, so later changes are included.
+    command.upgrade(alembic_config, "head")
     inspector = inspect(engine)
 
     assert _TABLES <= set(inspector.get_table_names())

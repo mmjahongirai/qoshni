@@ -57,6 +57,7 @@ def _to_record(order: ConsumerOrder) -> ConsumerOrderRecord:
         fulfillment_status=ConsumerOrderFulfillmentStatus(order.fulfillment_status),
         currency_code=order.currency_code,
         subtotal_minor=order.subtotal_minor,
+        discount_minor=order.discount_minor,
         total_minor=order.total_minor,
         checkout_correlation_id=order.checkout_correlation_id,
         checkout_quote_id=order.checkout_quote_id,
@@ -133,6 +134,7 @@ class SqlAlchemyOrderPlacementStore:
             fulfillment_status=order.fulfillment_status.value,
             currency_code=order.currency_code,
             subtotal_minor=order.subtotal_minor,
+            discount_minor=order.discount_minor,
             total_minor=order.total_minor,
         )
         row.items = [

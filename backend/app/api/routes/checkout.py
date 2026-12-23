@@ -15,6 +15,8 @@ from app.api.schemas.checkout_quote import (
 from app.core.database import get_db
 from app.services.checkout.catalog_authority import ConsumerCatalogAuthority
 from app.services.auth.principal import AuthenticatedPrincipal
+from app.services.auth.time_utils import utc_now
+from app.services.checkout.order_charges import order_charges
 from app.services.checkout.checkout_quote_service import (
     CheckoutQuoteErrorCode,
     issue_checkout_quote,
@@ -43,10 +45,13 @@ router = APIRouter(prefix="/checkout", tags=["checkout"])
 )
 def post_checkout_prepare(
     payload: CheckoutPrepareRequest,
+    session: Session = Depends(get_db),
     _principal: AuthenticatedPrincipal = Depends(get_current_principal),
     catalog: ConsumerCatalogAuthority = Depends(get_consumer_catalog_authority),
 ) -> CheckoutPrepareSuccessResponse | JSONResponse:
-    result = prepare_checkout_with_catalog(payload, catalog)
+    result = prepare_checkout_with_catalog(
+        payload, catalog, lambda lines: order_charges(session, lines, now=utc_now())
+    )
     if isinstance(result, CheckoutPrepareSuccessResponse):
         return result
     if result.code == CheckoutPreparationErrorCode.EMPTY_CART:
@@ -112,5 +117,7 @@ def post_checkout_quote(
         pricing_revision=result.pricing_revision,
         expires_at=result.expires_at,
         currency_code=result.currency_code,
+        subtotal_minor=result.subtotal_minor,
+        discount_minor=result.discount_minor,
         total_minor=result.total_minor,
     )

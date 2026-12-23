@@ -7089,4 +7089,154 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get checkoutBranchUnavailable =>
       'Этот филиал больше не принимает заказы. Выберите другой.';
+
+  @override
+  String get tradeRulesTitle => 'Правила продаж';
+
+  @override
+  String get tradeRulesRefresh => 'Обновить';
+
+  @override
+  String get tradeRulesLoadFailed =>
+      'Правила продаж не загрузились. Попробуйте обновить.';
+
+  @override
+  String tradeRulesAmount(String amount) {
+    return '$amount сум';
+  }
+
+  @override
+  String get tradeRulesMinimumTitle => 'Минимальная сумма заказа';
+
+  @override
+  String get tradeRulesMinimumNone => 'Без ограничений';
+
+  @override
+  String get tradeRulesMinimumHelp =>
+      'Считается по цене до скидки. Оставьте пустым, если минимум не нужен.';
+
+  @override
+  String get tradeRulesDiscounts => 'Скидки';
+
+  @override
+  String get tradeRulesNoDiscounts => 'Скидок пока нет.';
+
+  @override
+  String get tradeRulesAddDiscount => 'Добавить скидку';
+
+  @override
+  String get tradeRulesAllItems => 'Все товары и услуги';
+
+  @override
+  String get tradeRulesStateEnded => 'Завершена';
+
+  @override
+  String get tradeRulesStateNoEnd => 'Без срока';
+
+  @override
+  String tradeRulesStateFrom(String date) {
+    return 'Начнётся $date';
+  }
+
+  @override
+  String tradeRulesStateUntil(String date) {
+    return 'До $date';
+  }
+
+  @override
+  String get tradeRulesEnd => 'Завершить';
+
+  @override
+  String get tradeRulesEndTitle => 'Завершить скидку?';
+
+  @override
+  String get tradeRulesEndBody =>
+      'Новые заказы будут считаться без скидки. Завершённую скидку нельзя включить снова.';
+
+  @override
+  String get tradeRulesEnded => 'Скидка завершена';
+
+  @override
+  String get tradeRulesSaved => 'Сохранено';
+
+  @override
+  String get tradeRulesSaveFailed => 'Не сохранилось. Попробуйте ещё раз.';
+
+  @override
+  String get tradeRulesKindPercent => 'Процент';
+
+  @override
+  String get tradeRulesKindAmount => 'Сумма';
+
+  @override
+  String get tradeRulesPercentLabel => 'Скидка, %';
+
+  @override
+  String get tradeRulesAmountLabel => 'Сумма, сум';
+
+  @override
+  String tradeRulesPercentInvalid(int max) {
+    return 'Введите целое число от 1 до $max';
+  }
+
+  @override
+  String get tradeRulesAmountInvalid => 'Введите целое число, например 50 000';
+
+  @override
+  String get tradeRulesAmountAbovePrice =>
+      'Скидка должна быть меньше цены товара';
+
+  @override
+  String get tradeRulesAppliesTo => 'На что';
+
+  @override
+  String get tradeRulesItemsFailed => 'Список товаров не загрузился.';
+
+  @override
+  String get tradeRulesAmountWholeOrder =>
+      'Вычитается один раз из всего заказа.';
+
+  @override
+  String get tradeRulesAmountPerUnit => 'Вычитается с каждой единицы.';
+
+  @override
+  String get tradeRulesLastDay => 'Последний день';
+
+  @override
+  String get tradeRulesClearLastDay => 'Убрать срок';
+
+  @override
+  String get tradeRulesNoStacking =>
+      'Скидки не суммируются: применяется самая выгодная для покупателя.';
+
+  @override
+  String get tradeRulesDiscountLimit =>
+      'Достигнут предел числа скидок. Сначала завершите одну.';
+
+  @override
+  String get checkoutPriceSubtotal => 'Товары';
+
+  @override
+  String get checkoutPriceDiscount => 'Скидка';
+
+  @override
+  String get checkoutPriceTotal => 'К оплате';
+
+  @override
+  String checkoutBelowMinimum(String amount) {
+    return 'Магазин принимает заказы от $amount.';
+  }
+
+  @override
+  String get checkoutBelowMinimumShort =>
+      'Сумма заказа меньше минимальной суммы магазина.';
+
+  @override
+  String get checkoutPriceChanged =>
+      'Цена обновилась. Проверьте сумму и отправьте снова.';
+
+  @override
+  String orderDiscountLine(String amount) {
+    return 'Скидка: −$amount сум';
+  }
 }

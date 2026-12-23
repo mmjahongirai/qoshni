@@ -10,6 +10,7 @@ enum QoshniOrderPlacementOutcome {
   branchRequired,
   branchUnavailable,
   branchClosed,
+  belowMinimumOrder,
   success,
 }
 

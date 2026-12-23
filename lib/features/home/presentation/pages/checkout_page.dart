@@ -5,6 +5,7 @@ import 'package:qoshni/core/responsive/responsive_layout.dart';
 import 'package:qoshni/di/injection.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_branch_controller.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_controller.dart';
+import 'package:qoshni/features/checkout/application/qoshni_checkout_price_controller.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_quote_service.dart';
 import 'package:qoshni/features/checkout/application/qoshni_order_placement_service.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_order_placement_result.dart';
@@ -23,6 +24,7 @@ import 'package:qoshni/core/widgets/category_icon_badge.dart';
 import 'package:qoshni/core/widgets/demo_content_badge.dart';
 import 'package:qoshni/features/home/presentation/widgets/cart_demo_total_footer.dart';
 import 'package:qoshni/features/home/presentation/widgets/checkout_branch_section.dart';
+import 'package:qoshni/features/home/presentation/widgets/checkout_price_summary.dart';
 import 'package:qoshni/routing/route_paths.dart';
 
 class CheckoutPage extends StatefulWidget {
@@ -57,6 +59,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
       for (final line in session.quote?.lines ?? const [])
         line.businessStableId,
     ]);
+    _loadServerPrice(session);
+  }
+
+  void _loadServerPrice(QoshniCheckoutSession session) {
+    getIt<QoshniCheckoutPriceController>()
+        .load(session.quote?.lines ?? const [], session.fulfillmentType);
   }
 
   @override
@@ -65,6 +73,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
     final cartController = getIt<CartController>();
     final checkoutController = getIt<QoshniCheckoutController>();
     final branchController = getIt<QoshniCheckoutBranchController>();
+    final priceController = getIt<QoshniCheckoutPriceController>();
 
     return Scaffold(
       appBar: AppBar(
@@ -77,6 +86,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
             cartController,
             checkoutController,
             branchController,
+            priceController,
           ]),
           builder: (context, _) {
             return ResponsiveLayout(
@@ -86,6 +96,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 cartController: cartController,
                 checkoutController: checkoutController,
                 branchController: branchController,
+                priceController: priceController,
                 isConfirming: _isConfirming,
                 onPrepare: _prepareCheckout,
                 onConfirm: () => _confirmDemoOrder(context, l10n, cartController, checkoutController),
@@ -99,6 +110,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 cartController: cartController,
                 checkoutController: checkoutController,
                 branchController: branchController,
+                priceController: priceController,
                 isConfirming: _isConfirming,
                 onPrepare: _prepareCheckout,
                 onConfirm: () => _confirmDemoOrder(context, l10n, cartController, checkoutController),
@@ -151,13 +163,29 @@ class _CheckoutPageState extends State<CheckoutPage> {
           l10n.checkoutServerOrderSignInRequired,
         QoshniServerQuoteIssueOutcome.catalogUnavailable =>
           l10n.checkoutServerOrderCatalogUnavailable,
+        QoshniServerQuoteIssueOutcome.belowMinimumOrder =>
+          l10n.checkoutBelowMinimumShort,
         _ => l10n.checkoutPricingErrorBody,
       };
+      if (issueResult.outcome ==
+          QoshniServerQuoteIssueOutcome.belowMinimumOrder) {
+        _loadServerPrice(session);
+      }
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
       return;
     }
     final placement = getIt<QoshniOrderPlacementService>();
     final serverQuote = issueResult.serverQuote!;
+    final quotedPrice = serverQuote.price;
+    if (quotedPrice != null &&
+        !getIt<QoshniCheckoutPriceController>().confirmSeen(quotedPrice)) {
+      // Never order at a price the buyer has not seen.
+      setState(() => _serverPlacementBusy = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.checkoutPriceChanged)),
+      );
+      return;
+    }
     final idempotencyKey =
         'cli-${session.correlationReference}-${serverQuote.quoteId}-${serverQuote.pricingRevision}';
     final result = await placement.tryPlaceServerOrder(
@@ -207,6 +235,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
       QoshniOrderPlacementOutcome.branchUnavailable =>
         l10n.checkoutBranchUnavailable,
       QoshniOrderPlacementOutcome.branchClosed => l10n.checkoutBranchClosed,
+      QoshniOrderPlacementOutcome.belowMinimumOrder =>
+        l10n.checkoutBelowMinimumShort,
+      QoshniOrderPlacementOutcome.staleQuote => l10n.checkoutPriceChanged,
       _ => l10n.checkoutPricingErrorBody,
     };
     if (result.outcome == QoshniOrderPlacementOutcome.branchRequired ||
@@ -216,6 +247,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
       branchController.load([
         for (final line in quote.lines) line.businessStableId,
       ]);
+    }
+    if (result.outcome == QoshniOrderPlacementOutcome.belowMinimumOrder ||
+        result.outcome == QoshniOrderPlacementOutcome.staleQuote) {
+      _loadServerPrice(session);
     }
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
@@ -290,6 +325,7 @@ class _CheckoutBody extends StatelessWidget {
     required this.cartController,
     required this.checkoutController,
     required this.branchController,
+    required this.priceController,
     required this.isConfirming,
     required this.onPrepare,
     required this.onConfirm,
@@ -302,6 +338,7 @@ class _CheckoutBody extends StatelessWidget {
   final CartController cartController;
   final QoshniCheckoutController checkoutController;
   final QoshniCheckoutBranchController branchController;
+  final QoshniCheckoutPriceController priceController;
   final bool isConfirming;
   final VoidCallback onPrepare;
   final VoidCallback onConfirm;
@@ -440,6 +477,7 @@ class _CheckoutBody extends StatelessWidget {
                             height: 1.35,
                           ),
                         ),
+                        CheckoutPriceSummary(controller: priceController),
                         if (checkoutBranchBlocker(l10n, branchController)
                             case final blocker?) ...[
                           const SizedBox(height: AppSpacing.xs),
@@ -457,6 +495,7 @@ class _CheckoutBody extends StatelessWidget {
                           key: const ValueKey('checkout-server-order-send'),
                           onPressed: serverPlacementBusy ||
                                   !branchController.canOrder ||
+                                  !priceController.canOrder ||
                                   session?.status !=
                                       QoshniCheckoutSessionStatus.priced
                               ? null

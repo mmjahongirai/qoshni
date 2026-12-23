@@ -63,6 +63,10 @@ class BusinessProfileErrorCode(StrEnum):
     STAFF_LIMIT_REACHED = "staff_limit_reached"
     STAFF_IS_OWNER = "staff_is_owner"
     INVITATION_NOT_FOUND = "invitation_not_found"
+    CATALOG_ITEM_NOT_FOUND = "catalog_item_not_found"
+    DISCOUNT_NOT_FOUND = "discount_not_found"
+    DISCOUNT_LIMIT_REACHED = "discount_limit_reached"
+    INVALID_DISCOUNT_DATES = "invalid_discount_dates"
 
 
 _HTTP_STATUS = {
@@ -77,6 +81,10 @@ _HTTP_STATUS = {
     BusinessProfileErrorCode.STAFF_LIMIT_REACHED: 409,
     BusinessProfileErrorCode.STAFF_IS_OWNER: 409,
     BusinessProfileErrorCode.INVITATION_NOT_FOUND: 404,
+    BusinessProfileErrorCode.CATALOG_ITEM_NOT_FOUND: 404,
+    BusinessProfileErrorCode.DISCOUNT_NOT_FOUND: 404,
+    BusinessProfileErrorCode.DISCOUNT_LIMIT_REACHED: 409,
+    BusinessProfileErrorCode.INVALID_DISCOUNT_DATES: 422,
 }
 
 
