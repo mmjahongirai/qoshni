@@ -78,6 +78,16 @@ def test_s3_factory_fail_closed_without_credentials(monkeypatch: pytest.MonkeyPa
         create_object_storage(settings)
 
 
+def test_blank_credentials_count_as_missing(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("QOSHNI_OBJECT_STORAGE_PROVIDER", "s3")
+    monkeypatch.setenv("QOSHNI_OBJECT_STORAGE_BUCKET", "docs")
+    monkeypatch.setenv("QOSHNI_OBJECT_STORAGE_REGION", "auto")
+    monkeypatch.setenv("QOSHNI_OBJECT_STORAGE_ACCESS_KEY_ID", "")
+    monkeypatch.setenv("QOSHNI_OBJECT_STORAGE_SECRET_ACCESS_KEY", " ")
+    with pytest.raises(StorageConfigurationError, match="credentials"):
+        create_object_storage(Settings())
+
+
 def test_local_storage_in_production_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("QOSHNI_OBJECT_STORAGE_PROVIDER", "local")
     monkeypatch.setenv("QOSHNI_ENVIRONMENT", "production")
