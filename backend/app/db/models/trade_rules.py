@@ -1,4 +1,4 @@
-"""Discounts a business gives on its own offerings."""
+"""Delivery fee and discounts of a business."""
 
 from __future__ import annotations
 
@@ -14,6 +14,37 @@ from app.domain.trade_rules import (
     DISCOUNT_PERCENT_MAX,
     TRADE_AMOUNT_MAX_MINOR,
 )
+
+
+class BusinessDeliverySettings(Base):
+    """A business without a row does not deliver."""
+
+    __tablename__ = "business_delivery_settings"
+    __table_args__ = (
+        CheckConstraint("mode IN ('off', 'flat')", name="delivery_mode_valid"),
+        CheckConstraint("(mode = 'flat') = (flat_fee_minor IS NOT NULL)", name="delivery_flat_fee"),
+        CheckConstraint(
+            "flat_fee_minor IS NULL OR "
+            f"(flat_fee_minor >= 0 AND flat_fee_minor <= {TRADE_AMOUNT_MAX_MINOR})",
+            name="delivery_flat_fee_bounds",
+        ),
+        CheckConstraint(
+            "free_over_minor IS NULL OR (mode = 'flat' AND free_over_minor >= 1 "
+            f"AND free_over_minor <= {TRADE_AMOUNT_MAX_MINOR})",
+            name="delivery_free_over_bounds",
+        ),
+    )
+
+    business_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("businesses.id", ondelete="CASCADE"), primary_key=True
+    )
+    mode: Mapped[str] = mapped_column(String(16), nullable=False)
+    flat_fee_minor: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Orders of at least this much, before discounts, are delivered free.
+    free_over_minor: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
 
 
 class Discount(Base):

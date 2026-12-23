@@ -1,4 +1,4 @@
-"""Minimum order and discounts of one business."""
+"""Minimum order, delivery fee and discounts of one business."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.api.deps.access import get_current_principal
 from app.api.schemas.business_profile import BusinessProfileErrorResponse
 from app.api.schemas.trade_rules import (
+    DeliverySettingsBody,
     DiscountCreateRequest,
     DiscountListResponse,
     DiscountView,
@@ -57,6 +58,34 @@ def put_order_rules(
 ) -> OrderRulesBody | JSONResponse:
     result = trade_rules.replace_order_rules(
         session, actor_user_id=principal.user_id, business_id=business_id, rules=body
+    )
+    if isinstance(result, BusinessProfileError):
+        return _error(session, result)
+    session.commit()
+    return result
+
+
+@router.get("/delivery-settings", response_model=DeliverySettingsBody, responses=_ERRORS)
+def get_delivery_settings(
+    business_id: uuid.UUID,
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    session: Session = Depends(get_db),
+) -> DeliverySettingsBody | JSONResponse:
+    result = trade_rules.get_delivery_settings(
+        session, actor_user_id=principal.user_id, business_id=business_id
+    )
+    return _error(session, result) if isinstance(result, BusinessProfileError) else result
+
+
+@router.put("/delivery-settings", response_model=DeliverySettingsBody, responses=_ERRORS)
+def put_delivery_settings(
+    business_id: uuid.UUID,
+    body: DeliverySettingsBody,
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    session: Session = Depends(get_db),
+) -> DeliverySettingsBody | JSONResponse:
+    result = trade_rules.replace_delivery_settings(
+        session, actor_user_id=principal.user_id, business_id=business_id, settings=body
     )
     if isinstance(result, BusinessProfileError):
         return _error(session, result)

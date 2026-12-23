@@ -38,6 +38,44 @@ class AuthoritativeCatalogApiRepository
   }
 
   @override
+  Future<List<LiveCatalogCategory>> listCategories({
+    required String accessToken,
+    required String applicationId,
+  }) async {
+    final data = await _send(
+      accessToken: accessToken,
+      applicationId: applicationId,
+      method: 'GET',
+      path: '/api/v1/catalog/categories',
+    );
+    final categories = data['categories'];
+    if (categories is! List) {
+      throw _malformed();
+    }
+    return categories
+        .whereType<Map<String, dynamic>>()
+        .map(LiveCatalogCategory.fromJson)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<AuthoritativeCatalogItem> updateCategory({
+    required String accessToken,
+    required String applicationId,
+    required String catalogItemId,
+    required String? categoryId,
+  }) async {
+    final data = await _send(
+      accessToken: accessToken,
+      applicationId: applicationId,
+      method: 'PATCH',
+      path: '${_item(applicationId, catalogItemId)}/category',
+      body: {'category_id': categoryId},
+    );
+    return AuthoritativeCatalogItem.fromJson(data);
+  }
+
+  @override
   Future<AuthoritativeCatalogItem> getItem({
     required String accessToken,
     required String applicationId,
@@ -60,6 +98,7 @@ class AuthoritativeCatalogApiRepository
     required AuthoritativeOfferingKind offeringKind,
     required String title,
     required int unitPriceMinor,
+    String? categoryId,
   }) async {
     final data = await _send(
       accessToken: accessToken,
@@ -71,6 +110,7 @@ class AuthoritativeCatalogApiRepository
         'offering_kind': offeringKind.wireValue,
         'title': title,
         'unit_price_minor': unitPriceMinor,
+        if (categoryId != null) 'category_id': categoryId,
       },
     );
     return AuthoritativeCatalogItem.fromJson(data);

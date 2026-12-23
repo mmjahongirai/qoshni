@@ -2,6 +2,30 @@
 const int tradeAmountMax = 1000000000;
 const int discountPercentMax = 90;
 
+/// What the shop charges for delivery, in whole so'm.
+class DeliverySettings {
+  const DeliverySettings({this.feeMinor, this.freeOverMinor});
+
+  factory DeliverySettings.fromJson(Map<String, dynamic> json) {
+    return DeliverySettings(
+      feeMinor: (json['flat_fee_minor'] as num?)?.toInt(),
+      freeOverMinor: (json['free_over_minor'] as num?)?.toInt(),
+    );
+  }
+
+  /// Null means the shop does not deliver; zero means delivery is free.
+  final int? feeMinor;
+
+  /// Orders of at least this much are delivered free; null means none are.
+  final int? freeOverMinor;
+
+  Map<String, dynamic> toJson() => {
+        'mode': feeMinor == null ? 'off' : 'flat',
+        'flat_fee_minor': feeMinor,
+        'free_over_minor': freeOverMinor,
+      };
+}
+
 enum LiveDiscountState {
   scheduled,
   running,
@@ -84,6 +108,17 @@ abstract class TradeRulesRepository {
     required String accessToken,
     required String businessId,
     required int? amountMinor,
+  });
+
+  Future<DeliverySettings> deliverySettings({
+    required String accessToken,
+    required String businessId,
+  });
+
+  Future<DeliverySettings> saveDeliverySettings({
+    required String accessToken,
+    required String businessId,
+    required DeliverySettings settings,
   });
 
   Future<List<LiveDiscount>> listDiscounts({

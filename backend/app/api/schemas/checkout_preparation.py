@@ -69,6 +69,8 @@ class CheckoutPrepareSuccessResponse(BaseModel):
     # Smallest order the business takes, before discounts; null means any.
     minimum_order_minor: int | None = None
     meets_minimum: bool = True
+    # False when delivery was asked for and the business does not deliver.
+    delivery_available: bool = True
     lines: list[CheckoutPreparedLineView]
     cart_revision: int | None = None
     is_demo_pricing: bool = False

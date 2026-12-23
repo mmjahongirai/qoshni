@@ -26,6 +26,9 @@ class CheckoutQuote(Base):
         CheckConstraint("subtotal_minor >= 0", name="checkout_quote_subtotal_non_negative"),
         CheckConstraint("total_minor >= 0", name="checkout_quote_total_non_negative"),
         CheckConstraint("discount_minor >= 0", name="checkout_quote_discount_non_negative"),
+        CheckConstraint(
+            "delivery_fee_minor >= 0", name="checkout_quote_delivery_fee_non_negative"
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
@@ -37,6 +40,9 @@ class CheckoutQuote(Base):
     currency_code: Mapped[str] = mapped_column(String(8), nullable=False)
     subtotal_minor: Mapped[int] = mapped_column(Integer, nullable=False)
     discount_minor: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
+    delivery_fee_minor: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default="0"
     )
     total_minor: Mapped[int] = mapped_column(Integer, nullable=False)
@@ -85,6 +91,9 @@ class ConsumerOrder(Base):
         CheckConstraint("subtotal_minor >= 0", name="consumer_order_subtotal_non_negative"),
         CheckConstraint("total_minor >= 0", name="consumer_order_total_non_negative"),
         CheckConstraint("discount_minor >= 0", name="consumer_order_discount_non_negative"),
+        CheckConstraint(
+            "delivery_fee_minor >= 0", name="consumer_order_delivery_fee_non_negative"
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
@@ -106,6 +115,9 @@ class ConsumerOrder(Base):
     currency_code: Mapped[str] = mapped_column(String(8), nullable=False)
     subtotal_minor: Mapped[int] = mapped_column(Integer, nullable=False)
     discount_minor: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
+    delivery_fee_minor: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default="0"
     )
     total_minor: Mapped[int] = mapped_column(Integer, nullable=False)

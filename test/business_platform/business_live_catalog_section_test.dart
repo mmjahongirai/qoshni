@@ -49,6 +49,10 @@ class _Catalog implements AuthoritativeCatalogRepository {
   int createCalls = 0;
   int priceCalls = 0;
   int statusCalls = 0;
+  int categoryCalls = 0;
+  String? lastCategoryId;
+  List<LiveCatalogCategory>? categories = const [];
+  AuthoritativeCatalogItem? categorized;
   int inventoryCalls = 0;
   String? lastApplicationId;
   int? lastPrice;
@@ -65,6 +69,33 @@ class _Catalog implements AuthoritativeCatalogRepository {
   AuthoritativeCatalogItem? priced;
   AuthoritativeCatalogItem? statusUpdated;
   Completer<List<AuthoritativeCatalogItem>>? listGate;
+
+  @override
+  Future<List<LiveCatalogCategory>> listCategories({
+    required String accessToken,
+    required String applicationId,
+  }) async =>
+      categories ??
+      (throw const AuthoritativeCatalogFailure(
+        code: AuthoritativeCatalogErrorCode.network,
+        message: 'offline',
+      ));
+
+  @override
+  Future<AuthoritativeCatalogItem> updateCategory({
+    required String accessToken,
+    required String applicationId,
+    required String catalogItemId,
+    required String? categoryId,
+  }) async {
+    categoryCalls += 1;
+    lastCategoryId = categoryId;
+    return categorized ??
+        (throw const AuthoritativeCatalogFailure(
+          code: AuthoritativeCatalogErrorCode.network,
+          message: 'offline',
+        ));
+  }
 
   @override
   Future<List<AuthoritativeCatalogItem>> listItems({
@@ -92,6 +123,7 @@ class _Catalog implements AuthoritativeCatalogRepository {
     required AuthoritativeOfferingKind offeringKind,
     required int unitPriceMinor,
     required String title,
+    String? categoryId,
   }) async {
     createCalls += 1;
     lastApplicationId = applicationId;
@@ -99,6 +131,7 @@ class _Catalog implements AuthoritativeCatalogRepository {
     lastKind = offeringKind;
     lastTitle = title;
     lastPrice = unitPriceMinor;
+    lastCategoryId = categoryId;
     return created ?? (throw StateError('missing create response'));
   }
 
@@ -214,6 +247,7 @@ AuthoritativeCatalogItem _item({
   int revision = 1,
   AuthoritativeCatalogItemStatus status = AuthoritativeCatalogItemStatus.active,
   String stableId = 'bread',
+  String? categoryId,
 }) {
   return AuthoritativeCatalogItem(
     catalogItemId: _itemId,
@@ -227,8 +261,24 @@ AuthoritativeCatalogItem _item({
     status: status,
     createdAt: DateTime.utc(2026, 11, 4),
     updatedAt: DateTime.utc(2026, 11, 4),
+    categoryId: categoryId,
   );
 }
+
+final _groceries = LiveCatalogCategory.fromJson(const {
+  'category_id': 'groceries-id',
+  'name_uz': 'Oziq-ovqat',
+  'name_ru': 'Продукты',
+  'name_en': 'Groceries',
+  'children': [
+    {
+      'category_id': 'bread-id',
+      'name_uz': 'Non',
+      'name_ru': 'Хлеб',
+      'name_en': 'Bread and pastry',
+    },
+  ],
+});
 
 BusinessLiveCatalogController _controller(_Catalog catalog) {
   return BusinessLiveCatalogController(
@@ -533,5 +583,55 @@ void main() {
     expect(saved, isFalse);
     expect(repository.createCalls, 0);
     expect(catalog.items, isEmpty);
+  });
+
+  testWidgets('category is chosen and comes from the server', (tester) async {
+    final repository = _Catalog()
+      ..categories = [_groceries]
+      ..listResult = [_item()];
+    await _pump(tester, _controller(repository));
+    final field = find.byKey(const Key('live-catalog-category-$_itemId'));
+    expect(
+      find.descendant(of: field, matching: find.text('Not chosen')),
+      findsOneWidget,
+    );
+
+    Future<void> choose(String name) async {
+      await tester.tap(
+        find.descendant(
+          of: field,
+          matching: find.byType(DropdownButton<String?>),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(name).last);
+      await tester.pumpAndSettle();
+    }
+
+    // The server refuses: the old choice stays.
+    await choose('Bread and pastry');
+    expect(repository.categoryCalls, 1);
+    expect(find.text('Bread and pastry').hitTestable(), findsNothing);
+
+    repository.categorized = _item(categoryId: 'bread-id');
+    await choose('Bread and pastry');
+    expect(repository.lastCategoryId, 'bread-id');
+    expect(find.text('Bread and pastry').hitTestable(), findsOneWidget);
+
+    repository.categorized = _item();
+    await choose('Not chosen');
+    expect(repository.categoryCalls, 3);
+    expect(repository.lastCategoryId, isNull);
+  });
+
+  testWidgets('items still show when the categories did not load',
+      (tester) async {
+    final repository = _Catalog()
+      ..categories = null
+      ..listResult = [_item()];
+    await _pump(tester, _controller(repository));
+    expect(find.text('Server bread'), findsOneWidget);
+    expect(find.text('Categories did not load.'), findsOneWidget);
+    expect(find.byKey(const Key('live-catalog-error')), findsNothing);
   });
 }

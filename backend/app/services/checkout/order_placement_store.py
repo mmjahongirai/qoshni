@@ -44,6 +44,7 @@ class ConsumerOrderRecord:
     checkout_quote_id: uuid.UUID | None = None
     branch_id: uuid.UUID | None = None
     discount_minor: int = 0
+    delivery_fee_minor: int = 0
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     updated_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 

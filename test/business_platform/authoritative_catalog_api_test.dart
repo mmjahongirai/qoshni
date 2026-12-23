@@ -455,6 +455,22 @@ class _FailingCatalog implements AuthoritativeCatalogRepository {
   final AuthoritativeCatalogFailure failure;
 
   @override
+  Future<List<LiveCatalogCategory>> listCategories({
+    required String accessToken,
+    required String applicationId,
+  }) async =>
+      throw failure;
+
+  @override
+  Future<AuthoritativeCatalogItem> updateCategory({
+    required String accessToken,
+    required String applicationId,
+    required String catalogItemId,
+    required String? categoryId,
+  }) =>
+      throw failure;
+
+  @override
   Future<List<AuthoritativeCatalogItem>> listItems({
     required String accessToken,
     required String applicationId,
@@ -470,6 +486,7 @@ class _FailingCatalog implements AuthoritativeCatalogRepository {
     required AuthoritativeOfferingKind offeringKind,
     required String title,
     required int unitPriceMinor,
+    String? categoryId,
   }) =>
       throw failure;
 

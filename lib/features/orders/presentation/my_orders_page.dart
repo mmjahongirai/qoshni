@@ -290,6 +290,13 @@ class _OrderCard extends StatelessWidget {
               ),
               style: textTheme.bodyMedium,
             ),
+          if (order.deliveryFeeMinor > 0)
+            Text(
+              l10n.orderDeliveryLine(
+                formatUzsGrouped(order.deliveryFeeMinor, l10n.localeName),
+              ),
+              style: textTheme.bodyMedium,
+            ),
           const SizedBox(height: AppSpacing.xs),
           Text(
             '${l10n.myOrdersUnits(order.totalUnits)} · '

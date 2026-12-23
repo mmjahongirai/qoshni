@@ -19,7 +19,7 @@ _PREVIOUS = "b0a1f0240001"
 
 
 def test_upgrade_matches_the_models(alembic_config: Config, engine: Engine) -> None:
-    command.upgrade(alembic_config, _REVISION)
+    command.upgrade(alembic_config, "head")
     inspector = inspect(engine)
     for table in ("discounts", "businesses", "checkout_quotes", "consumer_orders"):
         assert _named_checks(engine, table) == _orm_checks(table), table

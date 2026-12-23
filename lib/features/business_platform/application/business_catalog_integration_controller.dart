@@ -226,11 +226,35 @@ class BusinessCatalogIntegrationController extends ChangeNotifier {
     });
   }
 
+  Future<List<LiveCatalogCategory>?> listCategories() {
+    return _live((token, applicationId) {
+      return catalog.listCategories(
+        accessToken: token,
+        applicationId: applicationId,
+      );
+    });
+  }
+
+  Future<AuthoritativeCatalogItem?> updateCategory({
+    required String catalogItemId,
+    required String? categoryId,
+  }) {
+    return _live((token, applicationId) {
+      return catalog.updateCategory(
+        accessToken: token,
+        applicationId: applicationId,
+        catalogItemId: catalogItemId,
+        categoryId: categoryId,
+      );
+    });
+  }
+
   Future<AuthoritativeCatalogItem?> createItem({
     required String catalogItemStableId,
     required AuthoritativeOfferingKind offeringKind,
     required String title,
     required int unitPriceMinor,
+    String? categoryId,
   }) {
     return _live((token, applicationId) {
       return catalog.createItem(
@@ -240,6 +264,7 @@ class BusinessCatalogIntegrationController extends ChangeNotifier {
         offeringKind: offeringKind,
         title: title,
         unitPriceMinor: unitPriceMinor,
+        categoryId: categoryId,
       );
     });
   }

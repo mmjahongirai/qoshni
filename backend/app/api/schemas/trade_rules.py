@@ -1,4 +1,4 @@
-"""Owner contracts for the minimum order and discounts."""
+"""Owner contracts for the minimum order, delivery fee and discounts."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from enum import StrEnum
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
-from app.domain.trade_rules import DISCOUNT_PERCENT_MAX, TRADE_AMOUNT_MAX_MINOR
+from app.domain.trade_rules import DISCOUNT_PERCENT_MAX, TRADE_AMOUNT_MAX_MINOR, DeliveryMode
 
 
 class OrderRulesBody(BaseModel):
@@ -18,6 +18,26 @@ class OrderRulesBody(BaseModel):
 
     # Null means any amount can be ordered.
     min_order_minor: int | None = Field(ge=1, le=TRADE_AMOUNT_MAX_MINOR)
+
+
+class DeliverySettingsBody(BaseModel):
+    """Used for both reading and replacing the settings."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    mode: DeliveryMode
+    # Zero means delivery is always free.
+    flat_fee_minor: int | None = Field(default=None, ge=0, le=TRADE_AMOUNT_MAX_MINOR)
+    # Orders of at least this much are delivered free; null means none are.
+    free_over_minor: int | None = Field(default=None, ge=1, le=TRADE_AMOUNT_MAX_MINOR)
+
+    @model_validator(mode="after")
+    def _fits_the_mode(self) -> "DeliverySettingsBody":
+        if (self.mode == DeliveryMode.FLAT) != (self.flat_fee_minor is not None):
+            raise ValueError("flat_fee_minor goes with mode flat")
+        if self.mode != DeliveryMode.FLAT and self.free_over_minor is not None:
+            raise ValueError("free_over_minor goes with mode flat")
+        return self
 
 
 class DiscountCreateRequest(BaseModel):

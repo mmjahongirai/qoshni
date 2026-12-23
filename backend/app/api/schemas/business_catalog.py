@@ -24,6 +24,7 @@ class CatalogItemCreateRequest(_Strict):
     offering_kind: ConsumerCatalogOfferingKind
     title: str = Field(min_length=1, max_length=256)
     unit_price_minor: int = Field(ge=0, le=1_000_000_000)
+    category_id: uuid.UUID | None = None
 
 
 class CatalogItemPriceRequest(_Strict):
@@ -34,11 +35,17 @@ class CatalogItemStatusRequest(_Strict):
     status: ConsumerCatalogItemStatus
 
 
+class CatalogItemCategoryRequest(_Strict):
+    # Null takes the item out of its category.
+    category_id: uuid.UUID | None
+
+
 class CatalogItemView(BaseModel):
     catalog_item_id: uuid.UUID
     business_application_id: uuid.UUID
     catalog_item_stable_id: str
     offering_kind: ConsumerCatalogOfferingKind
+    category_id: uuid.UUID | None
     title: str
     unit_price_minor: int
     currency_code: str

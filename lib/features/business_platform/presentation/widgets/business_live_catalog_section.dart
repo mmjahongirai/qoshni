@@ -224,6 +224,22 @@ class _CatalogItemCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
+          _CategoryField(
+            key: Key('live-catalog-category-${item.catalogItemId}'),
+            categories: catalog.categories,
+            value: item.categoryId,
+            onChanged: catalog.saving
+                ? null
+                : (categoryId) {
+                    if (categoryId != item.categoryId) {
+                      catalog.updateCategory(
+                        catalogItemId: item.catalogItemId,
+                        categoryId: categoryId,
+                      );
+                    }
+                  },
+          ),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             l10n.businessLiveCatalogStatusLabel,
             style: textTheme.labelMedium,
@@ -275,6 +291,72 @@ class _CatalogItemCard extends StatelessWidget {
   }
 }
 
+/// Chooses a platform category, or none.
+class _CategoryField extends StatelessWidget {
+  const _CategoryField({
+    super.key,
+    required this.categories,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final List<LiveCatalogCategory>? categories;
+  final String? value;
+  final ValueChanged<String?>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tree = categories;
+    if (tree == null) {
+      return Text(
+        l10n.businessLiveCatalogCategoriesFailed,
+        style: Theme.of(context).textTheme.bodySmall,
+      );
+    }
+    if (tree.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final language = Localizations.localeOf(context).languageCode;
+    final options = [
+      for (final top in tree) ...[
+        (top.categoryId, top.name(language), false),
+        for (final child in top.children)
+          (child.categoryId, child.name(language), true),
+      ],
+    ];
+    return InputDecorator(
+      decoration: InputDecoration(labelText: l10n.businessLiveCatalogCategory),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String?>(
+          isExpanded: true,
+          isDense: true,
+          value: options.any((option) => option.$1 == value) ? value : null,
+          onChanged: onChanged,
+          selectedItemBuilder: (_) => [
+            Text(l10n.businessLiveCatalogCategoryNone),
+            for (final (_, name, _) in options)
+              Text(name, overflow: TextOverflow.ellipsis),
+          ],
+          items: [
+            DropdownMenuItem(
+              child: Text(l10n.businessLiveCatalogCategoryNone),
+            ),
+            for (final (id, name, isChild) in options)
+              DropdownMenuItem(
+                value: id,
+                child: Padding(
+                  padding: EdgeInsets.only(left: isChild ? AppSpacing.md : 0),
+                  child: Text(name),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _CreateCatalogItemDialog extends StatefulWidget {
   const _CreateCatalogItemDialog({required this.catalog});
 
@@ -290,6 +372,7 @@ class _CreateCatalogItemDialogState extends State<_CreateCatalogItemDialog> {
   final _title = TextEditingController();
   final _price = TextEditingController();
   AuthoritativeOfferingKind _kind = AuthoritativeOfferingKind.product;
+  String? _categoryId;
   String? _error;
 
   @override
@@ -323,6 +406,7 @@ class _CreateCatalogItemDialogState extends State<_CreateCatalogItemDialog> {
       offeringKind: _kind,
       title: title,
       unitPriceMinor: price,
+      categoryId: _categoryId,
     );
     if (!mounted) {
       return;
@@ -378,6 +462,13 @@ class _CreateCatalogItemDialogState extends State<_CreateCatalogItemDialog> {
                     setState(() => _kind = kind);
                   }
                 },
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              _CategoryField(
+                key: const Key('live-catalog-new-category'),
+                categories: widget.catalog.categories,
+                value: _categoryId,
+                onChanged: (id) => setState(() => _categoryId = id),
               ),
               const SizedBox(height: AppSpacing.sm),
               TextField(

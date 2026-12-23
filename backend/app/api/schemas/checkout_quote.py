@@ -21,4 +21,5 @@ class CheckoutQuoteIssueResponse(BaseModel):
     currency_code: str
     subtotal_minor: int
     discount_minor: int
+    delivery_fee_minor: int
     total_minor: int

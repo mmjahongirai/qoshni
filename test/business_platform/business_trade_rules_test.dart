@@ -74,6 +74,7 @@ class _Rules implements TradeRulesRepository {
   final List<String> calls = [];
   bool fails = false;
   LiveDiscountDraft? draft;
+  DeliverySettings delivery = const DeliverySettings();
 
   void _call(String name) {
     calls.add(name);
@@ -106,6 +107,25 @@ class _Rules implements TradeRulesRepository {
   }) async {
     _call('save:$amountMinor');
     return amountMinor;
+  }
+
+  @override
+  Future<DeliverySettings> deliverySettings({
+    required String accessToken,
+    required String businessId,
+  }) async {
+    _call('delivery');
+    return delivery;
+  }
+
+  @override
+  Future<DeliverySettings> saveDeliverySettings({
+    required String accessToken,
+    required String businessId,
+    required DeliverySettings settings,
+  }) async {
+    _call('save-delivery:${settings.toJson()}');
+    return settings;
   }
 
   @override
@@ -317,5 +337,59 @@ void main() {
     expect(rules.calls, contains('end:d1'));
     expect(find.text('Ended'), findsOneWidget);
     expect(find.byKey(const ValueKey('trade-discount-end-d1')), findsNothing);
+  });
+
+  testWidgets('delivery is offered for a fee, then turned off', (tester) async {
+    final rules = _Rules();
+    await _pump(tester, await _controller(rules));
+    expect(find.text('No delivery'), findsOneWidget);
+
+    await _tap(tester, 'trade-delivery');
+    expect(find.byKey(const ValueKey('trade-delivery-fee')), findsNothing);
+    await _tap(tester, 'trade-delivery-switch');
+    await _tap(tester, 'trade-delivery-save');
+    expect(find.textContaining('Enter a whole number'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('trade-delivery-fee')),
+      '15 000',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('trade-delivery-free-over')),
+      '200000',
+    );
+    await _tap(tester, 'trade-delivery-save');
+    expect(find.text('15,000 so‘m, free from 200,000 so‘m'), findsOneWidget);
+
+    await _tap(tester, 'trade-delivery');
+    await _tap(tester, 'trade-delivery-switch');
+    await _tap(tester, 'trade-delivery-save');
+    expect(find.text('No delivery'), findsOneWidget);
+    expect(
+      rules.calls.where((call) => call.startsWith('save-delivery')),
+      [
+        'save-delivery:{mode: flat, flat_fee_minor: 15000, free_over_minor: 200000}',
+        'save-delivery:{mode: off, flat_fee_minor: null, free_over_minor: null}',
+      ],
+    );
+  });
+
+  testWidgets('zero is free delivery, and a failed save keeps the old fee',
+      (tester) async {
+    final rules = _Rules()..delivery = const DeliverySettings(feeMinor: 7000);
+    await _pump(tester, await _controller(rules));
+    expect(find.text('7,000 so‘m'), findsOneWidget);
+    await _tap(tester, 'trade-delivery');
+    await tester.enterText(
+      find.byKey(const ValueKey('trade-delivery-fee')),
+      '0',
+    );
+    rules.fails = true;
+    await _tap(tester, 'trade-delivery-save');
+    expect(find.text('Not saved. Try again.'), findsOneWidget);
+    expect(find.text('7,000 so‘m'), findsOneWidget);
+    rules.fails = false;
+    await _tap(tester, 'trade-delivery-save');
+    expect(find.text('Free'), findsOneWidget);
   });
 }

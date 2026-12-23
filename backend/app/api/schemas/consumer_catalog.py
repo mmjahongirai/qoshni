@@ -10,9 +10,26 @@ from pydantic import BaseModel
 from app.domain.consumer_catalog import ConsumerCatalogOfferingKind
 
 
+class CatalogCategoryView(BaseModel):
+    category_id: uuid.UUID
+    slug: str
+    name_uz: str
+    name_ru: str
+    name_en: str
+
+
+class CatalogTopCategoryView(CatalogCategoryView):
+    children: list[CatalogCategoryView]
+
+
+class CatalogCategoryListResponse(BaseModel):
+    categories: list[CatalogTopCategoryView]
+
+
 class ConsumerCatalogItemView(BaseModel):
     catalog_item_stable_id: str
     offering_kind: ConsumerCatalogOfferingKind
+    category_id: uuid.UUID | None
     title: str
     unit_price_minor: int
     currency_code: str
