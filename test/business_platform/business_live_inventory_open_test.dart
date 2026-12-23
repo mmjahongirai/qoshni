@@ -118,6 +118,22 @@ class _Api implements AuthoritativeCatalogRepository {
   }
 
   @override
+  Future<List<LiveCatalogCategory>> listCategories({
+    required String accessToken,
+    required String applicationId,
+  }) async =>
+      const [];
+
+  @override
+  Future<AuthoritativeCatalogItem> updateCategory({
+    required String accessToken,
+    required String applicationId,
+    required String catalogItemId,
+    required String? categoryId,
+  }) =>
+      throw StateError('categories are outside this test');
+
+  @override
   Future<List<AuthoritativeCatalogItem>> listItems({
     required String accessToken,
     required String applicationId,
@@ -138,6 +154,7 @@ class _Api implements AuthoritativeCatalogRepository {
     required AuthoritativeOfferingKind offeringKind,
     required String title,
     required int unitPriceMinor,
+    String? categoryId,
   }) => throw StateError('catalog create is outside this test');
 
   @override

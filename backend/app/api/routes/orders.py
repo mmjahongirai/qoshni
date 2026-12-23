@@ -105,6 +105,7 @@ def _error_status(code: OrderPlacementErrorCode) -> int:
         OrderPlacementErrorCode.BRANCH_UNAVAILABLE,
         OrderPlacementErrorCode.BRANCH_CLOSED,
         OrderPlacementErrorCode.BELOW_MINIMUM_ORDER,
+        OrderPlacementErrorCode.DELIVERY_UNAVAILABLE,
     }:
         return 400
     if code == OrderPlacementErrorCode.IDEMPOTENCY_CONFLICT:
@@ -127,6 +128,7 @@ def _order_response(success: PlaceOrderSuccess) -> PlaceOrderResponse:
         currency_code=order.currency_code,
         subtotal_minor=order.subtotal_minor,
         discount_minor=order.discount_minor,
+        delivery_fee_minor=order.delivery_fee_minor,
         total_minor=order.total_minor,
         checkout_correlation_id=order.checkout_correlation_id,
         idempotent_replay=success.idempotent_replay,
@@ -254,7 +256,9 @@ def post_place_order(
         inventory=_inventory_for(session, catalog),
         validate_quote=_quote_validator(session, catalog, now),
         resolve_branch=_branch_resolver(session, now),
-        charges=lambda lines: order_charges(session, lines, now=now),
+        charges=lambda lines: order_charges(
+            session, lines, now=now, fulfillment_type=command.fulfillment_type
+        ),
     )
     result = place_order(command, deps)
     if isinstance(result, OrderPlacementError):
@@ -321,6 +325,7 @@ def post_cancel_order(
         currency_code=record.currency_code,
         subtotal_minor=record.subtotal_minor,
         discount_minor=record.discount_minor,
+        delivery_fee_minor=record.delivery_fee_minor,
         total_minor=record.total_minor,
         checkout_correlation_id=record.checkout_correlation_id,
         idempotent_replay=True,
@@ -387,6 +392,7 @@ def _buyer_order_view(
         currency_code=record.currency_code,
         subtotal_minor=record.subtotal_minor,
         discount_minor=record.discount_minor,
+        delivery_fee_minor=record.delivery_fee_minor,
         total_minor=record.total_minor,
         business_display_name=display_name,
         branch_name=branch.name if branch else None,

@@ -14,7 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models.business_onboarding import BusinessOnboardingApplication
-from app.db.models.consumer_catalog import ConsumerCatalogItem
+from app.db.models.consumer_catalog import CatalogCategory, ConsumerCatalogItem
 from app.domain.business_onboarding import VerificationStatus
 from app.domain.business_staff import BusinessPermission
 from app.domain.checkout_limits import CHECKOUT_CURRENCY_UZS
@@ -36,6 +36,7 @@ class ConsumerCatalogWriteErrorCode(StrEnum):
     PERMISSION_DENIED = "permission_denied"
     CATALOG_ITEM_EXISTS = "catalog_item_exists"
     CATALOG_ITEM_NOT_FOUND = "catalog_item_not_found"
+    CATEGORY_NOT_FOUND = "category_not_found"
 
 
 @dataclass(frozen=True, slots=True)
@@ -182,6 +183,7 @@ def create_catalog_offering(
     offering_kind: ConsumerCatalogOfferingKind,
     title: str,
     unit_price_minor: int,
+    category_id: uuid.UUID | None = None,
 ) -> ConsumerCatalogItem | ConsumerCatalogWriteError:
     """Create an offering. An existing stable id is a conflict, not an overwrite."""
     application = _owned_application(
@@ -203,7 +205,9 @@ def create_catalog_offering(
             code=ConsumerCatalogWriteErrorCode.CATALOG_ITEM_EXISTS,
             message="A catalog item with this identifier already exists.",
         )
-    return upsert_catalog_offering(
+    if not _category_exists(session, category_id):
+        return _CATEGORY_NOT_FOUND
+    created = upsert_catalog_offering(
         session,
         owner_user_id=owner_user_id,
         business_application_id=business_application_id,
@@ -213,6 +217,43 @@ def create_catalog_offering(
         unit_price_minor=unit_price_minor,
         status=ConsumerCatalogItemStatus.ACTIVE,
     )
+    if category_id is not None and isinstance(created, ConsumerCatalogItem):
+        created.category_id = category_id
+        session.flush()
+    return created
+
+
+_CATEGORY_NOT_FOUND = ConsumerCatalogWriteError(
+    code=ConsumerCatalogWriteErrorCode.CATEGORY_NOT_FOUND, message="Category not found."
+)
+
+
+def _category_exists(session: Session, category_id: uuid.UUID | None) -> bool:
+    return category_id is None or session.get(CatalogCategory, category_id) is not None
+
+
+def set_catalog_offering_category(
+    session: Session,
+    *,
+    owner_user_id: uuid.UUID,
+    business_application_id: uuid.UUID,
+    catalog_item_id: uuid.UUID,
+    category_id: uuid.UUID | None,
+) -> ConsumerCatalogItem | ConsumerCatalogWriteError:
+    """None takes the offering out of its category."""
+    item = _owned_item(
+        session,
+        owner_user_id=owner_user_id,
+        business_application_id=business_application_id,
+        catalog_item_id=catalog_item_id,
+    )
+    if isinstance(item, ConsumerCatalogWriteError):
+        return item
+    if not _category_exists(session, category_id):
+        return _CATEGORY_NOT_FOUND
+    item.category_id = category_id
+    session.flush()
+    return item
 
 
 def list_catalog_offerings(

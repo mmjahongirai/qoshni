@@ -45,6 +45,7 @@ class PlaceOrderResponse(BaseModel):
     currency_code: str
     subtotal_minor: int
     discount_minor: int
+    delivery_fee_minor: int
     total_minor: int
     checkout_correlation_id: str
     lines: list[OrderLineSnapshotView]
@@ -67,6 +68,7 @@ class BuyerOrderView(BaseModel):
     currency_code: str
     subtotal_minor: int
     discount_minor: int
+    delivery_fee_minor: int
     total_minor: int
     business_display_name: str | None
     # Null when the order has no serving branch.

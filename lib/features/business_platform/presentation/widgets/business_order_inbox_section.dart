@@ -220,6 +220,14 @@ class _OrderTile extends StatelessWidget {
               ),
               style: textTheme.bodySmall,
             ),
+          if (order.deliveryFeeMinor > 0)
+            Text(
+              l10n.orderDeliveryLine(
+                NumberFormat.decimalPattern(l10n.localeName)
+                    .format(order.deliveryFeeMinor),
+              ),
+              style: textTheme.bodySmall,
+            ),
           const SizedBox(height: 4),
           Text(
             l10n.businessOrdersTotal(amount),

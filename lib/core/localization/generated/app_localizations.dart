@@ -12806,6 +12806,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discount: −{amount} so‘m'**
   String orderDiscountLine(String amount);
+
+  /// No description provided for @tradeRulesDeliveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get tradeRulesDeliveryTitle;
+
+  /// No description provided for @tradeRulesDeliveryOff.
+  ///
+  /// In en, this message translates to:
+  /// **'No delivery'**
+  String get tradeRulesDeliveryOff;
+
+  /// No description provided for @tradeRulesDeliveryFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get tradeRulesDeliveryFree;
+
+  /// No description provided for @tradeRulesDeliveryFreeOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{fee}, free from {amount}'**
+  String tradeRulesDeliveryFreeOver(String fee, String amount);
+
+  /// No description provided for @tradeRulesDeliveryOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'We deliver orders'**
+  String get tradeRulesDeliveryOffer;
+
+  /// No description provided for @tradeRulesDeliveryFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery fee, so‘m'**
+  String get tradeRulesDeliveryFee;
+
+  /// No description provided for @tradeRulesDeliveryFeeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0 if delivery is free.'**
+  String get tradeRulesDeliveryFeeHelp;
+
+  /// No description provided for @tradeRulesDeliveryFreeOverLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Free from this amount, so‘m'**
+  String get tradeRulesDeliveryFreeOverLabel;
+
+  /// No description provided for @tradeRulesDeliveryFreeOverHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted before discounts. Leave empty if not needed.'**
+  String get tradeRulesDeliveryFreeOverHelp;
+
+  /// No description provided for @checkoutPriceDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get checkoutPriceDelivery;
+
+  /// No description provided for @checkoutDeliveryFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get checkoutDeliveryFree;
+
+  /// No description provided for @checkoutDeliveryUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This shop does not deliver. Choose pickup.'**
+  String get checkoutDeliveryUnavailable;
+
+  /// No description provided for @orderDeliveryLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery: {amount} so‘m'**
+  String orderDeliveryLine(String amount);
+
+  /// No description provided for @businessLiveCatalogCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get businessLiveCatalogCategory;
+
+  /// No description provided for @businessLiveCatalogCategoryNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not chosen'**
+  String get businessLiveCatalogCategoryNone;
+
+  /// No description provided for @businessLiveCatalogCategoriesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories did not load.'**
+  String get businessLiveCatalogCategoriesFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -50,7 +50,11 @@ def post_checkout_prepare(
     catalog: ConsumerCatalogAuthority = Depends(get_consumer_catalog_authority),
 ) -> CheckoutPrepareSuccessResponse | JSONResponse:
     result = prepare_checkout_with_catalog(
-        payload, catalog, lambda lines: order_charges(session, lines, now=utc_now())
+        payload,
+        catalog,
+        lambda lines: order_charges(
+            session, lines, now=utc_now(), fulfillment_type=payload.fulfillment_type
+        ),
     )
     if isinstance(result, CheckoutPrepareSuccessResponse):
         return result
@@ -119,5 +123,6 @@ def post_checkout_quote(
         currency_code=result.currency_code,
         subtotal_minor=result.subtotal_minor,
         discount_minor=result.discount_minor,
+        delivery_fee_minor=result.delivery_fee_minor,
         total_minor=result.total_minor,
     )

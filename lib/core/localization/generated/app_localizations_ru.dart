@@ -7239,4 +7239,58 @@ class AppLocalizationsRu extends AppLocalizations {
   String orderDiscountLine(String amount) {
     return 'Скидка: −$amount сум';
   }
+
+  @override
+  String get tradeRulesDeliveryTitle => 'Доставка';
+
+  @override
+  String get tradeRulesDeliveryOff => 'Не доставляем';
+
+  @override
+  String get tradeRulesDeliveryFree => 'Бесплатно';
+
+  @override
+  String tradeRulesDeliveryFreeOver(String fee, String amount) {
+    return '$fee, бесплатно от $amount';
+  }
+
+  @override
+  String get tradeRulesDeliveryOffer => 'Мы доставляем заказы';
+
+  @override
+  String get tradeRulesDeliveryFee => 'Стоимость доставки, сум';
+
+  @override
+  String get tradeRulesDeliveryFeeHelp => 'Если бесплатно, введите 0.';
+
+  @override
+  String get tradeRulesDeliveryFreeOverLabel => 'Бесплатно от суммы, сум';
+
+  @override
+  String get tradeRulesDeliveryFreeOverHelp =>
+      'По цене до скидки. Оставьте пустым, если не нужно.';
+
+  @override
+  String get checkoutPriceDelivery => 'Доставка';
+
+  @override
+  String get checkoutDeliveryFree => 'Бесплатно';
+
+  @override
+  String get checkoutDeliveryUnavailable =>
+      'Этот магазин не доставляет. Выберите самовывоз.';
+
+  @override
+  String orderDeliveryLine(String amount) {
+    return 'Доставка: $amount сум';
+  }
+
+  @override
+  String get businessLiveCatalogCategory => 'Категория';
+
+  @override
+  String get businessLiveCatalogCategoryNone => 'Не выбрана';
+
+  @override
+  String get businessLiveCatalogCategoriesFailed => 'Категории не загрузились.';
 }

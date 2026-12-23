@@ -11,6 +11,7 @@ enum QoshniOrderPlacementOutcome {
   branchUnavailable,
   branchClosed,
   belowMinimumOrder,
+  deliveryUnavailable,
   success,
 }
 

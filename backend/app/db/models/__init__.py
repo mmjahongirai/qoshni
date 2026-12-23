@@ -20,6 +20,7 @@ from app.db.models.platform_roles import UserPlatformRoleAssignment
 from app.db.models.profile import UserPreferences, UserProfile
 from app.db.models.saved_places import UserSavedPlace
 from app.db.models.consumer_catalog import (
+    CatalogCategory,
     ConsumerCatalogInventory,
     ConsumerCatalogInventoryEvent,
     ConsumerCatalogItem,
@@ -39,7 +40,7 @@ from app.db.models.search_discovery import (
     SearchIndexProjectionReceipt,
     SearchIndexRecord,
 )
-from app.db.models.trade_rules import Discount
+from app.db.models.trade_rules import BusinessDeliverySettings, Discount
 from app.db.models.wallet import LedgerEntry, LedgerTransaction, Wallet
 from app.db.models.payment import Payment, PaymentIdempotencyRecord, WalletHold
 
@@ -67,6 +68,8 @@ __all__ = [
     "SearchIndexProjectionReceipt",
     "SearchIndexRecord",
     "UserSavedPlace",
+    "BusinessDeliverySettings",
+    "CatalogCategory",
     "Discount",
     "ConsumerCatalogInventory",
     "ConsumerCatalogInventoryEvent",

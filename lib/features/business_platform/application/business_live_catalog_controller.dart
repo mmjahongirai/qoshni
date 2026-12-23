@@ -20,6 +20,9 @@ class BusinessLiveCatalogController extends ChangeNotifier {
   bool saving = false;
   bool listFailed = false;
   List<AuthoritativeCatalogItem> items = const [];
+
+  /// Null when the categories could not be read.
+  List<LiveCatalogCategory>? categories = const [];
   AuthoritativeCatalogFailure? failure;
 
   /// Operators do not work with the catalog, so it is not requested for them.
@@ -57,11 +60,14 @@ class BusinessLiveCatalogController extends ChangeNotifier {
     }
 
     final listed = await integration.listItems();
+    final listFailure = integration.lastFailure;
+    // The catalog still works when only the categories cannot be read.
+    categories = listed == null ? null : await integration.listCategories();
     loading = false;
     if (listed == null) {
       items = const [];
       listFailed = true;
-      failure = integration.lastFailure;
+      failure = listFailure;
     } else {
       items = listed;
       listFailed = false;
@@ -75,6 +81,7 @@ class BusinessLiveCatalogController extends ChangeNotifier {
     required AuthoritativeOfferingKind offeringKind,
     required String title,
     required int unitPriceMinor,
+    String? categoryId,
   }) {
     final stableId = catalogItemStableId.trim();
     final trimmedTitle = title.trim();
@@ -91,6 +98,7 @@ class BusinessLiveCatalogController extends ChangeNotifier {
         offeringKind: offeringKind,
         title: trimmedTitle,
         unitPriceMinor: unitPriceMinor,
+        categoryId: categoryId,
       );
     });
   }
@@ -106,6 +114,18 @@ class BusinessLiveCatalogController extends ChangeNotifier {
       return integration.updatePrice(
         catalogItemId: catalogItemId,
         unitPriceMinor: unitPriceMinor,
+      );
+    });
+  }
+
+  Future<bool> updateCategory({
+    required String catalogItemId,
+    required String? categoryId,
+  }) {
+    return _write(() {
+      return integration.updateCategory(
+        catalogItemId: catalogItemId,
+        categoryId: categoryId,
       );
     });
   }

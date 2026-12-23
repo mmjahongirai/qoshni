@@ -15,6 +15,7 @@ enum QoshniServerQuoteIssueOutcome {
   unauthenticated,
   catalogUnavailable,
   belowMinimumOrder,
+  deliveryUnavailable,
   validationFailed,
   success,
 }
@@ -112,6 +113,11 @@ class QoshniCheckoutQuoteService {
       if (code == 'below_minimum_order') {
         return const QoshniServerQuoteIssueResult(
           outcome: QoshniServerQuoteIssueOutcome.belowMinimumOrder,
+        );
+      }
+      if (code == 'delivery_unavailable') {
+        return const QoshniServerQuoteIssueResult(
+          outcome: QoshniServerQuoteIssueOutcome.deliveryUnavailable,
         );
       }
       return QoshniServerQuoteIssueResult(

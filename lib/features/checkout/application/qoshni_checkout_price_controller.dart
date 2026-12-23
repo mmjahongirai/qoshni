@@ -15,6 +15,7 @@ class QoshniCheckoutPriceController extends ChangeNotifier {
   final QoshniServerPriceFetch fetch;
 
   QoshniServerPrice? _price;
+  QoshniCheckoutFulfillmentType? _fulfillment;
   bool _loading = false;
   int _request = 0;
 
@@ -22,8 +23,13 @@ class QoshniCheckoutPriceController extends ChangeNotifier {
   QoshniServerPrice? get price => _price;
   bool get loading => _loading;
 
+  bool get isDelivery => _fulfillment == QoshniCheckoutFulfillmentType.delivery;
+
   /// False only when the server would refuse the order for sure.
-  bool get canOrder => !_loading && (_price?.meetsMinimum ?? true);
+  bool get canOrder =>
+      !_loading &&
+      (_price?.meetsMinimum ?? true) &&
+      (_price?.deliveryAvailable ?? true);
 
   Future<void> load(
     List<QoshniPriceLineSnapshot> lines,
@@ -32,6 +38,7 @@ class QoshniCheckoutPriceController extends ChangeNotifier {
     final request = ++_request;
     // An older price may belong to a different cart.
     _price = null;
+    _fulfillment = fulfillment;
     _loading = lines.isNotEmpty;
     notifyListeners();
     if (lines.isEmpty) {
@@ -58,6 +65,7 @@ class QoshniCheckoutPriceController extends ChangeNotifier {
       subtotalMinor: quoted.subtotalMinor,
       discountMinor: quoted.discountMinor,
       totalMinor: quoted.totalMinor,
+      deliveryFeeMinor: quoted.deliveryFeeMinor,
       minimumOrderMinor: _price?.minimumOrderMinor,
     );
     notifyListeners();

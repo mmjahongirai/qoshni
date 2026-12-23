@@ -15,12 +15,12 @@ String tradeAmountLabel(AppLocalizations l10n, int amountMinor) =>
     );
 
 /// Whole so'm typed by a person: spaces are fine, anything else is not.
-int? parseTradeAmount(String text) {
+int? parseTradeAmount(String text, {int min = 1}) {
   final value = int.tryParse(text.replaceAll(RegExp(r'\s'), ''));
-  return value != null && value >= 1 && value <= tradeAmountMax ? value : null;
+  return value != null && value >= min && value <= tradeAmountMax ? value : null;
 }
 
-/// Minimum order and discounts of the linked business.
+/// Minimum order, delivery and discounts of the linked business.
 class BusinessTradeRulesSection extends StatefulWidget {
   const BusinessTradeRulesSection({super.key, this.controller});
 
@@ -58,10 +58,28 @@ class _BusinessTradeRulesSectionState extends State<BusinessTradeRulesSection> {
     _rules.load();
   }
 
-  Future<void> _editMinimum() async {
+  String _deliveryLabel(AppLocalizations l10n) {
+    final fee = _rules.delivery.feeMinor;
+    final freeOver = _rules.delivery.freeOverMinor;
+    if (fee == null) {
+      return l10n.tradeRulesDeliveryOff;
+    }
+    if (fee == 0) {
+      return l10n.tradeRulesDeliveryFree;
+    }
+    final amount = tradeAmountLabel(l10n, fee);
+    return freeOver == null
+        ? amount
+        : l10n.tradeRulesDeliveryFreeOver(
+            amount,
+            tradeAmountLabel(l10n, freeOver),
+          );
+  }
+
+  Future<void> _edit(Widget dialog) async {
     final changed = await showDialog<bool>(
       context: context,
-      builder: (_) => _MinimumOrderDialog(controller: _rules),
+      builder: (_) => dialog,
     );
     if (changed == true && mounted) {
       _say(AppLocalizations.of(context).tradeRulesSaved);
@@ -178,7 +196,19 @@ class _BusinessTradeRulesSectionState extends State<BusinessTradeRulesSection> {
                           : tradeAmountLabel(l10n, minimum),
                     ),
                     trailing: editable ? const Icon(Icons.edit_outlined) : null,
-                    onTap: editable ? _editMinimum : null,
+                    onTap: editable
+                        ? () => _edit(_MinimumOrderDialog(controller: _rules))
+                        : null,
+                  ),
+                  ListTile(
+                    key: const ValueKey('trade-delivery'),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.tradeRulesDeliveryTitle),
+                    subtitle: Text(_deliveryLabel(l10n)),
+                    trailing: editable ? const Icon(Icons.edit_outlined) : null,
+                    onTap: editable
+                        ? () => _edit(_DeliveryDialog(controller: _rules))
+                        : null,
                   ),
                   Text(l10n.tradeRulesDiscounts, style: textTheme.labelLarge),
                   if (_rules.discounts.isEmpty)
@@ -233,6 +263,152 @@ class _BusinessTradeRulesSectionState extends State<BusinessTradeRulesSection> {
           ),
         );
       },
+    );
+  }
+}
+
+class _DeliveryDialog extends StatefulWidget {
+  const _DeliveryDialog({required this.controller});
+
+  final BusinessTradeRulesController controller;
+
+  @override
+  State<_DeliveryDialog> createState() => _DeliveryDialogState();
+}
+
+class _DeliveryDialogState extends State<_DeliveryDialog> {
+  late bool _delivers = widget.controller.delivery.feeMinor != null;
+  late final TextEditingController _fee = TextEditingController(
+    text: widget.controller.delivery.feeMinor?.toString() ?? '',
+  );
+  late final TextEditingController _freeOver = TextEditingController(
+    text: widget.controller.delivery.freeOverMinor?.toString() ?? '',
+  );
+  String? _feeError;
+  String? _freeOverError;
+  String? _saveError;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _fee.dispose();
+    _freeOver.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final l10n = AppLocalizations.of(context);
+    final fee = parseTradeAmount(_fee.text, min: 0);
+    final freeOver = parseTradeAmount(_freeOver.text);
+    setState(() {
+      _saveError = null;
+      _feeError = _delivers && fee == null ? l10n.tradeRulesAmountInvalid : null;
+      _freeOverError =
+          _delivers && _freeOver.text.trim().isNotEmpty && freeOver == null
+              ? l10n.tradeRulesAmountInvalid
+              : null;
+    });
+    if (_feeError != null || _freeOverError != null) {
+      return;
+    }
+    setState(() => _busy = true);
+    final saved = await widget.controller.saveDelivery(
+      _delivers
+          ? DeliverySettings(feeMinor: fee, freeOverMinor: freeOver)
+          : const DeliverySettings(),
+    );
+    if (!mounted) {
+      return;
+    }
+    if (saved) {
+      Navigator.of(context).pop(true);
+      return;
+    }
+    setState(() {
+      _busy = false;
+      _saveError = l10n.tradeRulesSaveFailed;
+    });
+  }
+
+  Widget _amountField(
+    String key,
+    TextEditingController controller,
+    String label,
+    String help,
+    String? error,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: TextField(
+        key: ValueKey(key),
+        controller: controller,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d\s]'))],
+        decoration: InputDecoration(
+          labelText: label,
+          helperText: help,
+          helperMaxLines: 3,
+          errorText: error,
+          errorMaxLines: 3,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final saveError = _saveError;
+    return AlertDialog(
+      title: Text(l10n.tradeRulesDeliveryTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SwitchListTile(
+              key: const ValueKey('trade-delivery-switch'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.tradeRulesDeliveryOffer),
+              value: _delivers,
+              onChanged:
+                  _busy ? null : (value) => setState(() => _delivers = value),
+            ),
+            if (_delivers) ...[
+              _amountField(
+                'trade-delivery-fee',
+                _fee,
+                l10n.tradeRulesDeliveryFee,
+                l10n.tradeRulesDeliveryFeeHelp,
+                _feeError,
+              ),
+              _amountField(
+                'trade-delivery-free-over',
+                _freeOver,
+                l10n.tradeRulesDeliveryFreeOverLabel,
+                l10n.tradeRulesDeliveryFreeOverHelp,
+                _freeOverError,
+              ),
+            ],
+            if (saveError != null)
+              Text(
+                saveError,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _busy ? null : () => Navigator.of(context).pop(),
+          child: Text(l10n.businessLiveStaffCancel),
+        ),
+        FilledButton(
+          key: const ValueKey('trade-delivery-save'),
+          onPressed: _busy ? null : _save,
+          child: Text(l10n.businessLiveBranchSave),
+        ),
+      ],
     );
   }
 }

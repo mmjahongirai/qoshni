@@ -7283,4 +7283,59 @@ class AppLocalizationsUz extends AppLocalizations {
   String orderDiscountLine(String amount) {
     return 'Chegirma: −$amount so‘m';
   }
+
+  @override
+  String get tradeRulesDeliveryTitle => 'Yetkazib berish';
+
+  @override
+  String get tradeRulesDeliveryOff => 'Yetkazib berilmaydi';
+
+  @override
+  String get tradeRulesDeliveryFree => 'Bepul';
+
+  @override
+  String tradeRulesDeliveryFreeOver(String fee, String amount) {
+    return '$fee, $amount dan boshlab bepul';
+  }
+
+  @override
+  String get tradeRulesDeliveryOffer => 'Buyurtmalarni yetkazib beramiz';
+
+  @override
+  String get tradeRulesDeliveryFee => 'Yetkazish narxi, so‘m';
+
+  @override
+  String get tradeRulesDeliveryFeeHelp => 'Bepul bo‘lsa, 0 yozing.';
+
+  @override
+  String get tradeRulesDeliveryFreeOverLabel =>
+      'Shu summadan boshlab bepul, so‘m';
+
+  @override
+  String get tradeRulesDeliveryFreeOverHelp =>
+      'Chegirmadan oldingi narx bo‘yicha. Kerak bo‘lmasa, bo‘sh qoldiring.';
+
+  @override
+  String get checkoutPriceDelivery => 'Yetkazib berish';
+
+  @override
+  String get checkoutDeliveryFree => 'Bepul';
+
+  @override
+  String get checkoutDeliveryUnavailable =>
+      'Bu do‘kon yetkazib bermaydi. O‘zingiz olib ketishni tanlang.';
+
+  @override
+  String orderDeliveryLine(String amount) {
+    return 'Yetkazib berish: $amount so‘m';
+  }
+
+  @override
+  String get businessLiveCatalogCategory => 'Kategoriya';
+
+  @override
+  String get businessLiveCatalogCategoryNone => 'Tanlanmagan';
+
+  @override
+  String get businessLiveCatalogCategoriesFailed => 'Kategoriyalar yuklanmadi.';
 }

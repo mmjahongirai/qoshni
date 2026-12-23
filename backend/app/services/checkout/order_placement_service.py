@@ -46,6 +46,7 @@ class OrderPlacementErrorCode(StrEnum):
     BRANCH_UNAVAILABLE = "branch_unavailable"
     BRANCH_CLOSED = "branch_closed"
     BELOW_MINIMUM_ORDER = "below_minimum_order"
+    DELIVERY_UNAVAILABLE = "delivery_unavailable"
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,7 +95,7 @@ class OrderPlacementDependencies:
     resolve_branch: (
         Callable[[PlaceOrderCommand], uuid.UUID | None | OrderPlacementError] | None
     ) = None
-    # The business's discount and minimum order for the priced lines.
+    # The business's discount, delivery fee and minimum order for the priced lines.
     charges: Callable[[list[OrderLineSnapshot]], OrderCharges] | None = None
 
 
@@ -240,6 +241,11 @@ def place_order(
         )
 
     charges = OrderCharges() if deps.charges is None else deps.charges(snapshots)
+    if not charges.delivery_available:
+        return OrderPlacementError(
+            code=OrderPlacementErrorCode.DELIVERY_UNAVAILABLE,
+            message="This business does not deliver.",
+        )
     if not charges.meets_minimum:
         return OrderPlacementError(
             code=OrderPlacementErrorCode.BELOW_MINIMUM_ORDER,
@@ -264,7 +270,7 @@ def place_order(
         reservation_ids.append(reservation.reservation_id)
 
     subtotal_minor = sum(line.line_subtotal_minor for line in snapshots)
-    total_minor = subtotal_minor - charges.discount_minor
+    total_minor = subtotal_minor - charges.discount_minor + charges.delivery_fee_minor
     if command.client_submitted_total_minor is not None and (
         command.client_submitted_total_minor != total_minor
     ):
@@ -288,6 +294,7 @@ def place_order(
         currency_code=CHECKOUT_CURRENCY_UZS,
         subtotal_minor=subtotal_minor,
         discount_minor=charges.discount_minor,
+        delivery_fee_minor=charges.delivery_fee_minor,
         total_minor=total_minor,
         checkout_correlation_id=command.checkout_correlation_id,
         checkout_quote_id=quote_uuid,

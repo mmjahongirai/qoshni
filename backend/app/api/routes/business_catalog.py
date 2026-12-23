@@ -13,6 +13,7 @@ from app.api.deps.access import get_current_principal
 from app.core.database import get_db
 from app.api.schemas.business_catalog import (
     CatalogInventoryErrorResponse,
+    CatalogItemCategoryRequest,
     CatalogItemCreateRequest,
     CatalogItemListResponse,
     CatalogItemPriceRequest,
@@ -47,6 +48,7 @@ from app.services.checkout.consumer_catalog_service import (
     create_catalog_offering,
     get_catalog_offering,
     list_catalog_offerings,
+    set_catalog_offering_category,
     set_catalog_offering_price,
     set_catalog_offering_status,
 )
@@ -64,6 +66,7 @@ _STATUS = {
     ConsumerCatalogWriteErrorCode.PERMISSION_DENIED.value: status.HTTP_403_FORBIDDEN,
     ConsumerCatalogWriteErrorCode.CATALOG_ITEM_EXISTS.value: status.HTTP_409_CONFLICT,
     ConsumerCatalogWriteErrorCode.CATALOG_ITEM_NOT_FOUND.value: status.HTTP_404_NOT_FOUND,
+    ConsumerCatalogWriteErrorCode.CATEGORY_NOT_FOUND.value: status.HTTP_404_NOT_FOUND,
     InventoryAdminErrorCode.INVENTORY_ALREADY_OPEN.value: status.HTTP_409_CONFLICT,
     InventoryAdminErrorCode.INVENTORY_NOT_OPEN.value: status.HTTP_409_CONFLICT,
     InventoryAdminErrorCode.BELOW_RESERVED.value: status.HTTP_409_CONFLICT,
@@ -83,6 +86,7 @@ def _item_view(item: ConsumerCatalogItem) -> CatalogItemView:
         business_application_id=item.business_application_id,
         catalog_item_stable_id=item.catalog_item_stable_id,
         offering_kind=ConsumerCatalogOfferingKind(item.offering_kind),
+        category_id=item.category_id,
         title=item.title,
         unit_price_minor=item.unit_price_minor,
         currency_code=item.currency_code,
@@ -132,6 +136,7 @@ def post_catalog_item(
         offering_kind=body.offering_kind,
         title=body.title,
         unit_price_minor=body.unit_price_minor,
+        category_id=body.category_id,
     )
     if isinstance(result, ConsumerCatalogWriteError):
         _fail(result)
@@ -187,6 +192,27 @@ def patch_catalog_item_price(
         business_application_id=application_id,
         catalog_item_id=catalog_item_id,
         unit_price_minor=body.unit_price_minor,
+    )
+    if isinstance(result, ConsumerCatalogWriteError):
+        _fail(result)
+    session.commit()
+    return _item_view(result)
+
+
+@router.patch("/items/{catalog_item_id}/category", response_model=CatalogItemView)
+def patch_catalog_item_category(
+    application_id: uuid.UUID,
+    catalog_item_id: uuid.UUID,
+    body: CatalogItemCategoryRequest,
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    session: Session = Depends(get_db),
+) -> CatalogItemView:
+    result = set_catalog_offering_category(
+        session,
+        owner_user_id=principal.user_id,
+        business_application_id=application_id,
+        catalog_item_id=catalog_item_id,
+        category_id=body.category_id,
     )
     if isinstance(result, ConsumerCatalogWriteError):
         _fail(result)

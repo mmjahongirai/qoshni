@@ -3,7 +3,7 @@ import 'package:qoshni/features/business_platform/application/business_live_bran
 import 'package:qoshni/features/business_platform/domain/authoritative_catalog/authoritative_catalog.dart';
 import 'package:qoshni/features/business_platform/domain/trade_rules/trade_rules.dart';
 
-/// Minimum order and discounts of the business loaded in [branches].
+/// Minimum order, delivery and discounts of the business loaded in [branches].
 ///
 /// The owner and managers see them; operators do not.
 class BusinessTradeRulesController extends ChangeNotifier {
@@ -23,6 +23,7 @@ class BusinessTradeRulesController extends ChangeNotifier {
   bool saving = false;
   bool loaded = false;
   int? minimumOrder;
+  DeliverySettings delivery = const DeliverySettings();
   List<LiveDiscount> discounts = const [];
   AuthoritativeCatalogFailure? failure;
 
@@ -38,6 +39,7 @@ class BusinessTradeRulesController extends ChangeNotifier {
     final businessId = branches.business?.businessId;
     loaded = false;
     minimumOrder = null;
+    delivery = const DeliverySettings();
     discounts = const [];
     failure = null;
     if (!isAvailable || token == null || businessId == null) {
@@ -48,12 +50,14 @@ class BusinessTradeRulesController extends ChangeNotifier {
     loading = true;
     notifyListeners();
     try {
-      final (minimum, listed) = await (
+      final (minimum, delivers, listed) = await (
         repository.minimumOrder(accessToken: token, businessId: businessId),
+        repository.deliverySettings(accessToken: token, businessId: businessId),
         repository.listDiscounts(accessToken: token, businessId: businessId),
       ).wait;
       if (branches.business?.businessId == businessId) {
         minimumOrder = minimum;
+        delivery = delivers;
         discounts = listed;
         loaded = true;
       }
@@ -76,6 +80,17 @@ class BusinessTradeRulesController extends ChangeNotifier {
         amountMinor: amountMinor,
       );
       return () => minimumOrder = saved;
+    });
+  }
+
+  Future<bool> saveDelivery(DeliverySettings settings) {
+    return _write((token, businessId) async {
+      final saved = await repository.saveDeliverySettings(
+        accessToken: token,
+        businessId: businessId,
+        settings: settings,
+      );
+      return () => delivery = saved;
     });
   }
 

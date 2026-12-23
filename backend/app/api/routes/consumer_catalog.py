@@ -11,6 +11,9 @@ from app.api.deps.access import get_current_principal
 from app.api.schemas.consumer_catalog import (
     BuyerBranchListResponse,
     BuyerBranchView,
+    CatalogCategoryListResponse,
+    CatalogCategoryView,
+    CatalogTopCategoryView,
     ConsumerCatalogErrorResponse,
     ConsumerCatalogItemView,
     ConsumerCatalogResponse,
@@ -18,7 +21,11 @@ from app.api.schemas.consumer_catalog import (
 from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.db.models.business_onboarding import BusinessOnboardingApplication
-from app.db.models.consumer_catalog import ConsumerCatalogInventory, ConsumerCatalogItem
+from app.db.models.consumer_catalog import (
+    CatalogCategory,
+    ConsumerCatalogInventory,
+    ConsumerCatalogItem,
+)
 from app.domain.business_onboarding import VerificationStatus
 from app.domain.checkout_limits import CHECKOUT_CURRENCY_UZS
 from app.domain.consumer_catalog import ConsumerCatalogItemStatus
@@ -47,6 +54,36 @@ def _verified_application(
     if application is None or application.verification_status != VerificationStatus.VERIFIED.value:
         return None
     return application
+
+
+@router.get("/categories", response_model=CatalogCategoryListResponse)
+def list_categories(session: Session = Depends(get_db)) -> CatalogCategoryListResponse:
+    """The platform's categories; the same for everyone, signed in or not."""
+    rows = session.scalars(
+        select(CatalogCategory).order_by(CatalogCategory.sort_order, CatalogCategory.slug)
+    ).all()
+
+    def fields(row: CatalogCategory) -> dict:
+        return {
+            "category_id": row.id,
+            "slug": row.slug,
+            "name_uz": row.name_uz,
+            "name_ru": row.name_ru,
+            "name_en": row.name_en,
+        }
+
+    return CatalogCategoryListResponse(
+        categories=[
+            CatalogTopCategoryView(
+                **fields(top),
+                children=[
+                    CatalogCategoryView(**fields(row)) for row in rows if row.parent_id == top.id
+                ],
+            )
+            for top in rows
+            if top.parent_id is None
+        ]
+    )
 
 
 @router.get(
@@ -90,6 +127,7 @@ def list_business_offerings(
             ConsumerCatalogItemView(
                 catalog_item_stable_id=item.catalog_item_stable_id,
                 offering_kind=item.offering_kind,
+                category_id=item.category_id,
                 title=item.title,
                 unit_price_minor=item.unit_price_minor,
                 currency_code=item.currency_code,

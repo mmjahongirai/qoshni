@@ -121,6 +121,8 @@ class QoshniOrderPlacementService {
         'branch_unavailable' => QoshniOrderPlacementOutcome.branchUnavailable,
         'branch_closed' => QoshniOrderPlacementOutcome.branchClosed,
         'below_minimum_order' => QoshniOrderPlacementOutcome.belowMinimumOrder,
+        'delivery_unavailable' =>
+          QoshniOrderPlacementOutcome.deliveryUnavailable,
         _ => null,
       };
       if (refusal != null) {

@@ -32,6 +32,34 @@ class TradeRulesApiRepository implements TradeRulesRepository {
       );
 
   @override
+  Future<DeliverySettings> deliverySettings({
+    required String accessToken,
+    required String businessId,
+  }) =>
+      _send(
+        accessToken,
+        'GET',
+        businessId,
+        'delivery-settings',
+        DeliverySettings.fromJson,
+      );
+
+  @override
+  Future<DeliverySettings> saveDeliverySettings({
+    required String accessToken,
+    required String businessId,
+    required DeliverySettings settings,
+  }) =>
+      _send(
+        accessToken,
+        'PUT',
+        businessId,
+        'delivery-settings',
+        DeliverySettings.fromJson,
+        body: settings.toJson(),
+      );
+
+  @override
   Future<List<LiveDiscount>> listDiscounts({
     required String accessToken,
     required String businessId,

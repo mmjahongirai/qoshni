@@ -25,6 +25,7 @@ class CheckoutQuoteErrorCode(StrEnum):
     VALIDATION_FAILED = "validation_failed"
     AUTHORITATIVE_CATALOG_UNAVAILABLE = "authoritative_catalog_unavailable"
     BELOW_MINIMUM_ORDER = "below_minimum_order"
+    DELIVERY_UNAVAILABLE = "delivery_unavailable"
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,6 +41,7 @@ class IssuedCheckoutQuote:
     expires_at: datetime
     subtotal_minor: int
     discount_minor: int
+    delivery_fee_minor: int
     total_minor: int
     currency_code: str
 
@@ -125,13 +127,18 @@ def issue_checkout_quote(
         )
 
     now = datetime.now(UTC)
-    charges = order_charges(session, snapshots, now=now)
+    charges = order_charges(session, snapshots, now=now, fulfillment_type=fulfillment_type)
+    if not charges.delivery_available:
+        return CheckoutQuoteError(
+            code=CheckoutQuoteErrorCode.DELIVERY_UNAVAILABLE,
+            message="This business does not deliver.",
+        )
     if not charges.meets_minimum:
         return CheckoutQuoteError(
             code=CheckoutQuoteErrorCode.BELOW_MINIMUM_ORDER,
             message="The order is below the minimum of this business.",
         )
-    total = subtotal - charges.discount_minor
+    total = subtotal - charges.discount_minor + charges.delivery_fee_minor
     quote_id = uuid.uuid4()
     expires_at = now + CHECKOUT_QUOTE_TTL
     quote = CheckoutQuote(
@@ -142,6 +149,7 @@ def issue_checkout_quote(
         currency_code=CHECKOUT_CURRENCY_UZS,
         subtotal_minor=subtotal,
         discount_minor=charges.discount_minor,
+        delivery_fee_minor=charges.delivery_fee_minor,
         total_minor=total,
         pricing_revision=pricing_revision,
         cart_revision=cart_revision,
@@ -159,6 +167,7 @@ def issue_checkout_quote(
         expires_at=expires_at,
         subtotal_minor=subtotal,
         discount_minor=charges.discount_minor,
+        delivery_fee_minor=charges.delivery_fee_minor,
         total_minor=total,
         currency_code=CHECKOUT_CURRENCY_UZS,
     )
@@ -210,12 +219,18 @@ def validate_quote_for_placement(
         drift = _catalog_drift_error(quote, catalog)
         if drift is not None:
             return drift
-    # Same lines and unit prices as quoted, so only the discount can differ.
-    charges = order_charges(session, quote.lines, now=now or datetime.now(UTC))
-    if charges.discount_minor != quote.discount_minor:
+    # Same lines and unit prices as quoted, so only the discount and delivery can differ.
+    charges = order_charges(
+        session, quote.lines, now=now or datetime.now(UTC), fulfillment_type=fulfillment_type
+    )
+    if (
+        not charges.delivery_available
+        or charges.discount_minor != quote.discount_minor
+        or charges.delivery_fee_minor != quote.delivery_fee_minor
+    ):
         return CheckoutQuoteError(
             code=CheckoutQuoteErrorCode.VALIDATION_FAILED,
-            message="The discount changed since the quote; request a new quote.",
+            message="The discount or delivery changed since the quote; request a new quote.",
         )
     return None
 

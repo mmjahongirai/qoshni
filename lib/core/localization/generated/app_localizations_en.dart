@@ -7317,4 +7317,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String orderDiscountLine(String amount) {
     return 'Discount: −$amount so‘m';
   }
+
+  @override
+  String get tradeRulesDeliveryTitle => 'Delivery';
+
+  @override
+  String get tradeRulesDeliveryOff => 'No delivery';
+
+  @override
+  String get tradeRulesDeliveryFree => 'Free';
+
+  @override
+  String tradeRulesDeliveryFreeOver(String fee, String amount) {
+    return '$fee, free from $amount';
+  }
+
+  @override
+  String get tradeRulesDeliveryOffer => 'We deliver orders';
+
+  @override
+  String get tradeRulesDeliveryFee => 'Delivery fee, so‘m';
+
+  @override
+  String get tradeRulesDeliveryFeeHelp => 'Enter 0 if delivery is free.';
+
+  @override
+  String get tradeRulesDeliveryFreeOverLabel => 'Free from this amount, so‘m';
+
+  @override
+  String get tradeRulesDeliveryFreeOverHelp =>
+      'Counted before discounts. Leave empty if not needed.';
+
+  @override
+  String get checkoutPriceDelivery => 'Delivery';
+
+  @override
+  String get checkoutDeliveryFree => 'Free';
+
+  @override
+  String get checkoutDeliveryUnavailable =>
+      'This shop does not deliver. Choose pickup.';
+
+  @override
+  String orderDeliveryLine(String amount) {
+    return 'Delivery: $amount so‘m';
+  }
+
+  @override
+  String get businessLiveCatalogCategory => 'Category';
+
+  @override
+  String get businessLiveCatalogCategoryNone => 'Not chosen';
+
+  @override
+  String get businessLiveCatalogCategoriesFailed => 'Categories did not load.';
 }

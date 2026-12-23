@@ -1,4 +1,4 @@
-"""Minimum order and discounts, changed by the owner or a manager."""
+"""Minimum order, delivery fee and discounts, changed by the owner or a manager."""
 
 from __future__ import annotations
 
@@ -9,18 +9,20 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.api.schemas.trade_rules import (
+    DeliverySettingsBody,
     DiscountCreateRequest,
     DiscountState,
     DiscountView,
     OrderRulesBody,
 )
 from app.db.models.consumer_catalog import ConsumerCatalogItem
-from app.db.models.trade_rules import Discount
+from app.db.models.trade_rules import BusinessDeliverySettings, Discount
 from app.domain.business_staff import BusinessPermission
 from app.domain.consumer_catalog import ConsumerCatalogItemStatus
 from app.domain.trade_rules import (
     BASIS_POINTS_PER_PERCENT,
     BUSINESS_DISCOUNTS_MAX,
+    DeliveryMode,
     DiscountScope,
     DiscountStatus,
 )
@@ -90,6 +92,54 @@ def replace_order_rules(
     found[0].min_order_minor = rules.min_order_minor
     session.flush()
     return rules
+
+
+def get_delivery_settings(
+    session: Session, *, actor_user_id: uuid.UUID, business_id: uuid.UUID
+) -> DeliverySettingsBody | BusinessProfileError:
+    found = accessible_business(
+        session,
+        actor_user_id=actor_user_id,
+        business_id=business_id,
+        permission=BusinessPermission.CATALOG,
+    )
+    if isinstance(found, BusinessProfileError):
+        return found
+    row = session.get(BusinessDeliverySettings, business_id)
+    if row is None:
+        return DeliverySettingsBody(mode=DeliveryMode.OFF)
+    return DeliverySettingsBody(
+        mode=DeliveryMode(row.mode),
+        flat_fee_minor=row.flat_fee_minor,
+        free_over_minor=row.free_over_minor,
+    )
+
+
+def replace_delivery_settings(
+    session: Session,
+    *,
+    actor_user_id: uuid.UUID,
+    business_id: uuid.UUID,
+    settings: DeliverySettingsBody,
+) -> DeliverySettingsBody | BusinessProfileError:
+    # Locks the business, so two first saves cannot both insert a row.
+    found = active_business(
+        session,
+        actor_user_id=actor_user_id,
+        business_id=business_id,
+        permission=BusinessPermission.CATALOG,
+    )
+    if isinstance(found, BusinessProfileError):
+        return found
+    row = session.get(BusinessDeliverySettings, business_id)
+    if row is None:
+        row = BusinessDeliverySettings(business_id=business_id)
+        session.add(row)
+    row.mode = settings.mode.value
+    row.flat_fee_minor = settings.flat_fee_minor
+    row.free_over_minor = settings.free_over_minor
+    session.flush()
+    return settings
 
 
 def list_discounts(

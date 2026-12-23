@@ -117,4 +117,55 @@ void main() {
       findsOneWidget,
     );
   });
+
+  Future<QoshniCheckoutPriceController> pumpDelivery(
+    WidgetTester tester,
+    Map<String, dynamic> answer,
+  ) async {
+    final controller = QoshniCheckoutPriceController(
+      fetch: (_, _) async => QoshniServerPrice.fromJson(answer),
+    );
+    await controller.load([_line], QoshniCheckoutFulfillmentType.delivery);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: Scaffold(body: CheckoutPriceSummary(controller: controller)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return controller;
+  }
+
+  testWidgets('shows the delivery fee', (tester) async {
+    final controller = await pumpDelivery(tester, {
+      'subtotal_minor': 8000,
+      'delivery_fee_minor': 1500,
+      'total_minor': 9500,
+    });
+    expect(controller.canOrder, isTrue);
+    expect(find.text('8,000 so‘m'), findsOneWidget);
+    expect(find.text('1,500 so‘m'), findsOneWidget);
+    expect(find.text('9,500 so‘m'), findsOneWidget);
+  });
+
+  testWidgets('free delivery is said in words', (tester) async {
+    await pumpDelivery(tester, {'total_minor': 8000});
+    expect(find.text('Free'), findsOneWidget);
+  });
+
+  testWidgets('a shop that does not deliver cannot be ordered from',
+      (tester) async {
+    final controller = await pumpDelivery(
+      tester,
+      {'total_minor': 8000, 'delivery_available': false},
+    );
+    expect(controller.canOrder, isFalse);
+    expect(
+      find.byKey(const ValueKey('checkout-delivery-unavailable')),
+      findsOneWidget,
+    );
+    expect(find.text('Free'), findsNothing);
+  });
 }

@@ -38,6 +38,29 @@ def _in_values(column: str, enum_type: type[StrEnum]) -> str:
     return f"{column} IN ({values})"
 
 
+class CatalogCategory(Base):
+    """A platform category. Top categories have no parent; there are two levels.
+
+    The rows come from migrations; businesses only choose from them.
+    """
+
+    __tablename__ = "catalog_categories"
+    __table_args__ = (
+        CheckConstraint("parent_id IS NULL OR parent_id != id", name="catalog_category_not_own_parent"),
+        UniqueConstraint("slug", name="uq_catalog_categories_slug"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    parent_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("catalog_categories.id", ondelete="RESTRICT"), nullable=True, index=True
+    )
+    slug: Mapped[str] = mapped_column(String(64), nullable=False)
+    name_uz: Mapped[str] = mapped_column(String(80), nullable=False)
+    name_ru: Mapped[str] = mapped_column(String(80), nullable=False)
+    name_en: Mapped[str] = mapped_column(String(80), nullable=False)
+    sort_order: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
 class ConsumerCatalogInventory(Base):
     """On-hand and reserved units for one catalog item.
 
@@ -199,6 +222,9 @@ class ConsumerCatalogItem(Base):
         String(CATALOG_ITEM_STABLE_ID_MAX_LENGTH), nullable=False
     )
     offering_kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    category_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("catalog_categories.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     title: Mapped[str] = mapped_column(String(CATALOG_ITEM_TITLE_MAX_LENGTH), nullable=False)
     unit_price_minor: Mapped[int] = mapped_column(Integer, nullable=False)
     currency_code: Mapped[str] = mapped_column(

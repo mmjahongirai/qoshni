@@ -63,6 +63,7 @@ class BusinessOrderView(BaseModel):
     currency_code: str
     subtotal_minor: int
     discount_minor: int
+    delivery_fee_minor: int
     total_minor: int
     created_at: datetime
     updated_at: datetime
@@ -145,6 +146,7 @@ def get_business_orders(
                 currency_code=record.currency_code,
                 subtotal_minor=record.subtotal_minor,
                 discount_minor=record.discount_minor,
+                delivery_fee_minor=record.delivery_fee_minor,
                 total_minor=record.total_minor,
                 created_at=record.created_at,
                 updated_at=record.updated_at,
@@ -202,6 +204,7 @@ def _order_response(record, *, replay: bool) -> PlaceOrderResponse:
         currency_code=record.currency_code,
         subtotal_minor=record.subtotal_minor,
         discount_minor=record.discount_minor,
+        delivery_fee_minor=record.delivery_fee_minor,
         total_minor=record.total_minor,
         checkout_correlation_id=record.checkout_correlation_id,
         idempotent_replay=replay,

@@ -3,6 +3,20 @@ import 'package:qoshni/features/business_platform/domain/authoritative_catalog/a
 /// Owner catalog API. Callers pass the onboarding application UUID, never a
 /// local business profile id.
 abstract class AuthoritativeCatalogRepository {
+  /// The platform's categories, the same for every business.
+  Future<List<LiveCatalogCategory>> listCategories({
+    required String accessToken,
+    required String applicationId,
+  });
+
+  /// A null [categoryId] takes the item out of its category.
+  Future<AuthoritativeCatalogItem> updateCategory({
+    required String accessToken,
+    required String applicationId,
+    required String catalogItemId,
+    required String? categoryId,
+  });
+
   Future<List<AuthoritativeCatalogItem>> listItems({
     required String accessToken,
     required String applicationId,
@@ -21,6 +35,7 @@ abstract class AuthoritativeCatalogRepository {
     required AuthoritativeOfferingKind offeringKind,
     required String title,
     required int unitPriceMinor,
+    String? categoryId,
   });
 
   Future<AuthoritativeCatalogItem> updatePrice({

@@ -165,10 +165,14 @@ class _CheckoutPageState extends State<CheckoutPage> {
           l10n.checkoutServerOrderCatalogUnavailable,
         QoshniServerQuoteIssueOutcome.belowMinimumOrder =>
           l10n.checkoutBelowMinimumShort,
+        QoshniServerQuoteIssueOutcome.deliveryUnavailable =>
+          l10n.checkoutDeliveryUnavailable,
         _ => l10n.checkoutPricingErrorBody,
       };
       if (issueResult.outcome ==
-          QoshniServerQuoteIssueOutcome.belowMinimumOrder) {
+              QoshniServerQuoteIssueOutcome.belowMinimumOrder ||
+          issueResult.outcome ==
+              QoshniServerQuoteIssueOutcome.deliveryUnavailable) {
         _loadServerPrice(session);
       }
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
@@ -237,6 +241,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
       QoshniOrderPlacementOutcome.branchClosed => l10n.checkoutBranchClosed,
       QoshniOrderPlacementOutcome.belowMinimumOrder =>
         l10n.checkoutBelowMinimumShort,
+      QoshniOrderPlacementOutcome.deliveryUnavailable =>
+        l10n.checkoutDeliveryUnavailable,
       QoshniOrderPlacementOutcome.staleQuote => l10n.checkoutPriceChanged,
       _ => l10n.checkoutPricingErrorBody,
     };
@@ -249,6 +255,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
       ]);
     }
     if (result.outcome == QoshniOrderPlacementOutcome.belowMinimumOrder ||
+        result.outcome == QoshniOrderPlacementOutcome.deliveryUnavailable ||
         result.outcome == QoshniOrderPlacementOutcome.staleQuote) {
       _loadServerPrice(session);
     }

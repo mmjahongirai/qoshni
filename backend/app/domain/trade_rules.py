@@ -1,4 +1,4 @@
-"""Minimum order and business discounts (architecture section 11).
+"""Minimum order, delivery fee and business discounts (architecture section 11).
 
 Amounts are whole so'm: ``minor`` means so'm, tiyin is not used.
 """
@@ -22,12 +22,26 @@ class DiscountStatus(StrEnum):
     ENDED = "ended"
 
 
+class DeliveryMode(StrEnum):
+    """A fee by distance needs the buyer's address, which orders do not keep yet."""
+
+    OFF = "off"
+    FLAT = "flat"
+
+
 TRADE_AMOUNT_MAX_MINOR = 1_000_000_000
 DISCOUNT_PERCENT_MAX = 90
 BASIS_POINTS_PER_PERCENT = 100
 _BASIS_POINTS = 10_000
 # Discounts that are running or still to come, per business.
 BUSINESS_DISCOUNTS_MAX = 50
+
+
+def delivery_fee(subtotal_minor: int, *, flat_fee_minor: int, free_over_minor: int | None) -> int:
+    """``subtotal_minor`` is the price of the goods before discounts."""
+    if free_over_minor is not None and subtotal_minor >= free_over_minor:
+        return 0
+    return flat_fee_minor
 
 
 @dataclass(frozen=True, slots=True)

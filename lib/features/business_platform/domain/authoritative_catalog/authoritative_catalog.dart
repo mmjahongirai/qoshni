@@ -108,6 +108,42 @@ void requireAuthoritativeApplicationId(String applicationId) {
   }
 }
 
+/// A platform category. Top ones hold [children]; there are two levels.
+class LiveCatalogCategory {
+  const LiveCatalogCategory({
+    required this.categoryId,
+    required this.nameUz,
+    required this.nameRu,
+    required this.nameEn,
+    this.children = const [],
+  });
+
+  factory LiveCatalogCategory.fromJson(Map<String, dynamic> json) {
+    return LiveCatalogCategory(
+      categoryId: _string(json, 'category_id'),
+      nameUz: _string(json, 'name_uz'),
+      nameRu: _string(json, 'name_ru'),
+      nameEn: _string(json, 'name_en'),
+      children: [
+        for (final child in json['children'] as List? ?? const [])
+          if (child is Map<String, dynamic>) LiveCatalogCategory.fromJson(child),
+      ],
+    );
+  }
+
+  final String categoryId;
+  final String nameUz;
+  final String nameRu;
+  final String nameEn;
+  final List<LiveCatalogCategory> children;
+
+  String name(String languageCode) => switch (languageCode) {
+        'ru' => nameRu,
+        'en' => nameEn,
+        _ => nameUz,
+      };
+}
+
 class AuthoritativeCatalogItem {
   const AuthoritativeCatalogItem({
     required this.catalogItemId,
@@ -121,6 +157,7 @@ class AuthoritativeCatalogItem {
     required this.status,
     required this.createdAt,
     required this.updatedAt,
+    this.categoryId,
   });
 
   final String catalogItemId;
@@ -132,6 +169,9 @@ class AuthoritativeCatalogItem {
   final String currencyCode;
   final int pricingRevision;
   final AuthoritativeCatalogItemStatus status;
+
+  /// Null when the item is not in a category.
+  final String? categoryId;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -148,6 +188,7 @@ class AuthoritativeCatalogItem {
       currencyCode: _string(json, 'currency_code'),
       pricingRevision: _int(json, 'pricing_revision'),
       status: AuthoritativeCatalogItemStatus.parse(_string(json, 'status')),
+      categoryId: json['category_id'] as String?,
       createdAt: DateTime.parse(_string(json, 'created_at')),
       updatedAt: DateTime.parse(_string(json, 'updated_at')),
     );
