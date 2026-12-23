@@ -52,6 +52,21 @@ def test_s3_factory_creates_adapter_with_mock_boto(monkeypatch: pytest.MonkeyPat
     mock_session.client.assert_called_once()
 
 
+def test_custom_endpoint_uses_path_addresses(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Supabase Storage has no per-bucket host names."""
+    monkeypatch.setenv("QOSHNI_OBJECT_STORAGE_PROVIDER", "s3")
+    monkeypatch.setenv("QOSHNI_OBJECT_STORAGE_BUCKET", "photos")
+    monkeypatch.setenv("QOSHNI_OBJECT_STORAGE_REGION", "eu-central-1")
+    monkeypatch.setenv("QOSHNI_OBJECT_STORAGE_ENDPOINT", "https://s3.example.test/storage/v1/s3")
+    monkeypatch.setenv("QOSHNI_OBJECT_STORAGE_ACCESS_KEY_ID", "AKIAEXAMPLE")
+    monkeypatch.setenv("QOSHNI_OBJECT_STORAGE_SECRET_ACCESS_KEY", "secret-value")
+    backend = create_object_storage(Settings())
+    url = backend._client.generate_presigned_url(
+        "get_object", Params={"Bucket": "photos", "Key": "a/200.jpg"}
+    )
+    assert url.startswith("https://s3.example.test/storage/v1/s3/photos/a/200.jpg?")
+
+
 def test_s3_factory_fail_closed_without_credentials(monkeypatch: pytest.MonkeyPatch) -> None:
     settings = Settings.model_construct(
         object_storage_provider="s3",

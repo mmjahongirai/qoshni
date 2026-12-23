@@ -7338,4 +7338,35 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get businessLiveCatalogCategoriesFailed => 'Kategoriyalar yuklanmadi.';
+
+  @override
+  String get businessLiveCatalogPhotoAdd => 'Rasm qo‘shish';
+
+  @override
+  String get businessLiveCatalogPhotoRemove => 'Rasmni o‘chirish';
+
+  @override
+  String get businessLiveCatalogPhotoRemoveTitle => 'Bu rasm o‘chirilsinmi?';
+
+  @override
+  String businessLiveCatalogPhotoLabel(String title, int number) {
+    return '$title, $number-rasm';
+  }
+
+  @override
+  String get businessLiveCatalogPhotoInvalid =>
+      'JPEG, PNG yoki WebP formatidagi rasm tanlang.';
+
+  @override
+  String get businessLiveCatalogPhotoTooLarge =>
+      'Rasm 10 MB dan katta. Kichikroq rasm tanlang.';
+
+  @override
+  String businessLiveCatalogPhotoLimit(int count) {
+    return 'Bitta mahsulotga $count tagacha rasm qo‘yiladi.';
+  }
+
+  @override
+  String get businessLiveCatalogPhotoUnavailable =>
+      'Hozir rasmlarni saqlab bo‘lmayapti. Keyinroq urinib ko‘ring.';
 }

@@ -7371,4 +7371,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get businessLiveCatalogCategoriesFailed => 'Categories did not load.';
+
+  @override
+  String get businessLiveCatalogPhotoAdd => 'Add photo';
+
+  @override
+  String get businessLiveCatalogPhotoRemove => 'Remove photo';
+
+  @override
+  String get businessLiveCatalogPhotoRemoveTitle => 'Remove this photo?';
+
+  @override
+  String businessLiveCatalogPhotoLabel(String title, int number) {
+    return '$title, photo $number';
+  }
+
+  @override
+  String get businessLiveCatalogPhotoInvalid =>
+      'Choose a JPEG, PNG or WebP photo.';
+
+  @override
+  String get businessLiveCatalogPhotoTooLarge =>
+      'The photo is larger than 10 MB. Choose a smaller one.';
+
+  @override
+  String businessLiveCatalogPhotoLimit(int count) {
+    return 'An offering can have up to $count photos.';
+  }
+
+  @override
+  String get businessLiveCatalogPhotoUnavailable =>
+      'Photos cannot be saved right now. Try again later.';
 }

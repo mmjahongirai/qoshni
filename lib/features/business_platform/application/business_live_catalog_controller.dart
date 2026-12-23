@@ -9,6 +9,10 @@ const int liveCatalogStableIdMaxLength = 128;
 
 const int liveCatalogTitleMaxLength = 256;
 
+/// Limits of the photo upload API.
+const int liveCatalogMaxImages = 5;
+const int liveCatalogMaxImageBytes = 10 * 1024 * 1024;
+
 /// Live catalog list and edits. Values shown after a write come from the
 /// server response. Sample offerings are never inserted here.
 class BusinessLiveCatalogController extends ChangeNotifier {
@@ -118,6 +122,30 @@ class BusinessLiveCatalogController extends ChangeNotifier {
     });
   }
 
+  Future<bool> addImage({
+    required String catalogItemId,
+    required List<int> bytes,
+  }) {
+    if (bytes.length > liveCatalogMaxImageBytes) {
+      return _rejectInput(serverCode: 'image_too_large');
+    }
+    return _write(() {
+      return integration.addImage(catalogItemId: catalogItemId, bytes: bytes);
+    });
+  }
+
+  Future<bool> removeImage({
+    required String catalogItemId,
+    required String mediaId,
+  }) {
+    return _write(() {
+      return integration.removeImage(
+        catalogItemId: catalogItemId,
+        mediaId: mediaId,
+      );
+    });
+  }
+
   Future<bool> updateCategory({
     required String catalogItemId,
     required String? categoryId,
@@ -147,10 +175,11 @@ class BusinessLiveCatalogController extends ChangeNotifier {
         unitPriceMinor <= liveCatalogMaxUnitPriceMinor;
   }
 
-  Future<bool> _rejectInput() async {
-    failure = const AuthoritativeCatalogFailure(
+  Future<bool> _rejectInput({String? serverCode}) async {
+    failure = AuthoritativeCatalogFailure(
       code: AuthoritativeCatalogErrorCode.validationFailed,
       message: 'Catalog input was rejected before a request was sent.',
+      serverCode: serverCode,
     );
     notifyListeners();
     return false;
@@ -174,8 +203,9 @@ class BusinessLiveCatalogController extends ChangeNotifier {
     }
     items = [
       for (final item in items)
-        if (item.catalogItemId != saved.catalogItemId) item,
-      saved,
+        item.catalogItemId == saved.catalogItemId ? saved : item,
+      if (!items.any((item) => item.catalogItemId == saved.catalogItemId))
+        saved,
     ];
     failure = null;
     listFailed = false;

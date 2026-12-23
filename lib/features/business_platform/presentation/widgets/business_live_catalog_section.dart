@@ -1,3 +1,5 @@
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:qoshni/core/localization/generated/app_localizations.dart';
@@ -8,15 +10,31 @@ import 'package:qoshni/features/business_platform/application/business_live_cata
 import 'package:qoshni/features/business_platform/domain/authoritative_catalog/authoritative_catalog.dart';
 import 'package:qoshni/features/business_platform/presentation/widgets/business_live_inventory_panel.dart';
 
+/// The chosen photo's bytes, or null when nothing was chosen.
+typedef CatalogPhotoPicker = Future<Uint8List?> Function();
+
+Future<Uint8List?> _pickPhoto() async {
+  final result = await FilePicker.platform.pickFiles(
+    type: FileType.image,
+    withData: true,
+  );
+  return result?.files.firstOrNull?.bytes;
+}
+
 /// Owner catalog management for the verified onboarding application.
 ///
 /// Archive can return to active or inactive because the catalog status API
 /// accepts every [AuthoritativeCatalogItemStatus] and does not treat archive
 /// as terminal. Live stock for each item is loaded separately.
 class BusinessLiveCatalogSection extends StatefulWidget {
-  const BusinessLiveCatalogSection({super.key, this.catalog});
+  const BusinessLiveCatalogSection({
+    super.key,
+    this.catalog,
+    this.pickPhoto = _pickPhoto,
+  });
 
   final BusinessLiveCatalogController? catalog;
+  final CatalogPhotoPicker pickPhoto;
 
   @override
   State<BusinessLiveCatalogSection> createState() =>
@@ -82,7 +100,11 @@ class _BusinessLiveCatalogSectionState
                 )
               else
                 for (final item in _catalog.items) ...[
-                  _CatalogItemCard(catalog: _catalog, item: item),
+                  _CatalogItemCard(
+                    catalog: _catalog,
+                    item: item,
+                    pickPhoto: widget.pickPhoto,
+                  ),
                   const SizedBox(height: AppSpacing.sm),
                 ],
               const SizedBox(height: AppSpacing.xs),
@@ -172,10 +194,15 @@ class _CatalogMessage extends StatelessWidget {
 }
 
 class _CatalogItemCard extends StatelessWidget {
-  const _CatalogItemCard({required this.catalog, required this.item});
+  const _CatalogItemCard({
+    required this.catalog,
+    required this.item,
+    required this.pickPhoto,
+  });
 
   final BusinessLiveCatalogController catalog;
   final AuthoritativeCatalogItem item;
+  final CatalogPhotoPicker pickPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -223,6 +250,8 @@ class _CatalogItemCard extends StatelessWidget {
               color: colorScheme.onSurfaceVariant,
             ),
           ),
+          const SizedBox(height: AppSpacing.sm),
+          _CatalogPhotos(catalog: catalog, item: item, pickPhoto: pickPhoto),
           const SizedBox(height: AppSpacing.sm),
           _CategoryField(
             key: Key('live-catalog-category-${item.catalogItemId}'),
@@ -287,6 +316,142 @@ class _CatalogItemCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _CatalogPhotos extends StatelessWidget {
+  const _CatalogPhotos({
+    required this.catalog,
+    required this.item,
+    required this.pickPhoto,
+  });
+
+  static const double _size = 88;
+
+  final BusinessLiveCatalogController catalog;
+  final AuthoritativeCatalogItem item;
+  final CatalogPhotoPicker pickPhoto;
+
+  Future<void> _add(BuildContext context) async {
+    final bytes = await pickPhoto();
+    if (bytes == null) {
+      return;
+    }
+    await catalog.addImage(catalogItemId: item.catalogItemId, bytes: bytes);
+    if (context.mounted) {
+      _showFailure(context);
+    }
+  }
+
+  Future<void> _remove(BuildContext context, LiveCatalogImage image) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.businessLiveCatalogPhotoRemoveTitle),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.businessLiveCatalogCancel),
+          ),
+          FilledButton(
+            key: const Key('live-catalog-photo-remove-confirm'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.businessLiveCatalogPhotoRemove),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) {
+      return;
+    }
+    await catalog.removeImage(
+      catalogItemId: item.catalogItemId,
+      mediaId: image.mediaId,
+    );
+    if (context.mounted) {
+      _showFailure(context);
+    }
+  }
+
+  /// The list's own message can be far above this card.
+  void _showFailure(BuildContext context) {
+    final failure = catalog.failure;
+    if (failure != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(_failureMessage(AppLocalizations.of(context), failure)),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (item.images.isNotEmpty) ...[
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: [
+              for (final (index, image) in item.images.indexed)
+                Stack(
+                  children: [
+                    ClipRRect(
+                      borderRadius: AppRadius.lgAll,
+                      child: Image.network(
+                        image.thumbnailUrl,
+                        key: Key('live-catalog-photo-${image.mediaId}'),
+                        width: _size,
+                        height: _size,
+                        fit: BoxFit.cover,
+                        semanticLabel: l10n.businessLiveCatalogPhotoLabel(
+                          item.title,
+                          index + 1,
+                        ),
+                        errorBuilder: (_, _, _) => Container(
+                          width: _size,
+                          height: _size,
+                          color: colorScheme.surfaceContainerHighest,
+                          child: Icon(
+                            Icons.broken_image_outlined,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      child: IconButton.filledTonal(
+                        key: Key('live-catalog-photo-remove-${image.mediaId}'),
+                        tooltip: l10n.businessLiveCatalogPhotoRemove,
+                        iconSize: 18,
+                        onPressed: catalog.saving
+                            ? null
+                            : () => _remove(context, image),
+                        icon: const Icon(Icons.close),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+        ],
+        if (item.images.length < liveCatalogMaxImages)
+          OutlinedButton.icon(
+            key: Key('live-catalog-photo-add-${item.catalogItemId}'),
+            onPressed: catalog.saving ? null : () => _add(context),
+            icon: const Icon(Icons.add_photo_alternate_outlined),
+            label: Text(l10n.businessLiveCatalogPhotoAdd),
+          ),
+      ],
     );
   }
 }
@@ -669,6 +834,17 @@ String _failureMessage(
   AppLocalizations l10n,
   AuthoritativeCatalogFailure? failure,
 ) {
+  final photoMessage = switch (failure?.serverCode) {
+    'image_invalid' => l10n.businessLiveCatalogPhotoInvalid,
+    'image_too_large' => l10n.businessLiveCatalogPhotoTooLarge,
+    'image_limit_reached' =>
+      l10n.businessLiveCatalogPhotoLimit(liveCatalogMaxImages),
+    'image_storage_unavailable' => l10n.businessLiveCatalogPhotoUnavailable,
+    _ => null,
+  };
+  if (photoMessage != null) {
+    return photoMessage;
+  }
   return switch (failure?.code) {
     AuthoritativeCatalogErrorCode.authenticationRequired =>
       l10n.businessLiveCatalogErrorSession,

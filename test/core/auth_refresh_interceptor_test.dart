@@ -61,6 +61,20 @@ void main() {
     expect(adapter.seenAuth, ['Bearer old', 'Bearer fresh']);
   });
 
+  test('a file upload is sent again after the refresh', () async {
+    final adapter = _TokenAdapter('fresh');
+    final dio = _dio(adapter, () async => 'fresh');
+    final response = await dio.post<dynamic>(
+      '/api/v1/media',
+      data: FormData.fromMap({
+        'file': MultipartFile.fromBytes([1, 2, 3], filename: 'photo'),
+      }),
+      options: _bearer('old'),
+    );
+    expect(response.statusCode, 200);
+    expect(adapter.seenAuth, ['Bearer old', 'Bearer fresh']);
+  });
+
   test('failed refresh keeps the original 401', () async {
     final adapter = _TokenAdapter('fresh');
     final dio = _dio(adapter, () async => null);

@@ -7,6 +7,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.api.schemas.consumer_catalog import CatalogImageView
 from app.domain.consumer_catalog import (
     INVENTORY_EVENT_REASON_MAX_LENGTH,
     ConsumerCatalogInventoryEventKind,
@@ -51,6 +52,8 @@ class CatalogItemView(BaseModel):
     currency_code: str
     pricing_revision: int
     status: ConsumerCatalogItemStatus
+    # The first one is the cover.
+    images: list[CatalogImageView]
     created_at: datetime
     updated_at: datetime
 

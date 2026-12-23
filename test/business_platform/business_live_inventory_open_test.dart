@@ -125,6 +125,24 @@ class _Api implements AuthoritativeCatalogRepository {
       const [];
 
   @override
+  Future<AuthoritativeCatalogItem> addImage({
+    required String accessToken,
+    required String applicationId,
+    required String catalogItemId,
+    required List<int> bytes,
+  }) =>
+      throw StateError('photos are outside this test');
+
+  @override
+  Future<AuthoritativeCatalogItem> removeImage({
+    required String accessToken,
+    required String applicationId,
+    required String catalogItemId,
+    required String mediaId,
+  }) =>
+      throw StateError('photos are outside this test');
+
+  @override
   Future<AuthoritativeCatalogItem> updateCategory({
     required String accessToken,
     required String applicationId,

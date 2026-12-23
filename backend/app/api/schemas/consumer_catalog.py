@@ -26,6 +26,14 @@ class CatalogCategoryListResponse(BaseModel):
     categories: list[CatalogTopCategoryView]
 
 
+class CatalogImageView(BaseModel):
+    """Paths are relative to this server and open without signing in."""
+
+    media_id: uuid.UUID
+    thumbnail_path: str
+    medium_path: str
+
+
 class ConsumerCatalogItemView(BaseModel):
     catalog_item_stable_id: str
     offering_kind: ConsumerCatalogOfferingKind
@@ -36,6 +44,8 @@ class ConsumerCatalogItemView(BaseModel):
     pricing_revision: int
     # None means stock is not tracked yet; checkout fails closed for such items.
     available_quantity: int | None
+    # The first one is the cover.
+    images: list[CatalogImageView]
 
 
 class ConsumerCatalogResponse(BaseModel):

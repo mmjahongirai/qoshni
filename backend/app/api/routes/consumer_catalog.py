@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
-from fastapi.responses import JSONResponse
-from sqlalchemy import select
-from sqlalchemy.orm import Session
+import uuid
 
+from fastapi import APIRouter, Depends
+from fastapi.responses import JSONResponse, Response
+from sqlalchemy import select
+from sqlalchemy.orm import Session, selectinload
+
+from app.api.catalog_image_views import catalog_image_views
 from app.api.deps.access import get_current_principal
+from app.api.deps.object_storage import get_product_image_storage
 from app.api.schemas.consumer_catalog import (
     BuyerBranchListResponse,
     BuyerBranchView,
@@ -23,15 +27,19 @@ from app.core.database import get_db
 from app.db.models.business_onboarding import BusinessOnboardingApplication
 from app.db.models.consumer_catalog import (
     CatalogCategory,
+    CatalogItemMedia,
     ConsumerCatalogInventory,
     ConsumerCatalogItem,
 )
 from app.domain.business_onboarding import VerificationStatus
 from app.domain.checkout_limits import CHECKOUT_CURRENCY_UZS
-from app.domain.consumer_catalog import ConsumerCatalogItemStatus
+from app.domain.consumer_catalog import PRODUCT_IMAGE_SIZES, ConsumerCatalogItemStatus
 from app.services.auth.principal import AuthenticatedPrincipal
 from app.services.auth.time_utils import utc_now
 from app.services.business_profile.serving_branch import buyer_branches
+from app.services.checkout.catalog_media import media_storage_key
+from app.services.object_storage.errors import StorageError, StorageObjectNotFoundError
+from app.services.object_storage.port import StoragePort
 from app.services.search_discovery.stable_ids import application_id_from_stable_id
 
 router = APIRouter(prefix="/catalog", tags=["consumer-catalog"])
@@ -87,6 +95,40 @@ def list_categories(session: Session = Depends(get_db)) -> CatalogCategoryListRe
 
 
 @router.get(
+    "/media/{media_id}/{size}",
+    response_class=Response,
+    responses={200: {"content": {"image/jpeg": {}}}, 404: {"model": ConsumerCatalogErrorResponse}},
+)
+def get_product_image(
+    media_id: uuid.UUID,
+    size: int,
+    session: Session = Depends(get_db),
+    storage: StoragePort = Depends(get_product_image_storage),
+) -> Response:
+    """Open to everyone: an image element cannot send a sign-in header."""
+    known = size in PRODUCT_IMAGE_SIZES and session.get(CatalogItemMedia, media_id) is not None
+    # Do not hold a database connection while the file is on its way.
+    session.close()
+    if not known:
+        return _error(404, "image_not_found", "Photo not found.")
+    try:
+        content = storage.read(media_storage_key(media_id, size))
+    except StorageObjectNotFoundError:
+        return _error(404, "image_not_found", "Photo not found.")
+    except StorageError:
+        return _error(503, "image_storage_unavailable", "The photo could not be read.")
+    return Response(
+        content,
+        media_type="image/jpeg",
+        headers={
+            # A photo never changes: a new one gets a new address.
+            "Cache-Control": "public, max-age=31536000, immutable",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+
+@router.get(
     "/businesses/{business_stable_id}/items",
     response_model=ConsumerCatalogResponse,
     responses={404: {"model": ConsumerCatalogErrorResponse}, 503: {"model": ConsumerCatalogErrorResponse}},
@@ -106,6 +148,7 @@ def list_business_offerings(
 
     rows = session.execute(
         select(ConsumerCatalogItem, ConsumerCatalogInventory)
+        .options(selectinload(ConsumerCatalogItem.images))
         .outerjoin(
             ConsumerCatalogInventory,
             ConsumerCatalogInventory.catalog_item_id == ConsumerCatalogItem.id,
@@ -135,6 +178,7 @@ def list_business_offerings(
                 available_quantity=(
                     None if balance is None else balance.quantity_on_hand - balance.reserved_quantity
                 ),
+                images=catalog_image_views(item),
             )
             for item, balance in rows
         ],

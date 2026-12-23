@@ -7293,4 +7293,35 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get businessLiveCatalogCategoriesFailed => 'Категории не загрузились.';
+
+  @override
+  String get businessLiveCatalogPhotoAdd => 'Добавить фото';
+
+  @override
+  String get businessLiveCatalogPhotoRemove => 'Удалить фото';
+
+  @override
+  String get businessLiveCatalogPhotoRemoveTitle => 'Удалить это фото?';
+
+  @override
+  String businessLiveCatalogPhotoLabel(String title, int number) {
+    return '$title, фото $number';
+  }
+
+  @override
+  String get businessLiveCatalogPhotoInvalid =>
+      'Выберите фото в формате JPEG, PNG или WebP.';
+
+  @override
+  String get businessLiveCatalogPhotoTooLarge =>
+      'Фото больше 10 МБ. Выберите файл поменьше.';
+
+  @override
+  String businessLiveCatalogPhotoLimit(int count) {
+    return 'У товара может быть до $count фото.';
+  }
+
+  @override
+  String get businessLiveCatalogPhotoUnavailable =>
+      'Сейчас фото не сохраняются. Попробуйте позже.';
 }

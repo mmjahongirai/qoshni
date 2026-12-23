@@ -33,7 +33,7 @@ class AuthoritativeCatalogApiRepository
     }
     return items
         .whereType<Map<String, dynamic>>()
-        .map(AuthoritativeCatalogItem.fromJson)
+        .map(_parse)
         .toList(growable: false);
   }
 
@@ -59,6 +59,43 @@ class AuthoritativeCatalogApiRepository
   }
 
   @override
+  Future<AuthoritativeCatalogItem> addImage({
+    required String accessToken,
+    required String applicationId,
+    required String catalogItemId,
+    required List<int> bytes,
+  }) async {
+    final data = await _send(
+      accessToken: accessToken,
+      applicationId: applicationId,
+      method: 'POST',
+      path: '${_item(applicationId, catalogItemId)}/media',
+      // The server looks at the bytes, not at the name.
+      body: FormData.fromMap({
+        'file': MultipartFile.fromBytes(bytes, filename: 'photo'),
+      }),
+      timeout: const Duration(minutes: 2),
+    );
+    return _parse(data);
+  }
+
+  @override
+  Future<AuthoritativeCatalogItem> removeImage({
+    required String accessToken,
+    required String applicationId,
+    required String catalogItemId,
+    required String mediaId,
+  }) async {
+    final data = await _send(
+      accessToken: accessToken,
+      applicationId: applicationId,
+      method: 'DELETE',
+      path: '${_item(applicationId, catalogItemId)}/media/$mediaId',
+    );
+    return _parse(data);
+  }
+
+  @override
   Future<AuthoritativeCatalogItem> updateCategory({
     required String accessToken,
     required String applicationId,
@@ -72,7 +109,7 @@ class AuthoritativeCatalogApiRepository
       path: '${_item(applicationId, catalogItemId)}/category',
       body: {'category_id': categoryId},
     );
-    return AuthoritativeCatalogItem.fromJson(data);
+    return _parse(data);
   }
 
   @override
@@ -87,7 +124,7 @@ class AuthoritativeCatalogApiRepository
       method: 'GET',
       path: _item(applicationId, catalogItemId),
     );
-    return AuthoritativeCatalogItem.fromJson(data);
+    return _parse(data);
   }
 
   @override
@@ -113,7 +150,7 @@ class AuthoritativeCatalogApiRepository
         if (categoryId != null) 'category_id': categoryId,
       },
     );
-    return AuthoritativeCatalogItem.fromJson(data);
+    return _parse(data);
   }
 
   @override
@@ -130,7 +167,7 @@ class AuthoritativeCatalogApiRepository
       path: '${_item(applicationId, catalogItemId)}/price',
       body: {'unit_price_minor': unitPriceMinor},
     );
-    return AuthoritativeCatalogItem.fromJson(data);
+    return _parse(data);
   }
 
   @override
@@ -147,7 +184,7 @@ class AuthoritativeCatalogApiRepository
       path: '${_item(applicationId, catalogItemId)}/status',
       body: {'status': status.wireValue},
     );
-    return AuthoritativeCatalogItem.fromJson(data);
+    return _parse(data);
   }
 
   @override
@@ -241,6 +278,9 @@ class AuthoritativeCatalogApiRepository
         .toList(growable: false);
   }
 
+  AuthoritativeCatalogItem _parse(Map<String, dynamic> data) =>
+      AuthoritativeCatalogItem.fromJson(data, baseUrl: config.apiBaseUrl);
+
   String _items(String applicationId) => '$_prefix/$applicationId/catalog/items';
 
   String _item(String applicationId, String catalogItemId) =>
@@ -251,7 +291,8 @@ class AuthoritativeCatalogApiRepository
     required String applicationId,
     required String method,
     required String path,
-    Map<String, dynamic>? body,
+    Object? body,
+    Duration? timeout,
   }) async {
     if (!config.apiConfigured) {
       throw const AuthoritativeCatalogFailure(
@@ -273,6 +314,8 @@ class AuthoritativeCatalogApiRepository
         options: Options(
           method: method,
           headers: {'Authorization': 'Bearer $accessToken'},
+          sendTimeout: timeout,
+          receiveTimeout: timeout,
         ),
       );
       final data = response.data;

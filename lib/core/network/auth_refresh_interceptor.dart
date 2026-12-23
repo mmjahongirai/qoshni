@@ -53,6 +53,11 @@ class AuthRefreshInterceptor extends Interceptor {
 
     options.headers['Authorization'] = 'Bearer $token';
     options.extra[retriedFlag] = true;
+    // Form data can be sent only once.
+    final data = options.data;
+    if (data is FormData) {
+      options.data = data.clone();
+    }
     try {
       handler.resolve(await dio.fetch<dynamic>(options));
     } on DioException catch (retryError) {
