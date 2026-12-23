@@ -5,6 +5,7 @@ Amounts are whole so'm: ``minor`` means so'm, tiyin is not used.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
@@ -23,13 +24,17 @@ class DiscountStatus(StrEnum):
 
 
 class DeliveryMode(StrEnum):
-    """A fee by distance needs the buyer's address, which orders do not keep yet."""
+    """``distance`` is ``flat_fee_minor`` plus ``per_km_minor`` for each started km."""
 
     OFF = "off"
     FLAT = "flat"
+    DISTANCE = "distance"
 
 
 TRADE_AMOUNT_MAX_MINOR = 1_000_000_000
+DELIVERY_PER_KM_MAX_MINOR = 1_000_000
+DELIVERY_RADIUS_MIN_M = 100
+DELIVERY_RADIUS_MAX_M = 100_000
 DISCOUNT_PERCENT_MAX = 90
 BASIS_POINTS_PER_PERCENT = 100
 _BASIS_POINTS = 10_000
@@ -37,10 +42,19 @@ _BASIS_POINTS = 10_000
 BUSINESS_DISCOUNTS_MAX = 50
 
 
-def delivery_fee(subtotal_minor: int, *, flat_fee_minor: int, free_over_minor: int | None) -> int:
+def delivery_fee(
+    subtotal_minor: int,
+    *,
+    flat_fee_minor: int,
+    free_over_minor: int | None,
+    per_km_minor: int | None = None,
+    distance_m: int | None = None,
+) -> int:
     """``subtotal_minor`` is the price of the goods before discounts."""
     if free_over_minor is not None and subtotal_minor >= free_over_minor:
         return 0
+    if per_km_minor is not None and distance_m is not None:
+        return flat_fee_minor + per_km_minor * math.ceil(distance_m / 1000)
     return flat_fee_minor
 
 

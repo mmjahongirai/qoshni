@@ -6,10 +6,19 @@ import os
 from collections.abc import Generator
 
 import pytest
+from sqlalchemy import event
+from sqlalchemy.engine import Engine
 
 from app.core.config import get_settings
 
 _QOSHNI_ENV_PREFIX = "QOSHNI_"
+
+
+@event.listens_for(Engine, "connect")
+def _do_not_wait_for_the_disk(connection, _record) -> None:
+    """Test databases are thrown away, so SQLite need not survive a power cut."""
+    if type(connection).__module__.startswith("sqlite3"):
+        connection.execute("PRAGMA synchronous=OFF")
 
 
 @pytest.fixture(autouse=True)

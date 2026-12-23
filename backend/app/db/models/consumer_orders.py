@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import (
+    JSON,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -94,6 +96,11 @@ class ConsumerOrder(Base):
         CheckConstraint(
             "delivery_fee_minor >= 0", name="consumer_order_delivery_fee_non_negative"
         ),
+        CheckConstraint(
+            "fulfillment_type IN ('pickup', 'delivery', 'service_at_location')",
+            name="consumer_order_fulfillment_type_valid",
+        ),
+        CheckConstraint("payment_method IN ('cash')", name="consumer_order_payment_method_valid"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
@@ -108,6 +115,24 @@ class ConsumerOrder(Base):
     # The branch that serves the order; null when it is not known.
     branch_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid, ForeignKey("business_branches.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    fulfillment_type: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="pickup", server_default="pickup"
+    )
+    # A copy of the buyer's address, so later changes to it do not move the order.
+    delivery_address: Mapped[dict[str, Any] | None] = mapped_column(
+        JSON(none_as_null=True), nullable=True
+    )
+    delivery_distance_m: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    payment_method: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="cash", server_default="cash"
+    )
+    # When and by whom the shop said it got the money.
+    cash_collected_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    cash_collected_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
     status: Mapped[str] = mapped_column(String(32), nullable=False)
     payment_status: Mapped[str] = mapped_column(String(32), nullable=False)

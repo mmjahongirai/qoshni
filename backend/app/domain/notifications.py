@@ -14,6 +14,7 @@ class NotificationKind(StrEnum):
     ORDER_REJECTED = "order_rejected"
     ORDER_EXPIRED = "order_expired"
     ORDER_READY = "order_ready"
+    ORDER_OUT_FOR_DELIVERY = "order_out_for_delivery"
     ORDER_FULFILLED = "order_fulfilled"
 
 

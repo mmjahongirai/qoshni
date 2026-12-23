@@ -17,11 +17,29 @@ from tests.test_business_staff import (  # noqa: F401 (fixtures)
 from tests.test_trade_rules import _discount, _lines, _minimum, _order, shop  # noqa: F401
 
 
+def _home(client: TestClient, buyer: dict) -> str:
+    """The buyer's saved address, about 2.2 km north of the test branch."""
+    places = client.get("/api/v1/saved-places", headers=buyer).json()
+    if places:
+        return places[0]["id"]
+    created = client.post(
+        "/api/v1/saved-places",
+        headers=buyer,
+        json={"label": "Uy", "latitude": 41.32, "longitude": 69.24, "street": "Navoiy"},
+    )
+    assert created.status_code == 201, created.text
+    return created.json()["id"]
+
+
 def _checkout(client: TestClient, buyer: dict, path: str, kind: str = "delivery", quantity: int = 1):
     return client.post(
         f"/api/v1/checkout/{path}",
         headers=buyer,
-        json={"fulfillment_type": kind, "lines": _lines(quantity)},
+        json={
+            "fulfillment_type": kind,
+            "saved_place_id": _home(client, buyer),
+            "lines": _lines(quantity),
+        },
     )
 
 
@@ -31,6 +49,7 @@ def _place(client: TestClient, buyer: dict, quote: dict, quantity: int = 1):
         headers={**buyer, "Idempotency-Key": quote["quote_id"]},
         json={
             "fulfillment_type": "delivery",
+            "saved_place_id": _home(client, buyer),
             "checkout_correlation_id": "delivery",
             "server_quote_id": quote["quote_id"],
             "server_quote_revision": quote["pricing_revision"],
@@ -62,7 +81,13 @@ def test_fee(subtotal: int, free_over: int | None, expected: int) -> None:
 
 def test_a_shop_that_set_nothing_does_not_deliver(client: TestClient, shop) -> None:
     owner, buyer, base, price = shop
-    off = {"mode": "off", "flat_fee_minor": None, "free_over_minor": None}
+    off = {
+        "mode": "off",
+        "flat_fee_minor": None,
+        "free_over_minor": None,
+        "per_km_minor": None,
+        "radius_m": None,
+    }
     assert client.get(f"{base}/delivery-settings", headers=owner).json() == off
     prepared = _checkout(client, buyer, "prepare").json()
     assert prepared["delivery_available"] is False
@@ -139,6 +164,13 @@ def test_a_delivery_quote_cannot_be_used_for_pickup(client: TestClient, shop) ->
         {"mode": "off", "flat_fee_minor": 1},
         {"mode": "off", "free_over_minor": 1},
         {"mode": "distance"},
+        {"mode": "distance", "flat_fee_minor": 0, "per_km_minor": 1_000},
+        {"mode": "distance", "flat_fee_minor": 0, "radius_m": 5_000},
+        {"mode": "distance", "per_km_minor": 1_000, "radius_m": 5_000},
+        {"mode": "distance", "flat_fee_minor": 0, "per_km_minor": 0, "radius_m": 5_000},
+        {"mode": "flat", "flat_fee_minor": 0, "per_km_minor": 1_000},
+        {"mode": "flat", "flat_fee_minor": 0, "radius_m": 99},
+        {"mode": "off", "radius_m": 5_000},
     ],
 )
 def test_wrong_settings_are_refused(client: TestClient, shop, body: dict) -> None:

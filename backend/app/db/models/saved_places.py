@@ -10,6 +10,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
 from app.domain.saved_places import (
+    ADDRESS_PART_LENGTHS,
     MAX_LATITUDE,
     MAX_LONGITUDE,
     MIN_LATITUDE,
@@ -47,6 +48,36 @@ class UserSavedPlace(Base):
     address_description: Mapped[str | None] = mapped_column(
         String(SAVED_PLACE_ADDRESS_MAX_LENGTH),
         nullable=True,
+    )
+    region: Mapped[str | None] = mapped_column(
+        String(ADDRESS_PART_LENGTHS["region"]), nullable=True
+    )
+    district: Mapped[str | None] = mapped_column(
+        String(ADDRESS_PART_LENGTHS["district"]), nullable=True
+    )
+    mahalla: Mapped[str | None] = mapped_column(
+        String(ADDRESS_PART_LENGTHS["mahalla"]), nullable=True
+    )
+    street: Mapped[str | None] = mapped_column(
+        String(ADDRESS_PART_LENGTHS["street"]), nullable=True
+    )
+    house: Mapped[str | None] = mapped_column(
+        String(ADDRESS_PART_LENGTHS["house"]), nullable=True
+    )
+    entrance: Mapped[str | None] = mapped_column(
+        String(ADDRESS_PART_LENGTHS["entrance"]), nullable=True
+    )
+    floor: Mapped[str | None] = mapped_column(
+        String(ADDRESS_PART_LENGTHS["floor"]), nullable=True
+    )
+    apartment: Mapped[str | None] = mapped_column(
+        String(ADDRESS_PART_LENGTHS["apartment"]), nullable=True
+    )
+    landmark: Mapped[str | None] = mapped_column(
+        String(ADDRESS_PART_LENGTHS["landmark"]), nullable=True
+    )
+    contact_phone: Mapped[str | None] = mapped_column(
+        String(ADDRESS_PART_LENGTHS["contact_phone"]), nullable=True
     )
     latitude: Mapped[float] = mapped_column(Float, nullable=False)
     longitude: Mapped[float] = mapped_column(Float, nullable=False)

@@ -5,10 +5,13 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Callable, Protocol
+from typing import Any, Callable, Protocol
 
 from app.api.schemas.checkout_preparation import CheckoutCartLineRequest
-from app.domain.checkout_fulfillment import CheckoutFulfillmentType
+from app.domain.checkout_fulfillment import (
+    DELIVERY_PROBLEM_MESSAGES,
+    CheckoutFulfillmentType,
+)
 from app.domain.checkout_limits import CHECKOUT_CURRENCY_UZS
 from app.domain.order_lifecycle import (
     ConsumerOrderFulfillmentStatus,
@@ -47,6 +50,9 @@ class OrderPlacementErrorCode(StrEnum):
     BRANCH_CLOSED = "branch_closed"
     BELOW_MINIMUM_ORDER = "below_minimum_order"
     DELIVERY_UNAVAILABLE = "delivery_unavailable"
+    ADDRESS_REQUIRED = "address_required"
+    OUT_OF_DELIVERY_AREA = "out_of_delivery_area"
+    TOO_MANY_OPEN_ORDERS = "too_many_open_orders"
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,6 +73,8 @@ class PlaceOrderCommand:
     client_submitted_total_minor: int | None
     # The branch the buyer chose; needed only when the business runs several.
     branch_id: uuid.UUID | None = None
+    # One of the buyer's saved places; needed for everything except pickup.
+    saved_place_id: uuid.UUID | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -95,8 +103,13 @@ class OrderPlacementDependencies:
     resolve_branch: (
         Callable[[PlaceOrderCommand], uuid.UUID | None | OrderPlacementError] | None
     ) = None
-    # The business's discount, delivery fee and minimum order for the priced lines.
-    charges: Callable[[list[OrderLineSnapshot]], OrderCharges] | None = None
+    # The business's discount, delivery fee and minimum order for the priced lines,
+    # served from the given branch.
+    charges: Callable[[list[OrderLineSnapshot], uuid.UUID | None], OrderCharges] | None = None
+    # The address kept with the order; None for pickup.
+    delivery_address: dict[str, Any] | None = None
+    # True when the buyer has to finish earlier orders first.
+    too_many_open_orders: Callable[[uuid.UUID], bool] | None = None
 
 
 def place_order_request_fingerprint(command: PlaceOrderCommand) -> str:
@@ -117,6 +130,8 @@ def place_order_request_fingerprint(command: PlaceOrderCommand) -> str:
     # Added only when chosen, so keys used before branches existed still match.
     if command.branch_id is not None:
         payload["branch_id"] = str(command.branch_id)
+    if command.saved_place_id is not None:
+        payload["saved_place_id"] = str(command.saved_place_id)
     return fingerprint_place_order_request(payload)
 
 
@@ -170,6 +185,12 @@ def place_order(
                 "Authoritative consumer catalog, pricing, and inventory are not "
                 "available on the backend."
             ),
+        )
+
+    if deps.too_many_open_orders is not None and deps.too_many_open_orders(command.buyer_user_id):
+        return OrderPlacementError(
+            code=OrderPlacementErrorCode.TOO_MANY_OPEN_ORDERS,
+            message="Wait until your earlier orders are finished.",
         )
 
     if command.server_quote_id is None or command.server_quote_revision is None:
@@ -240,11 +261,11 @@ def place_order(
             )
         )
 
-    charges = OrderCharges() if deps.charges is None else deps.charges(snapshots)
-    if not charges.delivery_available:
+    charges = OrderCharges() if deps.charges is None else deps.charges(snapshots, branch_id)
+    if charges.delivery_problem is not None:
         return OrderPlacementError(
-            code=OrderPlacementErrorCode.DELIVERY_UNAVAILABLE,
-            message="This business does not deliver.",
+            code=OrderPlacementErrorCode(charges.delivery_problem.value),
+            message=DELIVERY_PROBLEM_MESSAGES[charges.delivery_problem],
         )
     if not charges.meets_minimum:
         return OrderPlacementError(
@@ -302,6 +323,9 @@ def place_order(
         lines=snapshots,
         reservation_ids=reservation_ids,
         branch_id=branch_id,
+        fulfillment_type=command.fulfillment_type,
+        delivery_address=deps.delivery_address,
+        delivery_distance_m=charges.delivery_distance_m,
     )
     deps.store.save_order(order)
     deps.store.save_idempotency(

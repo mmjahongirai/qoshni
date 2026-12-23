@@ -344,7 +344,8 @@ def test_branch_limited_operator_sees_only_that_branch(client: TestClient) -> No
     in_first = _place_bread_order(client, buyer)
     client.patch(f"{base}/branches/{first}", headers=owner, json={"status": "inactive"})
     second = _branch(client, owner, business_id, "Yunusobod")
-    in_second = _place_bread_order(client, buyer)
+    # A new buyer may not have three open orders, so somebody else places this one.
+    in_second = _place_bread_order(client, owner)
 
     worker, staff_id = _hire(client, owner, business_id, branch_ids=[first])
     assert _order_ids(client, owner) == {no_branch, in_first, in_second}

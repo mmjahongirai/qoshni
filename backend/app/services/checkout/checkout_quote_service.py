@@ -11,7 +11,11 @@ from sqlalchemy.orm import Session
 
 from app.api.schemas.checkout_preparation import CheckoutCartLineRequest, CheckoutPrepareRequest
 from app.db.models.consumer_orders import CheckoutQuote, CheckoutQuoteLine
-from app.domain.checkout_fulfillment import CheckoutFulfillmentType
+from app.db.models.saved_places import UserSavedPlace
+from app.domain.checkout_fulfillment import (
+    DELIVERY_PROBLEM_MESSAGES,
+    CheckoutFulfillmentType,
+)
 from app.domain.checkout_limits import CHECKOUT_CURRENCY_UZS
 from app.services.checkout.catalog_authority import ConsumerCatalogAuthority
 from app.services.checkout.order_charges import order_charges
@@ -26,6 +30,9 @@ class CheckoutQuoteErrorCode(StrEnum):
     AUTHORITATIVE_CATALOG_UNAVAILABLE = "authoritative_catalog_unavailable"
     BELOW_MINIMUM_ORDER = "below_minimum_order"
     DELIVERY_UNAVAILABLE = "delivery_unavailable"
+    ADDRESS_REQUIRED = "address_required"
+    BRANCH_REQUIRED = "branch_required"
+    OUT_OF_DELIVERY_AREA = "out_of_delivery_area"
 
 
 @dataclass(frozen=True, slots=True)
@@ -73,6 +80,8 @@ def issue_checkout_quote(
     fulfillment_type: CheckoutFulfillmentType,
     lines: list[CheckoutCartLineRequest],
     cart_revision: int | None = None,
+    place: UserSavedPlace | None = None,
+    branch_id: uuid.UUID | None = None,
 ) -> IssuedCheckoutQuote | CheckoutQuoteError:
     validation = validate_prepare_request(
         CheckoutPrepareRequest(fulfillment_type=fulfillment_type, lines=lines)
@@ -127,11 +136,18 @@ def issue_checkout_quote(
         )
 
     now = datetime.now(UTC)
-    charges = order_charges(session, snapshots, now=now, fulfillment_type=fulfillment_type)
-    if not charges.delivery_available:
+    charges = order_charges(
+        session,
+        snapshots,
+        now=now,
+        fulfillment_type=fulfillment_type,
+        place=place,
+        branch_id=branch_id,
+    )
+    if charges.delivery_problem is not None:
         return CheckoutQuoteError(
-            code=CheckoutQuoteErrorCode.DELIVERY_UNAVAILABLE,
-            message="This business does not deliver.",
+            code=CheckoutQuoteErrorCode(charges.delivery_problem.value),
+            message=DELIVERY_PROBLEM_MESSAGES[charges.delivery_problem],
         )
     if not charges.meets_minimum:
         return CheckoutQuoteError(
@@ -184,6 +200,8 @@ def validate_quote_for_placement(
     lines: list[CheckoutCartLineRequest],
     catalog: ConsumerCatalogAuthority | None = None,
     now: datetime | None = None,
+    place: UserSavedPlace | None = None,
+    branch_id: uuid.UUID | None = None,
 ) -> CheckoutQuoteError | None:
     quote = session.get(CheckoutQuote, server_quote_id)
     if quote is None or quote.buyer_user_id != buyer_user_id:
@@ -221,7 +239,12 @@ def validate_quote_for_placement(
             return drift
     # Same lines and unit prices as quoted, so only the discount and delivery can differ.
     charges = order_charges(
-        session, quote.lines, now=now or datetime.now(UTC), fulfillment_type=fulfillment_type
+        session,
+        quote.lines,
+        now=now or datetime.now(UTC),
+        fulfillment_type=fulfillment_type,
+        place=place,
+        branch_id=branch_id,
     )
     if (
         not charges.delivery_available

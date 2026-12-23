@@ -15,8 +15,10 @@ from app.api.schemas.trade_rules import (
     DiscountView,
     OrderRulesBody,
 )
+from app.db.models.business_profile import BusinessBranch
 from app.db.models.consumer_catalog import ConsumerCatalogItem
 from app.db.models.trade_rules import BusinessDeliverySettings, Discount
+from app.domain.business_profile import BranchStatus
 from app.domain.business_staff import BusinessPermission
 from app.domain.consumer_catalog import ConsumerCatalogItemStatus
 from app.domain.trade_rules import (
@@ -112,6 +114,8 @@ def get_delivery_settings(
         mode=DeliveryMode(row.mode),
         flat_fee_minor=row.flat_fee_minor,
         free_over_minor=row.free_over_minor,
+        per_km_minor=row.per_km_minor,
+        radius_m=row.radius_m,
     )
 
 
@@ -131,6 +135,19 @@ def replace_delivery_settings(
     )
     if isinstance(found, BusinessProfileError):
         return found
+    if settings.per_km_minor is not None or settings.radius_m is not None:
+        # A branch that is not on the map could never deliver.
+        latitudes = session.scalars(
+            select(BusinessBranch.latitude).where(
+                BusinessBranch.business_id == business_id,
+                BusinessBranch.status != BranchStatus.INACTIVE.value,
+            )
+        ).all()
+        if not latitudes or None in latitudes:
+            return BusinessProfileError(
+                BusinessProfileErrorCode.BRANCH_LOCATION_REQUIRED,
+                "Every branch needs a point on the map to deliver by distance.",
+            )
     row = session.get(BusinessDeliverySettings, business_id)
     if row is None:
         row = BusinessDeliverySettings(business_id=business_id)
@@ -138,6 +155,8 @@ def replace_delivery_settings(
     row.mode = settings.mode.value
     row.flat_fee_minor = settings.flat_fee_minor
     row.free_over_minor = settings.free_over_minor
+    row.per_km_minor = settings.per_km_minor
+    row.radius_m = settings.radius_m
     session.flush()
     return settings
 

@@ -8,9 +8,11 @@ from datetime import datetime
 from pydantic import BaseModel, Field
 
 from app.api.schemas.checkout_preparation import CheckoutCartLineRequest
+from app.api.schemas.saved_places import AddressParts
 from app.domain.checkout_fulfillment import CheckoutFulfillmentType
 from app.domain.order_lifecycle import (
     ConsumerOrderFulfillmentStatus,
+    ConsumerOrderPaymentMethod,
     ConsumerOrderPaymentStatus,
     ConsumerOrderStatus,
 )
@@ -25,6 +27,16 @@ class PlaceOrderRequest(BaseModel):
     client_submitted_total_minor: int | None = Field(default=None, ge=0)
     # Required only when the business runs several branches.
     branch_id: uuid.UUID | None = None
+    # Where to bring the order; needed for everything except pickup.
+    saved_place_id: uuid.UUID | None = None
+
+
+class DeliveryAddressView(AddressParts):
+    """The buyer's address as it was when the order was placed."""
+
+    latitude: float
+    longitude: float
+    description: str | None = None
 
 
 class OrderLineSnapshotView(BaseModel):
@@ -48,6 +60,8 @@ class PlaceOrderResponse(BaseModel):
     delivery_fee_minor: int
     total_minor: int
     checkout_correlation_id: str
+    fulfillment_type: CheckoutFulfillmentType
+    payment_method: ConsumerOrderPaymentMethod
     lines: list[OrderLineSnapshotView]
     idempotent_replay: bool
     created_at: datetime
@@ -74,6 +88,9 @@ class BuyerOrderView(BaseModel):
     # Null when the order has no serving branch.
     branch_name: str | None
     branch_address: str | None
+    fulfillment_type: CheckoutFulfillmentType
+    delivery_address: DeliveryAddressView | None
+    payment_method: ConsumerOrderPaymentMethod
     created_at: datetime
     updated_at: datetime
     lines: list[OrderLineSnapshotView]

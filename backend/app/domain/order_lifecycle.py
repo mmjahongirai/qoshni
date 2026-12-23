@@ -19,14 +19,26 @@ class ConsumerOrderPaymentStatus(StrEnum):
     PAID = "paid"
 
 
+class ConsumerOrderPaymentMethod(StrEnum):
+    """Cash goes from the buyer to the shop; the platform never holds it."""
+
+    CASH = "cash"
+
+
+# Open orders a buyer may have before the first one was handed over.
+NEW_BUYER_OPEN_ORDERS_MAX = 2
+
+
 class ConsumerOrderFulfillmentStatus(StrEnum):
     """Where an accepted order is on its way to the buyer.
 
-    ``ready`` means the shop has the order waiting for pickup; ``fulfilled``
-    means it was handed over. Only accepted orders move past ``not_started``.
+    ``ready`` means the shop has packed the order; ``out_for_delivery`` is only
+    for orders the shop brings; ``fulfilled`` means it was handed over. Only
+    accepted orders move past ``not_started``.
     """
 
     NOT_STARTED = "not_started"
     IN_PROGRESS = "in_progress"
     READY = "ready"
+    OUT_FOR_DELIVERY = "out_for_delivery"
     FULFILLED = "fulfilled"

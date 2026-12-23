@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps.access import get_current_principal
 from app.api.schemas.order_placement import (
+    DeliveryAddressView,
     OrderLineSnapshotView,
     OrderPlacementErrorResponse,
     PlaceOrderResponse,
@@ -19,8 +20,10 @@ from app.api.schemas.order_placement import (
 from app.core.database import get_db
 from app.db.models.business_profile import BusinessBranch
 from app.services.auth.principal import AuthenticatedPrincipal
+from app.domain.checkout_fulfillment import CheckoutFulfillmentType
 from app.domain.order_lifecycle import (
     ConsumerOrderFulfillmentStatus,
+    ConsumerOrderPaymentMethod,
     ConsumerOrderPaymentStatus,
     ConsumerOrderStatus,
 )
@@ -28,6 +31,7 @@ from app.services.checkout.reservation_maintenance import sweep_stale_reservatio
 from app.services.checkout.sql_order_repository import (
     BUSINESS_ORDER_LIST_MAX,
     FULFILLMENT_TARGETS,
+    CashCollectionOutcome,
     FulfillmentUpdateOutcome,
     OrderAcceptanceOutcome,
     OrderRejectionOutcome,
@@ -65,6 +69,12 @@ class BusinessOrderView(BaseModel):
     discount_minor: int
     delivery_fee_minor: int
     total_minor: int
+    fulfillment_type: CheckoutFulfillmentType
+    # Shown only while the shop still has to come to the buyer.
+    delivery_address: DeliveryAddressView | None
+    delivery_distance_m: int | None
+    payment_method: ConsumerOrderPaymentMethod
+    cash_collected_at: datetime | None
     created_at: datetime
     updated_at: datetime
     lines: list[OrderLineSnapshotView]
@@ -72,6 +82,15 @@ class BusinessOrderView(BaseModel):
 
 class BusinessOrderListResponse(BaseModel):
     orders: list[BusinessOrderView]
+
+
+def _needed_address(record) -> dict | None:
+    open_order = record.status in {
+        ConsumerOrderStatus.PENDING_ACCEPTANCE,
+        ConsumerOrderStatus.ACCEPTED,
+    }
+    done = record.fulfillment_status == ConsumerOrderFulfillmentStatus.FULFILLED
+    return record.delivery_address if open_order and not done else None
 
 
 def _lines(record) -> list[OrderLineSnapshotView]:
@@ -148,6 +167,11 @@ def get_business_orders(
                 discount_minor=record.discount_minor,
                 delivery_fee_minor=record.delivery_fee_minor,
                 total_minor=record.total_minor,
+                fulfillment_type=record.fulfillment_type,
+                delivery_address=_needed_address(record),
+                delivery_distance_m=record.delivery_distance_m,
+                payment_method=record.payment_method,
+                cash_collected_at=record.cash_collected_at,
                 created_at=record.created_at,
                 updated_at=record.updated_at,
                 lines=_lines(record),
@@ -207,6 +231,8 @@ def _order_response(record, *, replay: bool) -> PlaceOrderResponse:
         delivery_fee_minor=record.delivery_fee_minor,
         total_minor=record.total_minor,
         checkout_correlation_id=record.checkout_correlation_id,
+        fulfillment_type=record.fulfillment_type,
+        payment_method=record.payment_method,
         idempotent_replay=replay,
         created_at=record.created_at,
         lines=[
@@ -283,17 +309,17 @@ def post_update_fulfillment(
     principal: AuthenticatedPrincipal = Depends(get_current_principal),
     session: Session = Depends(get_db),
 ) -> PlaceOrderResponse | JSONResponse:
-    """Mark an accepted order ready for pickup or handed over.
+    """Mark an accepted order ready, on its way, or handed over.
 
-    The buyer gets a notification for each step. Only ``ready`` and
-    ``fulfilled`` can be set here, and steps never go backwards.
+    Only ``ready``, ``out_for_delivery`` (not for pickup) and ``fulfilled``
+    can be set here, and steps never go backwards.
     """
     if body.fulfillment_status not in FULFILLMENT_TARGETS:
         return JSONResponse(
             status_code=422,
             content=OrderPlacementErrorResponse(
                 code="invalid_fulfillment_status",
-                message="Only ready or fulfilled can be set.",
+                message="Only ready, out_for_delivery or fulfilled can be set.",
             ).model_dump(),
         )
     result = SqlOrderLifecycleService(session).update_fulfillment(
@@ -317,3 +343,37 @@ def post_update_fulfillment(
         result.record,
         replay=result.outcome == FulfillmentUpdateOutcome.REPLAY,
     )
+
+
+@router.post(
+    "/{order_id}/cash-collected",
+    response_model=PlaceOrderResponse,
+    responses={
+        404: {"model": OrderPlacementErrorResponse},
+        409: {"model": OrderPlacementErrorResponse},
+    },
+)
+def post_cash_collected(
+    application_id: uuid.UUID,
+    order_id: uuid.UUID,
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    session: Session = Depends(get_db),
+) -> PlaceOrderResponse | JSONResponse:
+    """The shop says it got the buyer's cash. No money moves through the platform."""
+    result = SqlOrderLifecycleService(session).collect_cash(
+        actor_user_id=principal.user_id,
+        business_application_id=application_id,
+        order_id=order_id,
+    )
+    if result.record is None:
+        session.rollback()
+        missing = result.outcome == CashCollectionOutcome.NOT_FOUND
+        return JSONResponse(
+            status_code=404 if missing else 409,
+            content=OrderPlacementErrorResponse(
+                code=result.outcome.value,
+                message="Order not found." if missing else "This order cannot be marked as paid.",
+            ).model_dump(),
+        )
+    session.commit()
+    return _order_response(result.record, replay=result.outcome == CashCollectionOutcome.REPLAY)
