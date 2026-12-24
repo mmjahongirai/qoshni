@@ -11,6 +11,7 @@ from pydantic import AfterValidator, BaseModel, Field
 from app.domain.trust import (
     REVIEW_TEXT_MAX_LENGTH,
     AdminAction,
+    AdminReason,
     ReportReason,
     ReportStatus,
     ReportTargetKind,
@@ -135,7 +136,7 @@ class AuditEventView(BaseModel):
     action: AdminAction
     target_kind: str
     target_id: uuid.UUID
-    reason_code: ReportReason
+    reason_code: AdminReason
     note: str | None
     before: dict[str, Any]
     after: dict[str, Any]

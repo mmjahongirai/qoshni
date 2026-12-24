@@ -26,6 +26,7 @@ from app.db.base import Base
 from app.domain.trust import (
     REVIEW_TEXT_MAX_LENGTH,
     AdminAction,
+    AdminReason,
     ReportReason,
     ReportStatus,
     ReportTargetKind,
@@ -118,7 +119,7 @@ class AdminAuditEvent(Base):
     __tablename__ = "admin_audit_events"
     __table_args__ = (
         CheckConstraint(_in_values("action", AdminAction), name="admin_audit_action_valid"),
-        CheckConstraint(_in_values("reason_code", ReportReason), name="admin_audit_reason_valid"),
+        CheckConstraint(_in_values("reason_code", AdminReason), name="admin_audit_reason_valid"),
         Index("ix_admin_audit_events_created", "created_at"),
         Index("ix_admin_audit_events_target", "target_kind", "target_id"),
     )

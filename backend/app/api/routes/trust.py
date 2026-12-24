@@ -10,7 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps.access import get_current_principal
-from app.api.deps.moderator import require_moderator
+from app.api.deps.platform_role import require_moderator
 from app.api.schemas.trust import (
     AuditEventListResponse,
     AuditEventView,

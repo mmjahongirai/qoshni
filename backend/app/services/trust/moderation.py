@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.api.schemas.trust import ModerationRequest, ReportDecisionRequest, ReportRequest, ReportView
 from app.db.models.business_onboarding import BusinessOnboardingApplication
-from app.db.models.trust import AdminAuditEvent, Report, Review
+from app.db.models.trust import Report, Review
 from app.domain.trust import (
     REPORTS_PER_DAY_MAX,
     AdminAction,
@@ -21,6 +21,7 @@ from app.domain.trust import (
     ReviewStatus,
 )
 from app.services.auth.time_utils import as_utc
+from app.services.platform_admin.audit import record_admin_action
 from app.services.search_discovery.stable_ids import application_id_from_stable_id
 from app.services.trust.reviews import REVIEW_NOT_FOUND, TrustError, business_review_view
 
@@ -99,18 +100,17 @@ def _record(
     before: str,
     now: datetime,
 ) -> None:
-    session.add(
-        AdminAuditEvent(
-            actor_user_id=actor_user_id,
-            action=action.value,
-            target_kind="review" if isinstance(target, Review) else "report",
-            target_id=target.id,
-            reason_code=request.reason_code.value,
-            note=request.note,
-            before={"status": before},
-            after={"status": target.status},
-            created_at=now,
-        )
+    record_admin_action(
+        session,
+        actor_user_id=actor_user_id,
+        action=action,
+        target_kind="review" if isinstance(target, Review) else "report",
+        target_id=target.id,
+        reason=request.reason_code,
+        note=request.note,
+        before={"status": before},
+        after={"status": target.status},
+        now=now,
     )
 
 
