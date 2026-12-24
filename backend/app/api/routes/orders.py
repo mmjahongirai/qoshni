@@ -61,6 +61,7 @@ from app.services.checkout.sql_order_repository import (
 from app.services.checkout.order_placement_store import IdempotencyScope
 from app.services.checkout.reservation_maintenance import sweep_stale_reservations
 from app.services.search_discovery.stable_ids import application_id_from_stable_id
+from app.services.trust.reviews import is_received, ratings_by_order
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
@@ -421,6 +422,7 @@ def _buyer_order_view(
     names: dict[str, str],
     branches: dict[uuid.UUID, BusinessBranch],
     online: list[OnlinePaymentProvider],
+    rating: int | None,
 ) -> BuyerOrderView:
     branch = branches.get(record.branch_id)
     business_ids = {line.business_stable_id for line in record.lines}
@@ -444,6 +446,10 @@ def _buyer_order_view(
         delivery_address=record.delivery_address,
         payment_method=record.payment_method,
         online_payment_providers=online,
+        can_review=rating is None
+        and len(business_ids) == 1
+        and is_received(record.status.value, record.fulfillment_status.value),
+        my_rating=rating,
         created_at=record.created_at,
         updated_at=record.updated_at,
         lines=[
@@ -481,9 +487,16 @@ def get_my_orders(
     )
     names = _business_names(session, records)
     branches = _branches_by_id(session, records)
+    ratings = ratings_by_order(session, [record.order_id for record in records])
     return BuyerOrderListResponse(
         orders=[
-            _buyer_order_view(r, names, branches, _online_providers(session, settings, r))
+            _buyer_order_view(
+                r,
+                names,
+                branches,
+                _online_providers(session, settings, r),
+                ratings.get(r.order_id),
+            )
             for r in records
         ]
     )
@@ -520,4 +533,5 @@ def get_my_order(
         _business_names(session, [record]),
         _branches_by_id(session, [record]),
         _online_providers(session, settings, record),
+        ratings_by_order(session, [record.order_id]).get(record.order_id),
     )
