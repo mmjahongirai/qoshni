@@ -2229,5 +2229,11 @@
   "addressDelete": "Удалить",
   "addressDeleteQuestion": "Удалить этот адрес?",
   "addressDeleteKeep": "Оставить",
-  "tradeRulesDeliveryStartFeeHelp": "Плата за расстояние добавляется к этой сумме."
+  "tradeRulesDeliveryStartFeeHelp": "Плата за расстояние добавляется к этой сумме.",
+  "myOrdersPayWith": "Оплатить через {provider}",
+  "myOrdersPaid": "Оплачено",
+  "myOrdersPaymentPending": "Идёт оплата",
+  "myOrdersRefunded": "Деньги возвращены",
+  "myOrdersPayFailed": "Не удалось открыть страницу оплаты. В списке показано текущее состояние заказа.",
+  "myOrdersPayLinkCopied": "Ссылка на оплату скопирована. Откройте её в браузере."
 }

@@ -7615,4 +7615,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tradeRulesDeliveryStartFeeHelp =>
       'The fee for distance is added to this.';
+
+  @override
+  String myOrdersPayWith(String provider) {
+    return 'Pay with $provider';
+  }
+
+  @override
+  String get myOrdersPaid => 'Paid';
+
+  @override
+  String get myOrdersPaymentPending => 'Payment is in progress';
+
+  @override
+  String get myOrdersRefunded => 'The money was returned';
+
+  @override
+  String get myOrdersPayFailed =>
+      'Could not open the payment page. The list shows the order as it is now.';
+
+  @override
+  String get myOrdersPayLinkCopied =>
+      'Payment link copied. Open it in your browser.';
 }

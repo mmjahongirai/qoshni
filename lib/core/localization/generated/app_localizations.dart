@@ -13316,6 +13316,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The fee for distance is added to this.'**
   String get tradeRulesDeliveryStartFeeHelp;
+
+  /// No description provided for @myOrdersPayWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with {provider}'**
+  String myOrdersPayWith(String provider);
+
+  /// No description provided for @myOrdersPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get myOrdersPaid;
+
+  /// No description provided for @myOrdersPaymentPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment is in progress'**
+  String get myOrdersPaymentPending;
+
+  /// No description provided for @myOrdersRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'The money was returned'**
+  String get myOrdersRefunded;
+
+  /// No description provided for @myOrdersPayFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the payment page. The list shows the order as it is now.'**
+  String get myOrdersPayFailed;
+
+  /// No description provided for @myOrdersPayLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment link copied. Open it in your browser.'**
+  String get myOrdersPayLinkCopied;
 }
 
 class _AppLocalizationsDelegate

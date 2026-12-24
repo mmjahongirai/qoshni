@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qoshni/core/localization/generated/app_localizations.dart';
+import 'package:qoshni/core/platform/open_link.dart' as platform;
 import 'package:qoshni/core/responsive/responsive_layout.dart';
 import 'package:qoshni/core/theme/app_tokens.dart';
 import 'package:qoshni/core/widgets/app_empty_state.dart';
@@ -14,14 +16,22 @@ import 'package:qoshni/features/orders/domain/buyer_order.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_fulfillment_type.dart';
 import 'package:qoshni/features/location/presentation/address_text.dart';
 import 'package:qoshni/features/orders/domain/order_fulfillment.dart';
+import 'package:qoshni/features/orders/domain/order_payment.dart';
 import 'package:qoshni/routing/route_paths.dart';
 
 /// "My orders": the buyer's real orders from the server, newest first.
 class MyOrdersPage extends StatefulWidget {
-  const MyOrdersPage({super.key, this.controller});
+  const MyOrdersPage({
+    super.key,
+    this.controller,
+    this.openLink = platform.openLink,
+  });
 
   /// Injected in tests; defaults to the app-wide controller.
   final BuyerOrderController? controller;
+
+  /// Opens the payment page; false when this device cannot.
+  final bool Function(Uri link) openLink;
 
   @override
   State<MyOrdersPage> createState() => _MyOrdersPageState();
@@ -56,8 +66,16 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
         child: ListenableBuilder(
           listenable: _controller,
           builder: (context, _) => ResponsiveLayout(
-            phone: _Body(maxWidth: 520, controller: _controller),
-            tablet: _Body(maxWidth: 760, controller: _controller),
+            phone: _Body(
+              maxWidth: 520,
+              controller: _controller,
+              openLink: widget.openLink,
+            ),
+            tablet: _Body(
+              maxWidth: 760,
+              controller: _controller,
+              openLink: widget.openLink,
+            ),
           ),
         ),
       ),
@@ -66,10 +84,15 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.maxWidth, required this.controller});
+  const _Body({
+    required this.maxWidth,
+    required this.controller,
+    required this.openLink,
+  });
 
   final double maxWidth;
   final BuyerOrderController controller;
+  final bool Function(Uri link) openLink;
 
   @override
   Widget build(BuildContext context) {
@@ -136,6 +159,14 @@ class _Body extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
               ],
+              if (controller.payFailed) ...[
+                AppMessageBanner(
+                  icon: Icons.error_outline_rounded,
+                  tone: AppMessageTone.error,
+                  message: l10n.myOrdersPayFailed,
+                ),
+                const SizedBox(height: 10),
+              ],
               if (controller.failed) ...[
                 AppMessageBanner(
                   icon: Icons.cloud_off_rounded,
@@ -149,6 +180,7 @@ class _Body extends StatelessWidget {
                   order: order,
                   busy: controller.busy.contains(order.orderId),
                   onCancel: () => _confirmCancel(context, order),
+                  onPay: (provider) => _pay(context, order, provider),
                 ),
                 const SizedBox(height: 10),
               ],
@@ -157,6 +189,25 @@ class _Body extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _pay(
+    BuildContext context,
+    BuyerOrder order,
+    OnlinePaymentProvider provider,
+  ) async {
+    final link = await controller.paymentLink(order.orderId, provider);
+    if (link == null || openLink(link) || !context.mounted) {
+      return;
+    }
+    await Clipboard.setData(ClipboardData(text: link.toString()));
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).myOrdersPayLinkCopied),
+        ),
+      );
+    }
   }
 
   Future<void> _confirmCancel(BuildContext context, BuyerOrder order) async {
@@ -222,11 +273,13 @@ class _OrderCard extends StatelessWidget {
     required this.order,
     required this.busy,
     required this.onCancel,
+    required this.onPay,
   });
 
   final BuyerOrder order;
   final bool busy;
   final VoidCallback onCancel;
+  final void Function(OnlinePaymentProvider provider) onPay;
 
   @override
   Widget build(BuildContext context) {
@@ -323,6 +376,29 @@ class _OrderCard extends StatelessWidget {
             '${l10n.businessOrdersTotal(formatUzsGrouped(order.totalMinor, l10n.localeName))}',
             style: textTheme.titleSmall,
           ),
+          if (switch (order.payment) {
+            OrderPayment.pending => l10n.myOrdersPaymentPending,
+            OrderPayment.paid => l10n.myOrdersPaid,
+            OrderPayment.refunded => l10n.myOrdersRefunded,
+            OrderPayment.unpaid || OrderPayment.unknown => null,
+          }
+              case final payment?)
+            Text(payment, style: textTheme.bodyMedium),
+          if (order.onlineProviders.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
+              children: [
+                for (final provider in order.onlineProviders)
+                  FilledButton.tonalIcon(
+                    onPressed: busy ? null : () => onPay(provider),
+                    icon: const Icon(Icons.credit_card_rounded),
+                    label: Text(l10n.myOrdersPayWith(provider.label)),
+                  ),
+              ],
+            ),
+          ],
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: [

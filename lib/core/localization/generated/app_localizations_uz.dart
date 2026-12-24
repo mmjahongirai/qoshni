@@ -7584,4 +7584,26 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get tradeRulesDeliveryStartFeeHelp =>
       'Masofa puli shuning ustiga qo‘shiladi.';
+
+  @override
+  String myOrdersPayWith(String provider) {
+    return '$provider orqali to‘lash';
+  }
+
+  @override
+  String get myOrdersPaid => 'To‘langan';
+
+  @override
+  String get myOrdersPaymentPending => 'To‘lov ketmoqda';
+
+  @override
+  String get myOrdersRefunded => 'Pul qaytarildi';
+
+  @override
+  String get myOrdersPayFailed =>
+      'To‘lov sahifasini ochib bo‘lmadi. Ro‘yxatda buyurtmaning hozirgi holati ko‘rsatilgan.';
+
+  @override
+  String get myOrdersPayLinkCopied =>
+      'To‘lov havolasi nusxalandi. Uni brauzerda oching.';
 }

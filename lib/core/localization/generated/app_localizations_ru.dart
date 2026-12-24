@@ -7536,4 +7536,26 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get tradeRulesDeliveryStartFeeHelp =>
       'Плата за расстояние добавляется к этой сумме.';
+
+  @override
+  String myOrdersPayWith(String provider) {
+    return 'Оплатить через $provider';
+  }
+
+  @override
+  String get myOrdersPaid => 'Оплачено';
+
+  @override
+  String get myOrdersPaymentPending => 'Идёт оплата';
+
+  @override
+  String get myOrdersRefunded => 'Деньги возвращены';
+
+  @override
+  String get myOrdersPayFailed =>
+      'Не удалось открыть страницу оплаты. В списке показано текущее состояние заказа.';
+
+  @override
+  String get myOrdersPayLinkCopied =>
+      'Ссылка на оплату скопирована. Откройте её в браузере.';
 }

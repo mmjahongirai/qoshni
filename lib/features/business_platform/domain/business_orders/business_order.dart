@@ -1,6 +1,7 @@
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_fulfillment_type.dart';
 import 'package:qoshni/features/location/domain/address_parts.dart';
 import 'package:qoshni/features/orders/domain/order_fulfillment.dart';
+import 'package:qoshni/features/orders/domain/order_payment.dart';
 
 /// Server status of a consumer order, as the owner inbox sees it.
 enum BusinessOrderStatus {
@@ -70,7 +71,7 @@ class BusinessOrder {
     this.type = QoshniCheckoutFulfillmentType.pickup,
     this.deliveryAddress,
     this.deliveryDistanceM,
-    this.isPaid = false,
+    this.payment = OrderPayment.unpaid,
   });
 
   factory BusinessOrder.fromJson(Map<String, dynamic> json) {
@@ -85,7 +86,7 @@ class BusinessOrder {
           QoshniCheckoutFulfillmentType.pickup,
       deliveryAddress: OrderDeliveryAddress.tryParse(json['delivery_address']),
       deliveryDistanceM: (json['delivery_distance_m'] as num?)?.toInt(),
-      isPaid: json['payment_status'] == 'paid',
+      payment: OrderPayment.fromWire(json['payment_status']),
       discountMinor: (json['discount_minor'] as num?)?.toInt() ?? 0,
       deliveryFeeMinor: (json['delivery_fee_minor'] as num?)?.toInt() ?? 0,
       totalMinor: (json['total_minor'] as num?)?.toInt() ?? 0,
@@ -111,7 +112,7 @@ class BusinessOrder {
   /// Null for pickup, and once the order no longer needs it.
   final OrderDeliveryAddress? deliveryAddress;
   final int? deliveryDistanceM;
-  final bool isPaid;
+  final OrderPayment payment;
 
   /// Already taken off [totalMinor].
   final int discountMinor;
@@ -134,14 +135,16 @@ class BusinessOrder {
       status == BusinessOrderStatus.accepted &&
       fulfillment.canSendOut;
 
-  bool get canTakeCash => status == BusinessOrderStatus.accepted && !isPaid;
+  /// Not while the buyer is paying online, and not after a refund.
+  bool get canTakeCash =>
+      status == BusinessOrderStatus.accepted && payment == OrderPayment.unpaid;
 
   /// This order after a decision; the server's answer carries only the states.
   BusinessOrder afterUpdate(BusinessOrder updated) => BusinessOrder(
         orderId: orderId,
         status: updated.status,
         fulfillment: updated.fulfillment,
-        isPaid: updated.isPaid,
+        payment: updated.payment,
         totalMinor: updated.totalMinor,
         currencyCode: updated.currencyCode,
         createdAt: createdAt,

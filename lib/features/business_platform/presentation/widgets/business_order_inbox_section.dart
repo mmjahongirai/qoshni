@@ -11,6 +11,7 @@ import 'package:qoshni/features/location/domain/address_parts.dart';
 import 'package:qoshni/features/location/presentation/address_text.dart';
 import 'package:qoshni/features/location/presentation/map_point_field.dart';
 import 'package:qoshni/features/orders/domain/order_fulfillment.dart';
+import 'package:qoshni/features/orders/domain/order_payment.dart';
 
 /// Server orders for the linked business: accept or reject, then mark an
 /// accepted order ready, on its way, paid in cash and handed over.
@@ -264,8 +265,14 @@ class _OrderTile extends StatelessWidget {
             l10n.businessOrdersTotal(amount),
             style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
-          if (order.isPaid)
-            Text(l10n.businessOrdersPaid, style: textTheme.bodySmall)
+          if (switch (order.payment) {
+            OrderPayment.pending => l10n.myOrdersPaymentPending,
+            OrderPayment.paid => l10n.businessOrdersPaid,
+            OrderPayment.refunded => l10n.myOrdersRefunded,
+            OrderPayment.unpaid || OrderPayment.unknown => null,
+          }
+              case final payment?)
+            Text(payment, style: textTheme.bodySmall)
           else if (order.canTakeCash)
             TextButton.icon(
               key: ValueKey('business-order-cash-${order.orderId}'),

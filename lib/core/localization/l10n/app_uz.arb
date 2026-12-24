@@ -2229,5 +2229,11 @@
   "addressDelete": "O‘chirish",
   "addressDeleteQuestion": "Bu manzil o‘chirilsinmi?",
   "addressDeleteKeep": "Qoldirish",
-  "tradeRulesDeliveryStartFeeHelp": "Masofa puli shuning ustiga qo‘shiladi."
+  "tradeRulesDeliveryStartFeeHelp": "Masofa puli shuning ustiga qo‘shiladi.",
+  "myOrdersPayWith": "{provider} orqali to‘lash",
+  "myOrdersPaid": "To‘langan",
+  "myOrdersPaymentPending": "To‘lov ketmoqda",
+  "myOrdersRefunded": "Pul qaytarildi",
+  "myOrdersPayFailed": "To‘lov sahifasini ochib bo‘lmadi. Ro‘yxatda buyurtmaning hozirgi holati ko‘rsatilgan.",
+  "myOrdersPayLinkCopied": "To‘lov havolasi nusxalandi. Uni brauzerda oching."
 }

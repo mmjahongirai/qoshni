@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:qoshni/features/orders/domain/buyer_order.dart';
+import 'package:qoshni/features/orders/domain/order_payment.dart';
 
 /// The signed-in buyer's orders, exactly as the server returned them.
 ///
@@ -18,9 +19,10 @@ class BuyerOrderController extends ChangeNotifier {
   bool loading = false;
   bool failed = false;
   bool cancelFailed = false;
+  bool payFailed = false;
   List<BuyerOrder> orders = const [];
 
-  /// Order ids with a cancel request in flight.
+  /// Order ids with a cancel or payment request in flight.
   final Set<String> busy = <String>{};
 
   bool get isSignedIn => (accessToken() ?? '').isNotEmpty;
@@ -90,11 +92,41 @@ class BuyerOrderController extends ChangeNotifier {
     }
   }
 
+  /// The page to pay this order on, or null when the server refused. Nothing
+  /// is charged here, and the order shows as paid only once the server says so.
+  Future<Uri?> paymentLink(
+    String orderId,
+    OnlinePaymentProvider provider,
+  ) async {
+    final token = accessToken();
+    if (token == null || busy.contains(orderId)) {
+      return null;
+    }
+    busy.add(orderId);
+    payFailed = false;
+    notifyListeners();
+    try {
+      return await repository.onlinePaymentLink(
+        accessToken: token,
+        orderId: orderId,
+        provider: provider,
+      );
+    } on BuyerOrderFailure {
+      payFailed = true;
+      await load();
+      return null;
+    } finally {
+      busy.remove(orderId);
+      notifyListeners();
+    }
+  }
+
   /// Forget everything (sign-out, account deletion).
   void clear() {
     orders = const [];
     failed = false;
     cancelFailed = false;
+    payFailed = false;
     busy.clear();
     notifyListeners();
   }

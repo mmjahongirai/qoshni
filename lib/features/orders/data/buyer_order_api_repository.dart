@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:qoshni/core/network/api_client.dart';
 import 'package:qoshni/features/orders/domain/buyer_order.dart';
+import 'package:qoshni/features/orders/domain/order_payment.dart';
 
 class BuyerOrderApiRepository implements BuyerOrderRepository {
   BuyerOrderApiRepository({required ApiClient apiClient}) : _dio = apiClient.dio;
@@ -39,6 +40,26 @@ class BuyerOrderApiRepository implements BuyerOrderRepository {
       ),
     );
     return BuyerOrder.fromJson(data);
+  }
+
+  @override
+  Future<Uri> onlinePaymentLink({
+    required String accessToken,
+    required String orderId,
+    required OnlinePaymentProvider provider,
+  }) async {
+    final data = await _guard(
+      () => _dio.post<Map<String, dynamic>>(
+        '$_path/$orderId/online-payment',
+        data: {'provider': provider.wireValue},
+        options: _auth(accessToken),
+      ),
+    );
+    final link = Uri.tryParse(data['url'] as String? ?? '');
+    if (link == null || !link.isScheme('https')) {
+      throw const BuyerOrderFailure('Unexpected response.');
+    }
+    return link;
   }
 
   Future<Map<String, dynamic>> _guard(
