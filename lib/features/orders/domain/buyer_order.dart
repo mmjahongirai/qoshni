@@ -72,6 +72,8 @@ class BuyerOrder {
     this.deliveryAddress,
     this.payment = OrderPayment.unpaid,
     this.onlineProviders = const [],
+    this.canReview = false,
+    this.myRating,
   });
 
   factory BuyerOrder.fromJson(Map<String, dynamic> json) {
@@ -89,6 +91,8 @@ class BuyerOrder {
       onlineProviders: OnlinePaymentProvider.listFromWire(
         json['online_payment_providers'],
       ),
+      canReview: json['can_review'] == true,
+      myRating: (json['my_rating'] as num?)?.toInt(),
       discountMinor: (json['discount_minor'] as num?)?.toInt() ?? 0,
       deliveryFeeMinor: (json['delivery_fee_minor'] as num?)?.toInt() ?? 0,
       totalMinor: (json['total_minor'] as num?)?.toInt() ?? 0,
@@ -120,6 +124,12 @@ class BuyerOrder {
 
   /// Ways to pay online now; empty when the server offers none.
   final List<OnlinePaymentProvider> onlineProviders;
+
+  /// Received and not reviewed yet, as the server sees it.
+  final bool canReview;
+
+  /// Stars this buyer gave the order.
+  final int? myRating;
 
   /// Already taken off [totalMinor].
   final int discountMinor;
@@ -165,5 +175,13 @@ abstract class BuyerOrderRepository {
     required String accessToken,
     required String orderId,
     required OnlinePaymentProvider provider,
+  });
+
+  /// Reviews a received order; the server takes one review per order.
+  Future<void> reviewOrder({
+    required String accessToken,
+    required String orderId,
+    required int rating,
+    String? text,
   });
 }

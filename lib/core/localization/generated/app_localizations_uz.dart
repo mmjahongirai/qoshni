@@ -4972,14 +4972,14 @@ class AppLocalizationsUz extends AppLocalizations {
   String get businessDeliveryProofHistoryAction => 'Proof tarixi';
 
   @override
-  String get businessCenterReviewsTitle => 'Reviews & ratings';
+  String get businessCenterReviewsTitle => 'Sharhlar va baholar';
 
   @override
   String get businessCenterReviewsBody =>
-      'Demo verified reviews (synthetic evidence).';
+      'Xaridorlar olgan buyurtmalari haqida nima yozgani va sizning javoblaringiz.';
 
   @override
-  String get businessReviewListTitle => 'Reviews & ratings';
+  String get businessReviewListTitle => 'Sharhlar va baholar';
 
   @override
   String get businessReviewDemoDisclaimer =>
@@ -7606,4 +7606,136 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get myOrdersPayLinkCopied =>
       'To‘lov havolasi nusxalandi. Uni brauzerda oching.';
+
+  @override
+  String get reviewsTitle => 'Xaridorlar sharhlari';
+
+  @override
+  String get reviewsEmpty => 'Hozircha sharh yo‘q.';
+
+  @override
+  String get reviewsLoadFailed => 'Sharhlarni yuklab bo‘lmadi.';
+
+  @override
+  String get reviewsRetry => 'Qayta urinish';
+
+  @override
+  String get reviewsShowMore => 'Yana ko‘rsatish';
+
+  @override
+  String reviewStars(int count) {
+    return '5 dan $count';
+  }
+
+  @override
+  String reviewSummary(String average, int count) {
+    return '$average · sharhlar: $count';
+  }
+
+  @override
+  String get reviewHidden => 'Moderator yashirgan. Xaridorlarga ko‘rinmaydi.';
+
+  @override
+  String reviewShopReply(String text) {
+    return 'Do‘kon javobi: $text';
+  }
+
+  @override
+  String get reviewReply => 'Javob yozish';
+
+  @override
+  String get reviewReplyChange => 'Javobni o‘zgartirish';
+
+  @override
+  String get reviewReplyTitle => 'Sharhga javob';
+
+  @override
+  String get reviewReplyHint => 'Uni hamma ko‘radi.';
+
+  @override
+  String get reviewReplyFailed => 'Javobni saqlab bo‘lmadi.';
+
+  @override
+  String get reviewReport => 'Sharh ustidan shikoyat';
+
+  @override
+  String get reviewDialogTitle => 'Buyurtma qanday bo‘ldi?';
+
+  @override
+  String get reviewTextLabel => 'Izoh (ixtiyoriy)';
+
+  @override
+  String get reviewCancel => 'Yopish';
+
+  @override
+  String get reviewSend => 'Yuborish';
+
+  @override
+  String get reportShop => 'Do‘kon ustidan shikoyat';
+
+  @override
+  String get reportTitle => 'Nima noto‘g‘ri?';
+
+  @override
+  String get reportReasonLabel => 'Sabab';
+
+  @override
+  String get reportTextLabel => 'Tafsilot (ixtiyoriy)';
+
+  @override
+  String get reportReasonSpam => 'Spam yoki reklama';
+
+  @override
+  String get reportReasonAbuse => 'Haqorat yoki tahdid';
+
+  @override
+  String get reportReasonFalse => 'Yolg‘on ma’lumot';
+
+  @override
+  String get reportReasonProhibited => 'Taqiqlangan mahsulot';
+
+  @override
+  String get reportReasonFraud => 'Firibgarlik';
+
+  @override
+  String get reportReasonPersonalData => 'Birovning shaxsiy ma’lumoti';
+
+  @override
+  String get reportReasonOther => 'Boshqa';
+
+  @override
+  String get reportSent => 'Shikoyat yuborildi. Moderatorlar ko‘rib chiqadi.';
+
+  @override
+  String get reportFailed => 'Shikoyatni yuborib bo‘lmadi.';
+
+  @override
+  String get reportTooMany =>
+      'Bugun shikoyat ko‘p yuborildi. Ertaga urinib ko‘ring.';
+
+  @override
+  String get reportSignIn => 'Shikoyat yuborish uchun hisobingizga kiring.';
+
+  @override
+  String get myOrdersReview => 'Baholash';
+
+  @override
+  String myOrdersMyRating(int count) {
+    return 'Bahoyingiz: 5 dan $count';
+  }
+
+  @override
+  String get myOrdersReviewFailed =>
+      'Sharhni yuborib bo‘lmadi. Ro‘yxatda buyurtmaning hozirgi holati ko‘rsatilgan.';
+
+  @override
+  String get accountNotificationReviewReceived => 'Do‘koningizga yangi sharh';
+
+  @override
+  String get accountNotificationReviewReplied =>
+      'Do‘kon sharhingizga javob berdi';
+
+  @override
+  String get businessReviewsUnavailable =>
+      'Tasdiqlangan biznesingiz ulangach, sharhlar shu yerda ko‘rinadi.';
 }

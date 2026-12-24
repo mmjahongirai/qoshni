@@ -13,7 +13,9 @@ import 'package:qoshni/core/widgets/app_empty_state.dart';
 import 'package:qoshni/core/widgets/app_image_placeholder.dart';
 import 'package:qoshni/core/widgets/app_surface_card.dart';
 import 'package:qoshni/core/widgets/demo_content_badge.dart';
+import 'package:qoshni/features/checkout/data/demo_catalog_backend_ids.dart';
 import 'package:qoshni/features/home/presentation/widgets/catalog_offering_tile.dart';
+import 'package:qoshni/features/reviews/presentation/shop_reviews_section.dart';
 
 class BusinessDetailPage extends StatelessWidget {
   const BusinessDetailPage({
@@ -167,6 +169,12 @@ class _BusinessDetailBody extends StatelessWidget {
                 l10n: l10n,
                 businessId: item.id,
               ),
+              const SizedBox(height: 12),
+              if (kDemoBusinessBackendStableIds[item.id] case final stableId?)
+                ShopReviewsSection(
+                  key: ValueKey(stableId),
+                  businessStableId: stableId,
+                ),
               const SizedBox(height: 12),
             ],
           ),

@@ -122,7 +122,6 @@ import 'package:qoshni/features/business_platform/presentation/business_catalog_
 import 'package:qoshni/features/business_platform/presentation/business_catalog_commercial_fee_controller.dart';
 import 'package:qoshni/features/business_platform/presentation/business_delivery_exception_controller.dart';
 import 'package:qoshni/features/business_platform/presentation/business_delivery_proof_controller.dart';
-import 'package:qoshni/features/business_platform/presentation/business_review_controller.dart';
 import 'package:qoshni/features/business_platform/presentation/business_complaint_controller.dart';
 import 'package:qoshni/features/business_platform/presentation/business_dispute_controller.dart';
 import 'package:qoshni/features/business_platform/presentation/business_reputation_event_controller.dart';
@@ -200,6 +199,8 @@ import 'package:qoshni/features/notifications/presentation/qoshni_notification_p
 import 'package:qoshni/features/user_profile/data/user_profile_api_repository.dart';
 import 'package:qoshni/features/user_profile/domain/user_profile_repository.dart';
 import 'package:qoshni/features/user_profile/presentation/user_profile_controller.dart';
+import 'package:qoshni/features/reviews/data/review_api_repository.dart';
+import 'package:qoshni/features/reviews/domain/shop_review.dart';
 import 'package:qoshni/features/search/application/qoshni_search_autocomplete_service.dart';
 import 'package:qoshni/features/search/application/qoshni_search_execution_coordinator.dart';
 import 'package:qoshni/features/search/application/qoshni_search_execution_service.dart';
@@ -295,6 +296,9 @@ Future<void> configureDependencies(AppConfig config) async {
     ..registerLazySingleton<DemoOrderController>(DemoOrderController.new)
     ..registerLazySingleton<BuyerOrderRepository>(
       () => BuyerOrderApiRepository(apiClient: getIt<ApiClient>()),
+    )
+    ..registerLazySingleton<ReviewRepository>(
+      () => ReviewApiRepository(apiClient: getIt<ApiClient>()),
     )
     ..registerLazySingleton<BuyerOrderController>(
       () => BuyerOrderController(
@@ -779,11 +783,6 @@ Future<void> configureDependencies(AppConfig config) async {
     ..registerLazySingleton<BusinessDeliveryProofController>(
       () => BusinessDeliveryProofController(
         getIt<BusinessDeliveryProofRepository>(),
-      ),
-    )
-    ..registerLazySingleton<BusinessReviewController>(
-      () => BusinessReviewController(
-        getIt<BusinessReviewRepository>(),
       ),
     )
     ..registerLazySingleton<BusinessComplaintController>(

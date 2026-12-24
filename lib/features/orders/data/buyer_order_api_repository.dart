@@ -62,6 +62,21 @@ class BuyerOrderApiRepository implements BuyerOrderRepository {
     return link;
   }
 
+  @override
+  Future<void> reviewOrder({
+    required String accessToken,
+    required String orderId,
+    required int rating,
+    String? text,
+  }) =>
+      _guard(
+        () => _dio.post<Map<String, dynamic>>(
+          '$_path/$orderId/review',
+          data: {'rating': rating, 'text': text},
+          options: _auth(accessToken),
+        ),
+      );
+
   Future<Map<String, dynamic>> _guard(
     Future<Response<Map<String, dynamic>>> Function() call,
   ) async {

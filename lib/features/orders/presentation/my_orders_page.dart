@@ -17,6 +17,7 @@ import 'package:qoshni/features/checkout/domain/qoshni_checkout_fulfillment_type
 import 'package:qoshni/features/location/presentation/address_text.dart';
 import 'package:qoshni/features/orders/domain/order_fulfillment.dart';
 import 'package:qoshni/features/orders/domain/order_payment.dart';
+import 'package:qoshni/features/reviews/presentation/review_dialogs.dart';
 import 'package:qoshni/routing/route_paths.dart';
 
 /// "My orders": the buyer's real orders from the server, newest first.
@@ -167,6 +168,14 @@ class _Body extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
               ],
+              if (controller.reviewFailed) ...[
+                AppMessageBanner(
+                  icon: Icons.error_outline_rounded,
+                  tone: AppMessageTone.error,
+                  message: l10n.myOrdersReviewFailed,
+                ),
+                const SizedBox(height: 10),
+              ],
               if (controller.failed) ...[
                 AppMessageBanner(
                   icon: Icons.cloud_off_rounded,
@@ -181,6 +190,7 @@ class _Body extends StatelessWidget {
                   busy: controller.busy.contains(order.orderId),
                   onCancel: () => _confirmCancel(context, order),
                   onPay: (provider) => _pay(context, order, provider),
+                  onReview: () => _review(context, order),
                 ),
                 const SizedBox(height: 10),
               ],
@@ -206,6 +216,17 @@ class _Body extends StatelessWidget {
         SnackBar(
           content: Text(AppLocalizations.of(context).myOrdersPayLinkCopied),
         ),
+      );
+    }
+  }
+
+  Future<void> _review(BuildContext context, BuyerOrder order) async {
+    final answer = await askForReview(context);
+    if (answer != null) {
+      await controller.review(
+        order.orderId,
+        rating: answer.rating,
+        text: answer.text,
       );
     }
   }
@@ -274,12 +295,14 @@ class _OrderCard extends StatelessWidget {
     required this.busy,
     required this.onCancel,
     required this.onPay,
+    required this.onReview,
   });
 
   final BuyerOrder order;
   final bool busy;
   final VoidCallback onCancel;
   final void Function(OnlinePaymentProvider provider) onPay;
+  final VoidCallback onReview;
 
   @override
   Widget build(BuildContext context) {
@@ -384,6 +407,16 @@ class _OrderCard extends StatelessWidget {
           }
               case final payment?)
             Text(payment, style: textTheme.bodyMedium),
+          if (order.myRating case final rating?)
+            Text(l10n.myOrdersMyRating(rating), style: textTheme.bodyMedium),
+          if (order.canReview) ...[
+            const SizedBox(height: AppSpacing.sm),
+            FilledButton.tonalIcon(
+              onPressed: busy ? null : onReview,
+              icon: const Icon(Icons.star_outline_rounded),
+              label: Text(l10n.myOrdersReview),
+            ),
+          ],
           if (order.onlineProviders.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
             Wrap(

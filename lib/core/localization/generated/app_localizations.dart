@@ -8823,7 +8823,7 @@ abstract class AppLocalizations {
   /// No description provided for @businessCenterReviewsBody.
   ///
   /// In en, this message translates to:
-  /// **'Demo verified reviews with synthetic transaction evidence (preview).'**
+  /// **'What buyers said about received orders, and your answers.'**
   String get businessCenterReviewsBody;
 
   /// No description provided for @businessReviewListTitle.
@@ -13352,6 +13352,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payment link copied. Open it in your browser.'**
   String get myOrdersPayLinkCopied;
+
+  /// No description provided for @reviewsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyer reviews'**
+  String get reviewsTitle;
+
+  /// No description provided for @reviewsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews yet.'**
+  String get reviewsEmpty;
+
+  /// No description provided for @reviewsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the reviews.'**
+  String get reviewsLoadFailed;
+
+  /// No description provided for @reviewsRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get reviewsRetry;
+
+  /// No description provided for @reviewsShowMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get reviewsShowMore;
+
+  /// No description provided for @reviewStars.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} out of 5'**
+  String reviewStars(int count);
+
+  /// No description provided for @reviewSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{average} · reviews: {count}'**
+  String reviewSummary(String average, int count);
+
+  /// No description provided for @reviewHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden by a moderator. Buyers do not see it.'**
+  String get reviewHidden;
+
+  /// No description provided for @reviewShopReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Store’s answer: {text}'**
+  String reviewShopReply(String text);
+
+  /// No description provided for @reviewReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get reviewReply;
+
+  /// No description provided for @reviewReplyChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the answer'**
+  String get reviewReplyChange;
+
+  /// No description provided for @reviewReplyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer to the review'**
+  String get reviewReplyTitle;
+
+  /// No description provided for @reviewReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone will see it.'**
+  String get reviewReplyHint;
+
+  /// No description provided for @reviewReplyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the answer.'**
+  String get reviewReplyFailed;
+
+  /// No description provided for @reviewReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this review'**
+  String get reviewReport;
+
+  /// No description provided for @reviewDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How was your order?'**
+  String get reviewDialogTitle;
+
+  /// No description provided for @reviewTextLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment (optional)'**
+  String get reviewTextLabel;
+
+  /// No description provided for @reviewCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get reviewCancel;
+
+  /// No description provided for @reviewSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get reviewSend;
+
+  /// No description provided for @reportShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this store'**
+  String get reportShop;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is wrong?'**
+  String get reportTitle;
+
+  /// No description provided for @reportReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get reportReasonLabel;
+
+  /// No description provided for @reportTextLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Details (optional)'**
+  String get reportTextLabel;
+
+  /// No description provided for @reportReasonSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam or advertising'**
+  String get reportReasonSpam;
+
+  /// No description provided for @reportReasonAbuse.
+  ///
+  /// In en, this message translates to:
+  /// **'Insults or threats'**
+  String get reportReasonAbuse;
+
+  /// No description provided for @reportReasonFalse.
+  ///
+  /// In en, this message translates to:
+  /// **'False information'**
+  String get reportReasonFalse;
+
+  /// No description provided for @reportReasonProhibited.
+  ///
+  /// In en, this message translates to:
+  /// **'Prohibited goods'**
+  String get reportReasonProhibited;
+
+  /// No description provided for @reportReasonFraud.
+  ///
+  /// In en, this message translates to:
+  /// **'Fraud'**
+  String get reportReasonFraud;
+
+  /// No description provided for @reportReasonPersonalData.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone’s personal data'**
+  String get reportReasonPersonalData;
+
+  /// No description provided for @reportReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get reportReasonOther;
+
+  /// No description provided for @reportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent. Moderators will look at it.'**
+  String get reportSent;
+
+  /// No description provided for @reportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the report.'**
+  String get reportFailed;
+
+  /// No description provided for @reportTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many reports today. Try again tomorrow.'**
+  String get reportTooMany;
+
+  /// No description provided for @reportSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to send a report.'**
+  String get reportSignIn;
+
+  /// No description provided for @myOrdersReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate the order'**
+  String get myOrdersReview;
+
+  /// No description provided for @myOrdersMyRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rating: {count} out of 5'**
+  String myOrdersMyRating(int count);
+
+  /// No description provided for @myOrdersReviewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the review. The list shows the order as it is now.'**
+  String get myOrdersReviewFailed;
+
+  /// No description provided for @accountNotificationReviewReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'New review of your store'**
+  String get accountNotificationReviewReceived;
+
+  /// No description provided for @accountNotificationReviewReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'The store answered your review'**
+  String get accountNotificationReviewReplied;
+
+  /// No description provided for @businessReviewsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews appear here once your verified business is connected.'**
+  String get businessReviewsUnavailable;
 }
 
 class _AppLocalizationsDelegate

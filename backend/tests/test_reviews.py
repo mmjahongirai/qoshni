@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models.identity import User
 from app.db.models.platform_roles import UserPlatformRoleAssignment
-from app.db.models.trust import Review
+from app.db.models.trust import Report, Review
 from app.domain import trust
 from app.services.demo_catalog.seed import demo_business_stable_id
 from app.services.auth.time_utils import utc_now
@@ -247,3 +247,18 @@ def test_moderation_needs_the_role(client: TestClient, engine: Engine, shop) -> 
     with Session(engine) as session:
         assert session.scalars(select(Review)).all() == []
     assert trust.REPORTS_PER_DAY_MAX == 20
+
+
+def test_a_deleted_account_leaves_only_the_stars(
+    client: TestClient, engine: Engine, shop
+) -> None:
+    owner, buyer, _, _ = shop
+    _review(client, buyer, _received(client, owner, buyer), 3, "Men Olim, 901234567")
+    _report(client, buyer, _SHOP, "business", text="Men Olim")
+    deleted = client.delete("/api/v1/me", headers=buyer)
+    assert deleted.is_success, deleted.text
+    shown = client.get(_PUBLIC).json()
+    assert shown["summary"] == {"count": 1, "average": 3.0}
+    assert shown["reviews"][0]["text"] is None
+    with Session(engine) as session:
+        assert session.scalars(select(Report.text)).all() == [None]
