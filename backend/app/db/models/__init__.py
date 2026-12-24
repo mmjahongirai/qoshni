@@ -44,6 +44,7 @@ from app.db.models.search_discovery import (
 from app.db.models.trade_rules import BusinessDeliverySettings, Discount
 from app.db.models.wallet import LedgerEntry, LedgerTransaction, Wallet
 from app.db.models.payment import Payment, PaymentIdempotencyRecord, WalletHold
+from app.db.models.provider_payment import ProviderPayment
 
 __all__ = [
     "AuthAuditEvent",
@@ -89,5 +90,6 @@ __all__ = [
     "Wallet",
     "Payment",
     "PaymentIdempotencyRecord",
+    "ProviderPayment",
     "WalletHold",
 ]

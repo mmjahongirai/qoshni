@@ -25,10 +25,13 @@ from app.api.schemas.order_placement import (
     PlaceOrderRequest,
     PlaceOrderResponse,
 )
+from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.db.models.business_onboarding import BusinessOnboardingApplication
 from app.db.models.business_profile import BusinessBranch
+from app.db.models.consumer_orders import ConsumerOrder
 from app.db.models.saved_places import UserSavedPlace
+from app.domain.online_payment import OnlinePaymentProvider
 from app.services.auth.principal import AuthenticatedPrincipal
 from app.services.auth.time_utils import utc_now
 from app.services.business_profile.serving_branch import ServingBranchProblem, serving_branch
@@ -45,6 +48,7 @@ from app.services.checkout.order_placement_service import (
     place_order,
     place_order_request_fingerprint,
 )
+from app.services.online_payments.checkout import payment_options
 from app.services.saved_places.saved_place_service import address_snapshot, find_saved_place
 from app.services.checkout.sql_catalog_authority import SqlConsumerCatalogAuthority
 from app.services.checkout.sql_inventory import SqlCatalogInventoryService
@@ -403,8 +407,20 @@ def _branches_by_id(session: Session, records) -> dict[uuid.UUID, BusinessBranch
     return {row.id: row for row in rows}
 
 
+def _online_providers(
+    session: Session, settings: Settings, record
+) -> list[OnlinePaymentProvider]:
+    if not settings.online_payments_enabled:
+        return []
+    order = session.get(ConsumerOrder, record.order_id)
+    return [] if order is None else list(payment_options(session, settings, order))
+
+
 def _buyer_order_view(
-    record, names: dict[str, str], branches: dict[uuid.UUID, BusinessBranch]
+    record,
+    names: dict[str, str],
+    branches: dict[uuid.UUID, BusinessBranch],
+    online: list[OnlinePaymentProvider],
 ) -> BuyerOrderView:
     branch = branches.get(record.branch_id)
     business_ids = {line.business_stable_id for line in record.lines}
@@ -427,6 +443,7 @@ def _buyer_order_view(
         fulfillment_type=record.fulfillment_type,
         delivery_address=record.delivery_address,
         payment_method=record.payment_method,
+        online_payment_providers=online,
         created_at=record.created_at,
         updated_at=record.updated_at,
         lines=[
@@ -447,6 +464,7 @@ def _buyer_order_view(
 @router.get("", response_model=BuyerOrderListResponse)
 def get_my_orders(
     limit: int = Query(default=50, ge=1, le=BUYER_ORDER_LIST_MAX),
+    settings: Settings = Depends(get_settings),
     session: Session = Depends(get_db),
     principal: AuthenticatedPrincipal = Depends(get_current_principal),
 ) -> BuyerOrderListResponse:
@@ -463,7 +481,12 @@ def get_my_orders(
     )
     names = _business_names(session, records)
     branches = _branches_by_id(session, records)
-    return BuyerOrderListResponse(orders=[_buyer_order_view(r, names, branches) for r in records])
+    return BuyerOrderListResponse(
+        orders=[
+            _buyer_order_view(r, names, branches, _online_providers(session, settings, r))
+            for r in records
+        ]
+    )
 
 
 @router.get(
@@ -473,6 +496,7 @@ def get_my_orders(
 )
 def get_my_order(
     order_id: uuid.UUID,
+    settings: Settings = Depends(get_settings),
     session: Session = Depends(get_db),
     principal: AuthenticatedPrincipal = Depends(get_current_principal),
 ) -> BuyerOrderView | JSONResponse:
@@ -492,5 +516,8 @@ def get_my_order(
             ).model_dump(),
         )
     return _buyer_order_view(
-        record, _business_names(session, [record]), _branches_by_id(session, [record])
+        record,
+        _business_names(session, [record]),
+        _branches_by_id(session, [record]),
+        _online_providers(session, settings, record),
     )

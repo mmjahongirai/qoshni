@@ -75,3 +75,8 @@ jobs:
         env:
           QOSHNI_TEST_POSTGRES_URL: postgresql+psycopg://postgres@localhost:5432/qoshni_test
         run: python -m pytest -v tests/test_direct_table_access_postgres.py
+
+      - name: Check that two payments cannot take one order
+        env:
+          QOSHNI_TEST_POSTGRES_URL: postgresql+psycopg://postgres@localhost:5432/qoshni_test
+        run: python -m pytest -v tests/test_online_payments_postgres.py

@@ -75,6 +75,38 @@ lock still apply to test numbers. Use these accounts for pre-launch testing and
 App Store / Play review only, keep no real data in them, and remove the
 variables (or rotate the code) once SMS is live.
 
+### Online payment (Payme, Click)
+
+Off by default. The money goes straight to each shop's own Payme or Click
+account, so every shop needs its own merchant contract; the platform never
+holds it. Keys live only in the Render dashboard:
+
+| Variable | Secret | Notes |
+|---|---|---|
+| `QOSHNI_ONLINE_PAYMENTS_ENABLED` | no | `true` offers online payment. Turning it off stops new payments; ones already begun can still finish. |
+| `QOSHNI_ONLINE_PAYMENT_MERCHANTS` | yes | JSON list, one entry per shop and provider, see below. Keep an entry while its payments may still be refunded. |
+| `QOSHNI_ONLINE_PAYMENT_RETURN_URL` | no | Page the buyer returns to, e.g. the site's address. |
+| `QOSHNI_PAYME_CHECKOUT_URL` | no | `https://test.paycom.uz` for the Payme sandbox. |
+
+```json
+[
+  {"provider": "payme", "business_id": "<uuid>", "merchant_id": "<cash desk id>", "secret_key": "<key>"},
+  {"provider": "click", "business_id": "<uuid>", "merchant_id": "<id>", "service_id": "<id>", "secret_key": "<key>"}
+]
+```
+
+Addresses to give the providers (`<server>` is the backend address):
+
+- Payme endpoint: `<server>/api/v1/payments/providers/payme/webhook`, account field `order_id`.
+- Click Prepare: `<server>/api/v1/payments/providers/click/prepare`
+- Click Complete: `<server>/api/v1/payments/providers/click/complete`
+
+Before switching on: pass the Payme sandbox (with its test key) and Click's
+test payment, and settle fiscal receipts. Payme's `detail` needs the national
+product code (IKPU) of every item, which the catalog does not store yet. A
+refund is made in the shop's Payme or Click cabinet; Payme reports it here,
+Click may not.
+
 ### SMS sign-in codes (Eskiz.uz)
 
 Off by default (`none`): only the test numbers above can sign in. To send real

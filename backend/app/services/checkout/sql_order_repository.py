@@ -22,6 +22,7 @@ from app.services.notifications.order_notifications import (
     notify_business_team,
     notify_buyer,
 )
+from app.services.online_payments.payments import release_expired_payment
 from app.services.search_discovery.stable_ids import stable_id_for_application
 
 from app.db.models.consumer_orders import (
@@ -722,6 +723,7 @@ class SqlOrderLifecycleService:
         if order.cash_collected_at is not None:
             return CashCollectionResult(CashCollectionOutcome.REPLAY, _to_record(order))
         now = datetime.now(UTC)
+        release_expired_payment(self._session, order.id, now)
         # Conditional, so a payment that started meanwhile is not overwritten.
         claimed = self._session.execute(
             update(ConsumerOrder)
