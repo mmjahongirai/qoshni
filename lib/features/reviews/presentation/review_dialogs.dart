@@ -92,16 +92,35 @@ class _RateDialogState extends State<_RateDialog> {
   }
 }
 
-/// Asks the shop for its answer; null when closed or empty.
-Future<String?> askForReply(BuildContext context, {String? current}) =>
+/// Asks for an answer to someone; null when closed or empty.
+Future<String?> askForReply(
+  BuildContext context, {
+  required String title,
+  required String hint,
+  String? current,
+  int maxLength = reviewTextMaxLength,
+}) =>
     showDialog(
       context: context,
-      builder: (_) => _ReplyDialog(current: current),
+      builder: (_) => _ReplyDialog(
+        title: title,
+        hint: hint,
+        current: current,
+        maxLength: maxLength,
+      ),
     );
 
 class _ReplyDialog extends StatefulWidget {
-  const _ReplyDialog({this.current});
+  const _ReplyDialog({
+    required this.title,
+    required this.hint,
+    required this.maxLength,
+    this.current,
+  });
 
+  final String title;
+  final String hint;
+  final int maxLength;
   final String? current;
 
   @override
@@ -122,14 +141,14 @@ class _ReplyDialogState extends State<_ReplyDialog> {
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
       scrollable: true,
-      title: Text(l10n.reviewReplyTitle),
+      title: Text(widget.title),
       content: TextField(
         controller: _text,
         autofocus: true,
-        maxLength: reviewTextMaxLength,
+        maxLength: widget.maxLength,
         minLines: 2,
         maxLines: 5,
-        decoration: InputDecoration(helperText: l10n.reviewReplyHint),
+        decoration: InputDecoration(helperText: widget.hint),
       ),
       actions: [
         TextButton(
@@ -167,10 +186,7 @@ Future<void> reportToModerators(
     say(l10n.reportSignIn);
     return;
   }
-  final answer = await showDialog<({ReportReason reason, String? text})>(
-    context: context,
-    builder: (_) => const _ReportDialog(),
-  );
+  final answer = await askForReason(context, title: l10n.reportTitle);
   if (answer == null) {
     return;
   }
@@ -188,8 +204,24 @@ Future<void> reportToModerators(
   }
 }
 
+typedef ReasonAnswer = ({ReportReason reason, String? text});
+
+/// Asks for a reason and an optional text; null when closed.
+Future<ReasonAnswer?> askForReason(
+  BuildContext context, {
+  required String title,
+  ReportReason? initial,
+}) =>
+    showDialog(
+      context: context,
+      builder: (_) => _ReportDialog(title: title, initial: initial),
+    );
+
 class _ReportDialog extends StatefulWidget {
-  const _ReportDialog();
+  const _ReportDialog({required this.title, this.initial});
+
+  final String title;
+  final ReportReason? initial;
 
   @override
   State<_ReportDialog> createState() => _ReportDialogState();
@@ -197,7 +229,7 @@ class _ReportDialog extends StatefulWidget {
 
 class _ReportDialogState extends State<_ReportDialog> {
   final _text = TextEditingController();
-  ReportReason? _reason;
+  late ReportReason? _reason = widget.initial;
 
   @override
   void dispose() {
@@ -211,11 +243,12 @@ class _ReportDialogState extends State<_ReportDialog> {
     final reason = _reason;
     return AlertDialog(
       scrollable: true,
-      title: Text(l10n.reportTitle),
+      title: Text(widget.title),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           DropdownButtonFormField<ReportReason>(
+            initialValue: _reason,
             isExpanded: true,
             decoration: InputDecoration(labelText: l10n.reportReasonLabel),
             items: [

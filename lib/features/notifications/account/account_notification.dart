@@ -10,6 +10,7 @@ enum AccountNotificationKind {
   orderFulfilled('order_fulfilled'),
   reviewReceived('review_received'),
   reviewReplied('review_replied'),
+  supportAnswered('support_answered'),
   unknown('');
 
   const AccountNotificationKind(this.wire);

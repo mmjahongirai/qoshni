@@ -7738,4 +7738,245 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get businessReviewsUnavailable =>
       'Tasdiqlangan biznesingiz ulangach, sharhlar shu yerda ko‘rinadi.';
+
+  @override
+  String get helpTitle => 'Yordam';
+
+  @override
+  String get helpProfileSubtitle => 'Ko‘p so‘raladigan savollar va murojaat';
+
+  @override
+  String get helpCancelQuestion => 'Buyurtmani qanday bekor qilaman?';
+
+  @override
+  String get helpCancelAnswer =>
+      '«Buyurtmalarim» bo‘limini ochib, bekor qilish tugmasini bosing. Bu do‘kon buyurtmani qabul qilguncha mumkin. Keyin bizga yozing.';
+
+  @override
+  String get helpPayQuestion => 'Qanday to‘layman?';
+
+  @override
+  String get helpPayAnswer =>
+      'Buyurtmani olganda naqd pul bilan. Do‘kon onlayn to‘lovni qabul qilsa, qabul qilingan buyurtmada tugma chiqadi.';
+
+  @override
+  String get helpDeliveryQuestion => 'Yetkazib berish qancha turadi?';
+
+  @override
+  String get helpDeliveryAnswer =>
+      'Narxni har bir do‘kon o‘zi belgilaydi. Uni buyurtma berishdan oldin ko‘rasiz.';
+
+  @override
+  String get helpExpiredQuestion => 'Do‘kon javob bermasa-chi?';
+
+  @override
+  String get helpExpiredAnswer =>
+      'Buyurtma bir muddatdan keyin o‘zi yopiladi, siz hech narsa to‘lamaysiz.';
+
+  @override
+  String get supportAsk => 'Yordamga yozish';
+
+  @override
+  String get supportCategoryLabel => 'Mavzu';
+
+  @override
+  String get supportCategoryOrder => 'Buyurtma';
+
+  @override
+  String get supportCategoryPayment => 'To‘lov';
+
+  @override
+  String get supportCategoryDelivery => 'Yetkazib berish';
+
+  @override
+  String get supportCategoryBusiness => 'Biznesim';
+
+  @override
+  String get supportCategoryAccount => 'Hisob';
+
+  @override
+  String get supportCategoryOther => 'Boshqa';
+
+  @override
+  String get supportTextLabel => 'Nima bo‘ldi?';
+
+  @override
+  String get supportSent => 'Yuborildi. Javob «Yordam» bo‘limida chiqadi.';
+
+  @override
+  String get supportFailed => 'Yuborib bo‘lmadi. Qayta urinib ko‘ring.';
+
+  @override
+  String get supportTooMany =>
+      'Bugun murojaat ko‘p yuborildi. Ertaga urinib ko‘ring.';
+
+  @override
+  String get supportSignIn => 'Yordamga yozish uchun hisobingizga kiring.';
+
+  @override
+  String get supportLoadFailed => 'Murojaatlaringizni yuklab bo‘lmadi.';
+
+  @override
+  String get supportMine => 'Murojaatlarim';
+
+  @override
+  String get supportWaiting => 'Javob kutilmoqda';
+
+  @override
+  String supportAnswer(String text) {
+    return 'Javob: $text';
+  }
+
+  @override
+  String get myOrdersProblem => 'Muammo haqida yozish';
+
+  @override
+  String get accountNotificationSupportAnswered => 'Yordam xizmati javob berdi';
+
+  @override
+  String get accountNotificationSupportBody =>
+      'Profil → Yordam bo‘limida o‘qing';
+
+  @override
+  String get staffTitle => 'Xodimlar paneli';
+
+  @override
+  String get staffTabApplications => 'Arizalar';
+
+  @override
+  String get staffTabReports => 'Shikoyatlar';
+
+  @override
+  String get staffTabAudit => 'Amallar jurnali';
+
+  @override
+  String get staffTabTickets => 'Murojaatlar';
+
+  @override
+  String get staffTabSearch => 'Qidiruv';
+
+  @override
+  String get staffNoRole => 'Hisobingizda xodim huquqi yo‘q.';
+
+  @override
+  String get staffSignIn => 'Avval hisobingizga kiring.';
+
+  @override
+  String get staffLoadFailed => 'Yuklab bo‘lmadi.';
+
+  @override
+  String get staffActionFailed =>
+      'Bajarilmadi. Ro‘yxatda hozirgi holat ko‘rsatilgan.';
+
+  @override
+  String get staffEmpty => 'Bu yerda hech narsa yo‘q.';
+
+  @override
+  String staffFirstRows(int count) {
+    return 'Faqat $count ta qator ko‘rsatilgan.';
+  }
+
+  @override
+  String get staffNothingFound => 'Hech narsa topilmadi.';
+
+  @override
+  String get staffConfirm => 'Ha';
+
+  @override
+  String get staffLegalName => 'Yuridik nomi';
+
+  @override
+  String get staffRegistrationId => 'Ro‘yxatdan o‘tish raqami';
+
+  @override
+  String get staffTaxId => 'STIR';
+
+  @override
+  String get staffEmail => 'Pochta';
+
+  @override
+  String get staffStatusDraft => 'Qoralama';
+
+  @override
+  String get staffStatusSubmitted => 'Yuborilgan';
+
+  @override
+  String get staffStatusUnderReview => 'Tekshirilmoqda';
+
+  @override
+  String get staffStatusVerified => 'Tasdiqlangan';
+
+  @override
+  String get staffStatusRejected => 'Rad etilgan';
+
+  @override
+  String get staffStatusSuspended => 'To‘xtatilgan';
+
+  @override
+  String get staffBeginReview => 'Tekshirishni boshlash';
+
+  @override
+  String get staffVerify => 'Tasdiqlash';
+
+  @override
+  String get staffReject => 'Rad etish';
+
+  @override
+  String get staffSuspend => 'To‘xtatish';
+
+  @override
+  String get staffReinstate => 'Tekshiruvga qaytarish';
+
+  @override
+  String get staffRejectReason => 'Nega rad etilyapti?';
+
+  @override
+  String get staffRejectIncomplete => 'Ma’lumot to‘liq emas';
+
+  @override
+  String get staffRejectMismatch => 'Ro‘yxatdan o‘tish ma’lumoti mos emas';
+
+  @override
+  String get staffRejectJurisdiction => 'Bu davlat qo‘llab-quvvatlanmaydi';
+
+  @override
+  String get staffRejectPolicy => 'Qoidaga zid';
+
+  @override
+  String get staffDecisionReason => 'Qaror sababi';
+
+  @override
+  String get staffHideReview => 'Sharhni yashirish';
+
+  @override
+  String get staffReportJustified => 'Shikoyat o‘rinli';
+
+  @override
+  String get staffReportDismiss => 'Shikoyatni rad etish';
+
+  @override
+  String get staffAnswerTitle => 'Javob';
+
+  @override
+  String get staffAnswerHint => 'Foydalanuvchiga xabar boradi.';
+
+  @override
+  String staffOrderNumber(String id) {
+    return 'Buyurtma: $id';
+  }
+
+  @override
+  String staffOrderCount(int count) {
+    return 'buyurtmalar: $count';
+  }
+
+  @override
+  String get staffShowOrders => 'Buyurtmalarini ko‘rsatish';
+
+  @override
+  String get staffSearchLabel => 'Telefon, buyurtma raqami yoki biznes nomi';
+
+  @override
+  String get staffSearchHint =>
+      'Telefonni +998 bilan to‘liq yozing. Telefon bo‘yicha har bir qidiruv jurnalga yoziladi.';
 }

@@ -7768,4 +7768,243 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get businessReviewsUnavailable =>
       'Reviews appear here once your verified business is connected.';
+
+  @override
+  String get helpTitle => 'Help';
+
+  @override
+  String get helpProfileSubtitle => 'Common questions and support';
+
+  @override
+  String get helpCancelQuestion => 'How do I cancel an order?';
+
+  @override
+  String get helpCancelAnswer =>
+      'Open “My orders” and press “Cancel order”. This works until the store accepts it. After that, write to us.';
+
+  @override
+  String get helpPayQuestion => 'How do I pay?';
+
+  @override
+  String get helpPayAnswer =>
+      'In cash, when you get the order. If the store takes online payment, a button appears on the accepted order.';
+
+  @override
+  String get helpDeliveryQuestion => 'How much is delivery?';
+
+  @override
+  String get helpDeliveryAnswer =>
+      'Each store sets its own price. You see it before you order.';
+
+  @override
+  String get helpExpiredQuestion => 'What if the store does not answer?';
+
+  @override
+  String get helpExpiredAnswer =>
+      'The order closes by itself after a while and you pay nothing.';
+
+  @override
+  String get supportAsk => 'Write to support';
+
+  @override
+  String get supportCategoryLabel => 'About';
+
+  @override
+  String get supportCategoryOrder => 'Order';
+
+  @override
+  String get supportCategoryPayment => 'Payment';
+
+  @override
+  String get supportCategoryDelivery => 'Delivery';
+
+  @override
+  String get supportCategoryBusiness => 'My business';
+
+  @override
+  String get supportCategoryAccount => 'Account';
+
+  @override
+  String get supportCategoryOther => 'Something else';
+
+  @override
+  String get supportTextLabel => 'What happened?';
+
+  @override
+  String get supportSent => 'Sent. The answer will appear in Help.';
+
+  @override
+  String get supportFailed => 'Could not send it. Try again.';
+
+  @override
+  String get supportTooMany => 'Too many questions today. Try again tomorrow.';
+
+  @override
+  String get supportSignIn => 'Sign in to write to support.';
+
+  @override
+  String get supportLoadFailed => 'Could not load your questions.';
+
+  @override
+  String get supportMine => 'My questions';
+
+  @override
+  String get supportWaiting => 'Waiting for an answer';
+
+  @override
+  String supportAnswer(String text) {
+    return 'Answer: $text';
+  }
+
+  @override
+  String get myOrdersProblem => 'Report a problem';
+
+  @override
+  String get accountNotificationSupportAnswered => 'Support answered you';
+
+  @override
+  String get accountNotificationSupportBody => 'Read it in Profile → Help';
+
+  @override
+  String get staffTitle => 'Staff';
+
+  @override
+  String get staffTabApplications => 'Applications';
+
+  @override
+  String get staffTabReports => 'Reports';
+
+  @override
+  String get staffTabAudit => 'Action log';
+
+  @override
+  String get staffTabTickets => 'Questions';
+
+  @override
+  String get staffTabSearch => 'Search';
+
+  @override
+  String get staffNoRole => 'Your account has no staff role.';
+
+  @override
+  String get staffSignIn => 'Sign in first.';
+
+  @override
+  String get staffLoadFailed => 'Could not load.';
+
+  @override
+  String get staffActionFailed =>
+      'It did not work. The list shows how things are now.';
+
+  @override
+  String get staffEmpty => 'Nothing here.';
+
+  @override
+  String staffFirstRows(int count) {
+    return 'Only $count rows are shown.';
+  }
+
+  @override
+  String get staffNothingFound => 'Nothing found.';
+
+  @override
+  String get staffConfirm => 'Yes';
+
+  @override
+  String get staffLegalName => 'Legal name';
+
+  @override
+  String get staffRegistrationId => 'Registration number';
+
+  @override
+  String get staffTaxId => 'Tax number';
+
+  @override
+  String get staffEmail => 'Email';
+
+  @override
+  String get staffStatusDraft => 'Draft';
+
+  @override
+  String get staffStatusSubmitted => 'Submitted';
+
+  @override
+  String get staffStatusUnderReview => 'Under review';
+
+  @override
+  String get staffStatusVerified => 'Verified';
+
+  @override
+  String get staffStatusRejected => 'Rejected';
+
+  @override
+  String get staffStatusSuspended => 'Suspended';
+
+  @override
+  String get staffBeginReview => 'Start the check';
+
+  @override
+  String get staffVerify => 'Verify';
+
+  @override
+  String get staffReject => 'Reject';
+
+  @override
+  String get staffSuspend => 'Suspend';
+
+  @override
+  String get staffReinstate => 'Return to review';
+
+  @override
+  String get staffRejectReason => 'Why reject it?';
+
+  @override
+  String get staffRejectIncomplete => 'Information is incomplete';
+
+  @override
+  String get staffRejectMismatch => 'Registration data does not match';
+
+  @override
+  String get staffRejectJurisdiction => 'Country is not supported';
+
+  @override
+  String get staffRejectPolicy => 'Breaks the rules';
+
+  @override
+  String get staffDecisionReason => 'Reason for the decision';
+
+  @override
+  String get staffHideReview => 'Hide the review';
+
+  @override
+  String get staffReportJustified => 'Report is right';
+
+  @override
+  String get staffReportDismiss => 'Dismiss the report';
+
+  @override
+  String get staffAnswerTitle => 'Answer';
+
+  @override
+  String get staffAnswerHint => 'The person will get a notification.';
+
+  @override
+  String staffOrderNumber(String id) {
+    return 'Order: $id';
+  }
+
+  @override
+  String staffOrderCount(int count) {
+    return 'orders: $count';
+  }
+
+  @override
+  String get staffShowOrders => 'Show orders';
+
+  @override
+  String get staffSearchLabel => 'Phone, order number or business name';
+
+  @override
+  String get staffSearchHint =>
+      'Write the whole phone number, starting with +998. Each phone search is recorded.';
 }

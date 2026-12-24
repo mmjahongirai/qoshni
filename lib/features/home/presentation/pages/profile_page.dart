@@ -378,6 +378,18 @@ class _ProfileBody extends StatelessWidget {
                       contentPadding:
                           const EdgeInsets.symmetric(horizontal: 8),
                       leading: Icon(
+                        Icons.support_agent_rounded,
+                        color: colorScheme.primary,
+                      ),
+                      title: Text(l10n.helpTitle),
+                      subtitle: Text(l10n.helpProfileSubtitle),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => context.pushNamed(RouteNames.help),
+                    ),
+                    ListTile(
+                      contentPadding:
+                          const EdgeInsets.symmetric(horizontal: 8),
+                      leading: Icon(
                         Icons.receipt_long_outlined,
                         color: colorScheme.primary,
                       ),

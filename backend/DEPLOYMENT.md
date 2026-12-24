@@ -213,6 +213,17 @@ reviewer's, and set `revoked_at` with `revocation_reason` to take it back.
 
 Every decision needs a reason code and is written to `admin_audit_events`.
 
+### Support and the staff screens
+
+`role = 'support'` answers tickets and looks up people, orders and businesses.
+It changes no order and moves no money. A person is found only by the whole
+phone number, and each look is written to `admin_audit_events`.
+
+Staff screens are at `/admin` in the web app; the tabs follow the roles that
+`GET /api/v1/me/platform-roles` returns. Staff sign in like everyone else:
+there is **no second factor yet**, so add one before granting roles on a
+database with real people in it.
+
 ## API docs
 
 `/docs`, `/redoc` and `/openapi.json` are served only when

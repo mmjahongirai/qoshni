@@ -4,6 +4,9 @@ import 'package:qoshni/core/error/error_handler.dart';
 import 'package:qoshni/core/localization/locale_controller.dart';
 import 'package:qoshni/core/logging/app_logger.dart';
 import 'package:qoshni/core/network/api_client.dart';
+import 'package:qoshni/core/network/json_api.dart';
+import 'package:qoshni/features/platform_admin/staff_api.dart';
+import 'package:qoshni/features/support/support_ticket.dart';
 import 'package:qoshni/features/notifications/account/account_notification.dart';
 import 'package:qoshni/features/notifications/account/account_notification_api_repository.dart';
 import 'package:qoshni/features/notifications/account/account_notification_controller.dart';
@@ -297,6 +300,16 @@ Future<void> configureDependencies(AppConfig config) async {
     ..registerLazySingleton<BuyerOrderRepository>(
       () => BuyerOrderApiRepository(apiClient: getIt<ApiClient>()),
     )
+    ..registerLazySingleton<JsonApi>(
+      () => JsonApi(
+        apiClient: getIt<ApiClient>(),
+        accessToken: () => getIt<AuthController>().accessToken,
+      ),
+    )
+    ..registerLazySingleton<SupportRepository>(
+      () => SupportRepository(getIt<JsonApi>()),
+    )
+    ..registerLazySingleton<StaffApi>(() => StaffApi(getIt<JsonApi>()))
     ..registerLazySingleton<ReviewRepository>(
       () => ReviewApiRepository(apiClient: getIt<ApiClient>()),
     )

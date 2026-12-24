@@ -147,6 +147,8 @@ String accountNotificationTitle(
         l10n.accountNotificationReviewReceived,
       AccountNotificationKind.reviewReplied =>
         l10n.accountNotificationReviewReplied,
+      AccountNotificationKind.supportAnswered =>
+        l10n.accountNotificationSupportAnswered,
       AccountNotificationKind.unknown => l10n.accountNotificationOrderUpdated,
     };
 
@@ -165,7 +167,9 @@ class _NotificationRow extends StatelessWidget {
         ? item.businessTitle!.trim()
         : l10n.accountNotificationStoreFallback;
     final total = item.totalMinor;
-    final body = total == null
+    final body = item.kind == AccountNotificationKind.supportAnswered
+        ? l10n.accountNotificationSupportBody
+        : total == null
         ? store
         : l10n.accountNotificationBody(
             store,
