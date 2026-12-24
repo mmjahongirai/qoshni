@@ -409,70 +409,81 @@ class _DeliveryDialogState extends State<_DeliveryDialog> {
     final saveError = _saveError;
     return AlertDialog(
       title: Text(l10n.tradeRulesDeliveryTitle),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SwitchListTile(
-              key: const ValueKey('trade-delivery-switch'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.tradeRulesDeliveryOffer),
-              value: _delivers,
-              onChanged:
-                  _busy ? null : (value) => setState(() => _delivers = value),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SwitchListTile(
+                    key: const ValueKey('trade-delivery-switch'),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.tradeRulesDeliveryOffer),
+                    value: _delivers,
+                    onChanged:
+                        _busy ? null : (value) => setState(() => _delivers = value),
+                  ),
+                  if (_delivers) ...[
+                    _amountField(
+                      'trade-delivery-fee',
+                      _fee,
+                      _byDistance
+                          ? l10n.tradeRulesDeliveryStartFee
+                          : l10n.tradeRulesDeliveryFee,
+                      _byDistance
+                          ? l10n.tradeRulesDeliveryStartFeeHelp
+                          : l10n.tradeRulesDeliveryFeeHelp,
+                      _feeError,
+                    ),
+                    SwitchListTile(
+                      key: const ValueKey('trade-delivery-by-distance'),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(l10n.tradeRulesDeliveryByDistance),
+                      value: _byDistance,
+                      onChanged: _busy
+                          ? null
+                          : (value) => setState(() => _byDistance = value),
+                    ),
+                    if (_byDistance)
+                      _amountField(
+                        'trade-delivery-per-km',
+                        _perKm,
+                        l10n.tradeRulesPerKm,
+                        l10n.tradeRulesPerKmHelp,
+                        _perKmError,
+                      ),
+                    _amountField(
+                      'trade-delivery-radius',
+                      _radius,
+                      l10n.tradeRulesRadius,
+                      _byDistance
+                          ? l10n.tradeRulesRadiusHelpDistance
+                          : l10n.tradeRulesRadiusHelp,
+                      _radiusError,
+                    ),
+                    _amountField(
+                      'trade-delivery-free-over',
+                      _freeOver,
+                      l10n.tradeRulesDeliveryFreeOverLabel,
+                      l10n.tradeRulesDeliveryFreeOverHelp,
+                      _freeOverError,
+                    ),
+                  ],
+                ],
+              ),
             ),
-            if (_delivers) ...[
-              _amountField(
-                'trade-delivery-fee',
-                _fee,
-                _byDistance
-                    ? l10n.tradeRulesDeliveryStartFee
-                    : l10n.tradeRulesDeliveryFee,
-                l10n.tradeRulesDeliveryFeeHelp,
-                _feeError,
-              ),
-              SwitchListTile(
-                key: const ValueKey('trade-delivery-by-distance'),
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.tradeRulesDeliveryByDistance),
-                value: _byDistance,
-                onChanged: _busy
-                    ? null
-                    : (value) => setState(() => _byDistance = value),
-              ),
-              if (_byDistance)
-                _amountField(
-                  'trade-delivery-per-km',
-                  _perKm,
-                  l10n.tradeRulesPerKm,
-                  l10n.tradeRulesPerKmHelp,
-                  _perKmError,
-                ),
-              _amountField(
-                'trade-delivery-radius',
-                _radius,
-                l10n.tradeRulesRadius,
-                _byDistance
-                    ? l10n.tradeRulesRadiusHelpDistance
-                    : l10n.tradeRulesRadiusHelp,
-                _radiusError,
-              ),
-              _amountField(
-                'trade-delivery-free-over',
-                _freeOver,
-                l10n.tradeRulesDeliveryFreeOverLabel,
-                l10n.tradeRulesDeliveryFreeOverHelp,
-                _freeOverError,
-              ),
-            ],
-            if (saveError != null)
-              Text(
-                saveError,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-          ],
-        ),
+          ),
+          // Outside the scroll, so a refusal is seen on a small screen.
+          if (saveError != null)
+            Text(
+              saveError,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+        ],
       ),
       actions: [
         TextButton(

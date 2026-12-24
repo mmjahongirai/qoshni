@@ -10,6 +10,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic_core import PydanticCustomError
 from sqlalchemy.engine import make_url
 
+from app.domain.payment_merchants import PaymentMerchant, parse_merchants
+
 
 _ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 _CORS_ORIGIN_PATTERN = re.compile(r"https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?")
@@ -136,6 +138,33 @@ class Settings(BaseSettings):
         default="reservation-maintenance",
         min_length=1,
         max_length=64,
+    )
+    online_payments_enabled: bool = Field(
+        default=False,
+        description=(
+            "Offer Payme and Click for accepted orders. When false no new online payment "
+            "starts, but one already begun can still finish or be cancelled."
+        ),
+    )
+    online_payment_merchants: SecretStr = Field(
+        default=SecretStr(""),
+        description=(
+            "JSON list of the shops' own accounts: provider, business_id, merchant_id, "
+            "secret_key and, for Click, service_id. Never logged or returned."
+        ),
+    )
+    online_payment_return_url: str = Field(
+        default="",
+        # The other characters would break Payme's link: ";" separates its fields,
+        # and "?", ">" and "~" can become "/" or "+" in base64.
+        pattern=r"^(https://[^;?>~\s]+)?$",
+        description="Page the buyer returns to after paying.",
+    )
+    payme_checkout_url: str = Field(
+        default="https://checkout.paycom.uz", pattern=r"^https://[^\s?]+[^\s?/]$"
+    )
+    click_checkout_url: str = Field(
+        default="https://my.click.uz/services/pay/", pattern=r"^https://[^\s?]+$"
     )
     cors_allowed_origins: str = Field(
         default="",
@@ -265,6 +294,19 @@ class Settings(BaseSettings):
             raise ValueError("QOSHNI_OTP_SMS_TEMPLATE must contain {code} exactly once.")
         if not self.eskiz_base_url.startswith("https://"):
             raise ValueError("QOSHNI_ESKIZ_BASE_URL must use https://.")
+        return self
+
+    @property
+    def payment_merchants(self) -> tuple[PaymentMerchant, ...]:
+        return parse_merchants(self.online_payment_merchants.get_secret_value())
+
+    @model_validator(mode="after")
+    def validate_online_payment_policy(self) -> "Settings":
+        merchants = self.payment_merchants  # Checked even while switched off.
+        if self.online_payments_enabled and not merchants:
+            raise ValueError(
+                "QOSHNI_ONLINE_PAYMENTS_ENABLED requires QOSHNI_ONLINE_PAYMENT_MERCHANTS.",
+            )
         return self
 
     @property

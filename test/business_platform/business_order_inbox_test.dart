@@ -11,6 +11,7 @@ import 'package:qoshni/features/business_platform/domain/business_orders/busines
 import 'package:qoshni/features/business_platform/domain/business_orders/business_order_repository.dart';
 import 'package:qoshni/features/business_platform/presentation/widgets/business_order_inbox_section.dart';
 import 'package:qoshni/features/orders/domain/order_fulfillment.dart';
+import 'package:qoshni/features/orders/domain/order_payment.dart';
 
 const _bakery = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const _cafe = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
@@ -137,7 +138,7 @@ class _Orders implements BusinessOrderRepository {
       currencyCode: 'UZS',
       createdAt: DateTime(2026, 12, 10, 16, 5),
       lines: const [],
-      isPaid: true,
+      payment: OrderPayment.paid,
     );
   }
 

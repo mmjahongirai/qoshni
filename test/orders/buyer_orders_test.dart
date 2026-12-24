@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qoshni/core/localization/generated/app_localizations.dart';
 import 'package:qoshni/features/orders/application/buyer_order_controller.dart';
 import 'package:qoshni/features/orders/domain/buyer_order.dart';
+import 'package:qoshni/features/orders/domain/order_payment.dart';
 import 'package:qoshni/features/orders/presentation/my_orders_page.dart';
 
 Map<String, dynamic> _json({
@@ -12,11 +14,14 @@ Map<String, dynamic> _json({
   String? shop = 'Namuna — Baraka Market',
   int quantity = 2,
   String fulfillment = 'not_started',
+  String payment = 'unpaid',
+  List<String> online = const [],
 }) =>
     {
       'order_id': id,
       'status': status,
-      'payment_status': 'unpaid',
+      'payment_status': payment,
+      'online_payment_providers': online,
       'fulfillment_status': fulfillment,
       'currency_code': 'UZS',
       'subtotal_minor': 8000 * quantity,
@@ -43,6 +48,8 @@ class _Repo implements BuyerOrderRepository {
   List<BuyerOrder> orders;
   bool failList = false;
   bool failCancel = false;
+  bool failPay = false;
+  final List<String> paidWith = [];
   final List<String> tokens = [];
   final List<String> cancelled = [];
 
@@ -66,9 +73,26 @@ class _Repo implements BuyerOrderRepository {
     cancelled.add(orderId);
     return BuyerOrder.fromJson(_json(id: orderId, status: 'cancelled'));
   }
+
+  @override
+  Future<Uri> onlinePaymentLink({
+    required String accessToken,
+    required String orderId,
+    required OnlinePaymentProvider provider,
+  }) async {
+    if (failPay) {
+      throw const BuyerOrderFailure('conflict', statusCode: 409);
+    }
+    paidWith.add(provider.wireValue);
+    return Uri.parse('https://pay.test/$orderId');
+  }
 }
 
-Widget _host(BuyerOrderController controller) => MaterialApp(
+Widget _host(
+  BuyerOrderController controller, {
+  bool Function(Uri link)? openLink,
+}) =>
+    MaterialApp(
       locale: const Locale('en'),
       localizationsDelegates: const [
         AppLocalizations.delegate,
@@ -77,7 +101,10 @@ Widget _host(BuyerOrderController controller) => MaterialApp(
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: MyOrdersPage(controller: controller),
+      home: MyOrdersPage(
+        controller: controller,
+        openLink: openLink ?? (_) => fail('no link expected'),
+      ),
     );
 
 void main() {
@@ -251,6 +278,88 @@ void main() {
       expect(find.text('On its way'), findsOneWidget);
       expect(find.text('Ready — you can pick it up'), findsNothing);
       expect(find.textContaining('Navoiy 12'), findsNWidgets(2));
+    });
+
+    testWidgets('paying online is offered only when the server offers it', (tester) async {
+      final repo = _Repo([
+        BuyerOrder.fromJson(
+          _json(status: 'accepted', online: ['click', 'payme', 'apple_pay']),
+        ),
+      ]);
+      final controller = BuyerOrderController(repository: repo, accessToken: () => 'tok');
+      final opened = <Uri>[];
+      await tester.pumpWidget(
+        _host(
+          controller,
+          openLink: (link) {
+            opened.add(link);
+            return true;
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Pay with'), findsNWidgets(2));
+
+      await tester.tap(find.text('Pay with Click'));
+      await tester.pumpAndSettle();
+      expect(repo.paidWith, ['click']);
+      expect(opened.single.host, 'pay.test');
+      // Leaving to pay is not the same as having paid.
+      expect(find.text('Paid'), findsNothing);
+
+      repo
+        ..failPay = true
+        ..orders = [
+          BuyerOrder.fromJson(_json(status: 'accepted', payment: 'payment_pending')),
+        ];
+      await tester.tap(find.text('Pay with Payme'));
+      await tester.pumpAndSettle();
+      expect(opened, hasLength(1));
+      expect(find.textContaining('Could not open the payment page'), findsOneWidget);
+      expect(find.text('Payment is in progress'), findsOneWidget);
+      expect(find.textContaining('Pay with'), findsNothing);
+    });
+
+    testWidgets('a device that cannot open links gets it copied', (tester) async {
+      final copied = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied.add((call.arguments as Map)['text']);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger
+            .setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+      final order = BuyerOrder.fromJson(_json(status: 'accepted', online: ['payme']));
+      final controller = BuyerOrderController(
+        repository: _Repo([order]),
+        accessToken: () => 'tok',
+      );
+      await tester.pumpWidget(_host(controller, openLink: (_) => false));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pay with Payme'));
+      await tester.pumpAndSettle();
+      expect(copied, ['https://pay.test/${order.orderId}']);
+      expect(find.textContaining('Payment link copied'), findsOneWidget);
+    });
+
+    testWidgets('paid and refunded orders say so', (tester) async {
+      final controller = BuyerOrderController(
+        repository: _Repo([
+          BuyerOrder.fromJson(_json(id: 'a1', status: 'accepted', payment: 'paid')),
+          BuyerOrder.fromJson(_json(id: 'b2', status: 'accepted', payment: 'refunded')),
+        ]),
+        accessToken: () => 'tok',
+      );
+      await tester.pumpWidget(_host(controller));
+      await tester.pumpAndSettle();
+      expect(find.text('Paid'), findsOneWidget);
+      expect(find.text('The money was returned'), findsOneWidget);
     });
 
     testWidgets('cancel asks first, then shows cancelled', (tester) async {

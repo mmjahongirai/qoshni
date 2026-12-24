@@ -17,12 +17,18 @@ class ConsumerOrderPaymentStatus(StrEnum):
     UNPAID = "unpaid"
     PAYMENT_PENDING = "payment_pending"
     PAID = "paid"
+    REFUNDED = "refunded"
 
 
 class ConsumerOrderPaymentMethod(StrEnum):
-    """Cash goes from the buyer to the shop; the platform never holds it."""
+    """The money goes from the buyer to the shop; the platform never holds it.
+
+    Every order starts as cash. Payme or Click replaces it once the buyer pays there.
+    """
 
     CASH = "cash"
+    PAYME = "payme"
+    CLICK = "click"
 
 
 # Open orders a buyer may have before the first one was handed over.

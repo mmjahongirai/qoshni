@@ -100,7 +100,10 @@ class ConsumerOrder(Base):
             "fulfillment_type IN ('pickup', 'delivery', 'service_at_location')",
             name="consumer_order_fulfillment_type_valid",
         ),
-        CheckConstraint("payment_method IN ('cash')", name="consumer_order_payment_method_valid"),
+        CheckConstraint(
+            "payment_method IN ('cash', 'payme', 'click')",
+            name="consumer_order_payment_method_valid",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)

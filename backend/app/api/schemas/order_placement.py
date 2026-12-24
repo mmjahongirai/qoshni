@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from app.api.schemas.checkout_preparation import CheckoutCartLineRequest
 from app.api.schemas.saved_places import AddressParts
 from app.domain.checkout_fulfillment import CheckoutFulfillmentType
+from app.domain.online_payment import OnlinePaymentProvider
 from app.domain.order_lifecycle import (
     ConsumerOrderFulfillmentStatus,
     ConsumerOrderPaymentMethod,
@@ -91,6 +92,8 @@ class BuyerOrderView(BaseModel):
     fulfillment_type: CheckoutFulfillmentType
     delivery_address: DeliveryAddressView | None
     payment_method: ConsumerOrderPaymentMethod
+    # Ways to pay this order online now; empty while that is switched off.
+    online_payment_providers: list[OnlinePaymentProvider] = []
     created_at: datetime
     updated_at: datetime
     lines: list[OrderLineSnapshotView]

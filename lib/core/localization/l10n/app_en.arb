@@ -2780,5 +2780,13 @@
   "tradeRulesBranchPointNeeded": "First set a point on the map for every branch.",
   "addressDelete": "Delete",
   "addressDeleteQuestion": "Delete this address?",
-  "addressDeleteKeep": "Keep"
+  "addressDeleteKeep": "Keep",
+  "tradeRulesDeliveryStartFeeHelp": "The fee for distance is added to this.",
+  "myOrdersPayWith": "Pay with {provider}",
+  "@myOrdersPayWith": {"placeholders": {"provider": {"type": "String"}}},
+  "myOrdersPaid": "Paid",
+  "myOrdersPaymentPending": "Payment is in progress",
+  "myOrdersRefunded": "The money was returned",
+  "myOrdersPayFailed": "Could not open the payment page. The list shows the order as it is now.",
+  "myOrdersPayLinkCopied": "Payment link copied. Open it in your browser."
 }

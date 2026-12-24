@@ -18,6 +18,7 @@ from app.api.routes.business_orders import router as business_orders_router
 from app.api.routes.checkout import router as checkout_router
 from app.api.routes.consumer_catalog import router as consumer_catalog_router
 from app.api.routes.inventory_maintenance import router as inventory_maintenance_router
+from app.api.routes.online_payments import router as online_payments_router
 from app.api.routes.orders import router as orders_router
 from app.api.routes.payments import router as payments_router
 from app.api.routes.push_devices import router as push_devices_router
@@ -44,6 +45,7 @@ api_router.include_router(business_orders_router)
 api_router.include_router(inventory_maintenance_router)
 api_router.include_router(wallets_router)
 api_router.include_router(payments_router)
+api_router.include_router(online_payments_router)
 api_router.include_router(notifications_router)
 api_router.include_router(push_devices_router)
 # Last: its /business/{business_id} paths must not shadow the fixed /business/... routes.

@@ -1,6 +1,7 @@
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_fulfillment_type.dart';
 import 'package:qoshni/features/location/domain/address_parts.dart';
 import 'package:qoshni/features/orders/domain/order_fulfillment.dart';
+import 'package:qoshni/features/orders/domain/order_payment.dart';
 
 /// Server status of one of the buyer's own orders.
 enum BuyerOrderStatus {
@@ -69,6 +70,8 @@ class BuyerOrder {
     this.fulfillment = OrderFulfillment.notStarted,
     this.type = QoshniCheckoutFulfillmentType.pickup,
     this.deliveryAddress,
+    this.payment = OrderPayment.unpaid,
+    this.onlineProviders = const [],
   });
 
   factory BuyerOrder.fromJson(Map<String, dynamic> json) {
@@ -82,6 +85,10 @@ class BuyerOrder {
           ) ??
           QoshniCheckoutFulfillmentType.pickup,
       deliveryAddress: OrderDeliveryAddress.tryParse(json['delivery_address']),
+      payment: OrderPayment.fromWire(json['payment_status']),
+      onlineProviders: OnlinePaymentProvider.listFromWire(
+        json['online_payment_providers'],
+      ),
       discountMinor: (json['discount_minor'] as num?)?.toInt() ?? 0,
       deliveryFeeMinor: (json['delivery_fee_minor'] as num?)?.toInt() ?? 0,
       totalMinor: (json['total_minor'] as num?)?.toInt() ?? 0,
@@ -108,6 +115,11 @@ class BuyerOrder {
 
   /// Null for pickup.
   final OrderDeliveryAddress? deliveryAddress;
+
+  final OrderPayment payment;
+
+  /// Ways to pay online now; empty when the server offers none.
+  final List<OnlinePaymentProvider> onlineProviders;
 
   /// Already taken off [totalMinor].
   final int discountMinor;
@@ -146,5 +158,12 @@ abstract class BuyerOrderRepository {
   Future<BuyerOrder> cancelOrder({
     required String accessToken,
     required String orderId,
+  });
+
+  /// The provider's payment page for this order.
+  Future<Uri> onlinePaymentLink({
+    required String accessToken,
+    required String orderId,
+    required OnlinePaymentProvider provider,
   });
 }
