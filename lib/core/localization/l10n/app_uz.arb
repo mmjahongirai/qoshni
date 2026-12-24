@@ -2228,5 +2228,6 @@
   "tradeRulesBranchPointNeeded": "Avval har bir filialga xaritadagi nuqtani kiriting.",
   "addressDelete": "O‘chirish",
   "addressDeleteQuestion": "Bu manzil o‘chirilsinmi?",
-  "addressDeleteKeep": "Qoldirish"
+  "addressDeleteKeep": "Qoldirish",
+  "tradeRulesDeliveryStartFeeHelp": "Masofa puli shuning ustiga qo‘shiladi."
 }

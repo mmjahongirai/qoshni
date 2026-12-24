@@ -13310,6 +13310,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep'**
   String get addressDeleteKeep;
+
+  /// No description provided for @tradeRulesDeliveryStartFeeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The fee for distance is added to this.'**
+  String get tradeRulesDeliveryStartFeeHelp;
 }
 
 class _AppLocalizationsDelegate

@@ -404,6 +404,22 @@ void main() {
     );
   });
 
+  testWidgets('a refused save is seen on a small screen', (tester) async {
+    final rules = _Rules()
+      ..delivery = const DeliverySettings(
+        feeMinor: 5000,
+        perKmMinor: 1500,
+        radiusM: 10000,
+      );
+    await _pump(tester, await _controller(rules));
+    tester.view.physicalSize = const Size(360, 560);
+    await tester.pumpAndSettle();
+    await _tap(tester, 'trade-delivery');
+    rules.fails = true;
+    await _tap(tester, 'trade-delivery-save');
+    expect(find.text('Not saved. Try again.').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('zero is free delivery, and a failed save keeps the old fee',
       (tester) async {
     final rules = _Rules()..delivery = const DeliverySettings(feeMinor: 7000);

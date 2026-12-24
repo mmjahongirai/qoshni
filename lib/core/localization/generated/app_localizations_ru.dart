@@ -7532,4 +7532,8 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get addressDeleteKeep => 'Оставить';
+
+  @override
+  String get tradeRulesDeliveryStartFeeHelp =>
+      'Плата за расстояние добавляется к этой сумме.';
 }

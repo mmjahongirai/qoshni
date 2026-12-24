@@ -7580,4 +7580,8 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get addressDeleteKeep => 'Qoldirish';
+
+  @override
+  String get tradeRulesDeliveryStartFeeHelp =>
+      'Masofa puli shuning ustiga qo‘shiladi.';
 }

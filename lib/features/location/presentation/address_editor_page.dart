@@ -150,24 +150,27 @@ class _AddressEditorPageState extends State<AddressEditorPage> {
     return null;
   }
 
-  Widget _field(AppLocalizations l10n, AddressPart part) => TextFormField(
-        key: ValueKey('address-${part.wire}'),
-        controller: _parts[part],
-        maxLength: part.maxLength,
-        keyboardType: part == AddressPart.contactPhone
-            ? TextInputType.phone
-            : TextInputType.text,
-        decoration: InputDecoration(
-          labelText: _partLabel(l10n, part),
-          hintText: part == AddressPart.contactPhone ? '+998 90 123 45 67' : null,
-          helperText: part == AddressPart.contactPhone
-              ? l10n.addressContactPhoneHelp
-              : null,
-          helperMaxLines: 2,
-          errorMaxLines: 2,
-          counterText: '',
+  Widget _field(AppLocalizations l10n, AddressPart part) => Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        child: TextFormField(
+          key: ValueKey('address-${part.wire}'),
+          controller: _parts[part],
+          maxLength: part.maxLength,
+          keyboardType: part == AddressPart.contactPhone
+              ? TextInputType.phone
+              : TextInputType.text,
+          decoration: InputDecoration(
+            labelText: _partLabel(l10n, part),
+            hintText: part == AddressPart.contactPhone ? '+998 90 123 45 67' : null,
+            helperText: part == AddressPart.contactPhone
+                ? l10n.addressContactPhoneHelp
+                : null,
+            helperMaxLines: 2,
+            errorMaxLines: 2,
+            counterText: '',
+          ),
+          validator: (value) => _validate(l10n, part, value),
         ),
-        validator: (value) => _validate(l10n, part, value),
       );
 
   Widget _row(AppLocalizations l10n, List<AddressPart> parts) => Row(

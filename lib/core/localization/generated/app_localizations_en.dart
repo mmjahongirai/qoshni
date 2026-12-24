@@ -7611,4 +7611,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addressDeleteKeep => 'Keep';
+
+  @override
+  String get tradeRulesDeliveryStartFeeHelp =>
+      'The fee for distance is added to this.';
 }

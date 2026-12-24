@@ -428,11 +428,13 @@ class _CheckoutBody extends StatelessWidget {
 
     return Align(
       alignment: Alignment.topCenter,
-      child: Column(
+      // One scroll: a pinned total left no room for the address on a phone.
+      child: ListView(
         children: [
-          Expanded(
-            child: ListView(
-              padding: responsivePagePadding(context),
+          Padding(
+            padding: responsivePagePadding(context),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AppSurfaceCard(
                   child: Row(
@@ -521,7 +523,8 @@ class _CheckoutBody extends StatelessWidget {
               ],
             ),
           ),
-          Padding(
+          Container(
+            alignment: Alignment.topCenter,
             padding: responsivePagePadding(context),
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: maxWidth),
