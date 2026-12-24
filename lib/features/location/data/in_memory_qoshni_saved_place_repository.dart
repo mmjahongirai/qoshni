@@ -1,3 +1,4 @@
+import 'package:qoshni/features/location/domain/address_parts.dart';
 import 'package:qoshni/features/location/domain/qoshni_geo_coordinates.dart';
 import 'package:qoshni/features/location/domain/qoshni_saved_place.dart';
 import 'package:qoshni/features/location/domain/repositories/qoshni_saved_place_repository.dart';
@@ -21,6 +22,7 @@ class InMemoryQoshniSavedPlaceRepository implements QoshniSavedPlaceRepository {
     required String label,
     required QoshniGeoCoordinates coordinates,
     String? addressDescription,
+    AddressParts? address,
   }) async {
     final id = 'local-${++_seq}';
     final place = QoshniSavedPlace(
@@ -29,6 +31,7 @@ class InMemoryQoshniSavedPlaceRepository implements QoshniSavedPlaceRepository {
       label: label,
       coordinates: coordinates,
       addressDescription: addressDescription,
+      address: address ?? const AddressParts(),
       createdAt: DateTime.now().toUtc(),
       updatedAt: DateTime.now().toUtc(),
     );
@@ -43,6 +46,7 @@ class InMemoryQoshniSavedPlaceRepository implements QoshniSavedPlaceRepository {
     QoshniGeoCoordinates? coordinates,
     String? addressDescription,
     bool clearAddressDescription = false,
+    AddressParts? address,
   }) async {
     final existing = _places[placeId];
     if (existing == null) {
@@ -56,6 +60,7 @@ class InMemoryQoshniSavedPlaceRepository implements QoshniSavedPlaceRepository {
       addressDescription: clearAddressDescription
           ? null
           : (addressDescription ?? existing.addressDescription),
+      address: address ?? existing.address,
       createdAt: existing.createdAt,
       updatedAt: DateTime.now().toUtc(),
     );

@@ -7,15 +7,17 @@ import 'package:qoshni/features/checkout/data/demo_catalog_backend_ids.dart';
 import 'package:qoshni/features/checkout/data/order_placement_dtos.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_fulfillment_type.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_session.dart';
+import 'package:qoshni/features/checkout/domain/qoshni_delivery_target.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_price_quote.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_server_checkout_quote.dart';
+import 'package:qoshni/features/checkout/domain/qoshni_server_price.dart';
 
 enum QoshniServerQuoteIssueOutcome {
   unavailableBackend,
   unauthenticated,
   catalogUnavailable,
   belowMinimumOrder,
-  deliveryUnavailable,
+  deliveryProblem,
   validationFailed,
   success,
 }
@@ -25,11 +27,15 @@ class QoshniServerQuoteIssueResult {
     required this.outcome,
     this.serverQuote,
     this.message,
+    this.deliveryProblem,
   });
 
   final QoshniServerQuoteIssueOutcome outcome;
   final QoshniServerCheckoutQuote? serverQuote;
   final String? message;
+
+  /// Set with [QoshniServerQuoteIssueOutcome.deliveryProblem].
+  final QoshniDeliveryProblem? deliveryProblem;
 }
 
 /// Issues authoritative server checkout quotes — separate from demo pricing.
@@ -52,6 +58,7 @@ class QoshniCheckoutQuoteService {
     required QoshniCheckoutController checkoutController,
     required QoshniCheckoutSession session,
     required QoshniPriceQuote demoPricedSnapshot,
+    QoshniDeliveryTarget target = const QoshniDeliveryTarget(),
   }) async {
     if (!isRemoteConfigured) {
       return const QoshniServerQuoteIssueResult(
@@ -80,6 +87,7 @@ class QoshniCheckoutQuoteService {
       fulfillmentType: checkoutController.fulfillment.wireValue,
       lines: lines,
       cartRevision: session.cartRevision,
+      target: target,
     );
 
     try {
@@ -115,9 +123,10 @@ class QoshniCheckoutQuoteService {
           outcome: QoshniServerQuoteIssueOutcome.belowMinimumOrder,
         );
       }
-      if (code == 'delivery_unavailable') {
-        return const QoshniServerQuoteIssueResult(
-          outcome: QoshniServerQuoteIssueOutcome.deliveryUnavailable,
+      if (QoshniDeliveryProblem.fromWire(code) case final problem?) {
+        return QoshniServerQuoteIssueResult(
+          outcome: QoshniServerQuoteIssueOutcome.deliveryProblem,
+          deliveryProblem: problem,
         );
       }
       return QoshniServerQuoteIssueResult(

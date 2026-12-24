@@ -121,6 +121,26 @@ class _Orders implements BusinessOrderRepository {
     return updated;
   }
 
+  @override
+  Future<BusinessOrder> collectCash({
+    required String accessToken,
+    required String applicationId,
+    required String orderId,
+  }) async {
+    decisions.add('cash:$applicationId');
+    // Like the server's decision answer: no address, but paid.
+    return BusinessOrder(
+      orderId: _orderId,
+      status: BusinessOrderStatus.accepted,
+      fulfillment: byBusiness[applicationId]!.single.fulfillment,
+      totalMinor: 16000,
+      currencyCode: 'UZS',
+      createdAt: DateTime(2026, 12, 10, 16, 5),
+      lines: const [],
+      isPaid: true,
+    );
+  }
+
   BusinessOrder _decide(String what, String app, BusinessOrderStatus to) {
     decisions.add('$what:$app');
     final failure = decisionFailure;
@@ -283,6 +303,82 @@ void main() {
         OrderFulfillment.unknown,
       );
     });
+  });
+
+  testWidgets('a delivery order shows the way, is sent out and paid in cash',
+      (tester) async {
+    final integration = _integration(_twoBusinesses);
+    await integration.refresh();
+    integration.select(_bakery);
+    final orders = _Orders();
+    orders.byBusiness[_bakery] = [
+      BusinessOrder.fromJson({
+        'order_id': _orderId,
+        'status': 'accepted',
+        'payment_status': 'unpaid',
+        'fulfillment_status': 'ready',
+        'fulfillment_type': 'delivery',
+        'total_minor': 21000,
+        'currency_code': 'UZS',
+        'created_at': '2026-12-10T11:05:00Z',
+        'delivery_distance_m': 2340,
+        'delivery_address': {
+          'latitude': 41.311081,
+          'longitude': 69.240562,
+          'street': 'Navoiy',
+          'house': '12',
+          'entrance': '2',
+          'contact_phone': '+998 90 000 00 00',
+        },
+        'lines': const [],
+      }),
+    ];
+    final inbox = BusinessOrderInboxController(
+      integration: integration,
+      repository: orders,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: BusinessOrderInboxSection(inbox: inbox),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Ready, not sent yet'), findsOneWidget);
+    final way = find.textContaining('Navoiy 12 · entrance 2');
+    expect(way, findsOneWidget);
+    expect(find.textContaining('+998 90 000 00 00'), findsOneWidget);
+    expect(find.textContaining('2.3 km'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('business-order-out-$_orderId')));
+    await tester.pumpAndSettle();
+    expect(find.text('On its way'), findsOneWidget);
+    expect(way, findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('business-order-out-$_orderId')),
+      findsNothing,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('business-order-cash-$_orderId')));
+    await tester.pumpAndSettle();
+    expect(find.text('Money received'), findsOneWidget);
+    expect(way, findsOneWidget);
+
+    await tester
+        .tap(find.byKey(const ValueKey('business-order-handover-$_orderId')));
+    await tester.pumpAndSettle();
+    expect(way, findsNothing);
+    expect(orders.decisions, [
+      'out_for_delivery:$_bakery',
+      'cash:$_bakery',
+      'fulfilled:$_bakery',
+    ]);
   });
 
   testWidgets('owner accepts a waiting order from the inbox', (tester) async {

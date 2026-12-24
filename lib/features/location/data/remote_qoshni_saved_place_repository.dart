@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:qoshni/core/network/api_client.dart';
 import 'package:qoshni/features/location/data/saved_place_dtos.dart';
+import 'package:qoshni/features/location/domain/address_parts.dart';
 import 'package:qoshni/features/location/domain/qoshni_geo_coordinates.dart';
 import 'package:qoshni/features/location/domain/qoshni_saved_place.dart';
 import 'package:qoshni/features/location/domain/repositories/qoshni_saved_place_repository.dart';
@@ -38,6 +39,7 @@ class RemoteQoshniSavedPlaceRepository implements QoshniSavedPlaceRepository {
       label: dto.label,
       coordinates: coordinates,
       addressDescription: dto.addressDescription,
+      address: dto.address,
     );
   }
 
@@ -62,6 +64,7 @@ class RemoteQoshniSavedPlaceRepository implements QoshniSavedPlaceRepository {
     required String label,
     required QoshniGeoCoordinates coordinates,
     String? addressDescription,
+    AddressParts? address,
   }) async {
     final dto = SavedPlaceRemoteDto(
       id: '',
@@ -77,6 +80,7 @@ class RemoteQoshniSavedPlaceRepository implements QoshniSavedPlaceRepository {
         latitude: coordinates.latitude,
         longitude: coordinates.longitude,
         addressDescription: addressDescription,
+        address: address,
       ),
       options: Options(headers: await _headers()),
     );
@@ -90,6 +94,7 @@ class RemoteQoshniSavedPlaceRepository implements QoshniSavedPlaceRepository {
     QoshniGeoCoordinates? coordinates,
     String? addressDescription,
     bool clearAddressDescription = false,
+    AddressParts? address,
   }) async {
     final dto = SavedPlaceRemoteDto(id: placeId, label: label ?? '', latitude: 0, longitude: 0);
     final response = await _dio.patch<Map<String, dynamic>>(
@@ -100,6 +105,7 @@ class RemoteQoshniSavedPlaceRepository implements QoshniSavedPlaceRepository {
         longitude: coordinates?.longitude,
         addressDescription: addressDescription,
         clearAddressDescription: clearAddressDescription,
+        address: address,
       ),
       options: Options(headers: await _headers()),
     );

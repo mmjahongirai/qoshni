@@ -7,6 +7,7 @@ import 'package:qoshni/features/checkout/data/demo_catalog_backend_ids.dart';
 import 'package:qoshni/features/checkout/data/order_placement_dtos.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_fulfillment_type.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_session.dart';
+import 'package:qoshni/features/checkout/domain/qoshni_delivery_target.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_order_placement_result.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_price_quote.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_server_checkout_quote.dart';
@@ -33,7 +34,7 @@ class QoshniOrderPlacementService {
     required QoshniPriceQuote pricedCartSnapshot,
     required QoshniServerCheckoutQuote serverQuote,
     required String idempotencyKey,
-    String? branchId,
+    QoshniDeliveryTarget target = const QoshniDeliveryTarget(),
   }) async {
     if (!isRemoteConfigured) {
       return const QoshniOrderPlacementResult(
@@ -64,7 +65,7 @@ class QoshniOrderPlacementService {
       checkoutCorrelationId: session.correlationReference,
       lines: lines,
       clientSubmittedTotalMinor: pricedCartSnapshot.totalSom,
-      branchId: branchId,
+      target: target,
     );
 
     try {
@@ -123,6 +124,9 @@ class QoshniOrderPlacementService {
         'below_minimum_order' => QoshniOrderPlacementOutcome.belowMinimumOrder,
         'delivery_unavailable' =>
           QoshniOrderPlacementOutcome.deliveryUnavailable,
+        'address_required' => QoshniOrderPlacementOutcome.addressRequired,
+        'out_of_delivery_area' => QoshniOrderPlacementOutcome.outOfDeliveryArea,
+        'too_many_open_orders' => QoshniOrderPlacementOutcome.tooManyOpenOrders,
         _ => null,
       };
       if (refusal != null) {

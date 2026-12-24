@@ -17,6 +17,7 @@ from app.api.schemas.saved_places import (
 )
 from app.core.database import get_db
 from app.db.models.saved_places import UserSavedPlace
+from app.domain.saved_places import ADDRESS_PART_LENGTHS
 from app.services.auth.principal import AuthenticatedPrincipal
 from app.services.saved_places.saved_place_service import (
     SavedPlaceServiceError,
@@ -38,6 +39,7 @@ def _view(row: UserSavedPlace) -> SavedPlaceView:
         address_description=row.address_description,
         created_at=row.created_at,
         updated_at=row.updated_at,
+        **{part: getattr(row, part) for part in ADDRESS_PART_LENGTHS},
     )
 
 
@@ -63,6 +65,7 @@ def create_saved_place_route(
         latitude=body.latitude,
         longitude=body.longitude,
         address_description=body.address_description,
+        address_parts=body.model_dump(include=set(ADDRESS_PART_LENGTHS)),
     )
     if isinstance(result, SavedPlaceServiceError):
         return saved_place_error_response(result)
@@ -86,6 +89,7 @@ def patch_saved_place(
         longitude=body.longitude,
         address_description=body.address_description,
         clear_address_description=body.clear_address_description,
+        address_parts=body.model_dump(include=set(ADDRESS_PART_LENGTHS), exclude_unset=True),
     )
     if isinstance(result, SavedPlaceServiceError):
         return saved_place_error_response(result)

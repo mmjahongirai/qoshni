@@ -11,6 +11,9 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.db.base import Base
 from app.domain.trade_rules import (
     BASIS_POINTS_PER_PERCENT,
+    DELIVERY_PER_KM_MAX_MINOR,
+    DELIVERY_RADIUS_MAX_M,
+    DELIVERY_RADIUS_MIN_M,
     DISCOUNT_PERCENT_MAX,
     TRADE_AMOUNT_MAX_MINOR,
 )
@@ -21,17 +24,33 @@ class BusinessDeliverySettings(Base):
 
     __tablename__ = "business_delivery_settings"
     __table_args__ = (
-        CheckConstraint("mode IN ('off', 'flat')", name="delivery_mode_valid"),
-        CheckConstraint("(mode = 'flat') = (flat_fee_minor IS NOT NULL)", name="delivery_flat_fee"),
+        CheckConstraint("mode IN ('off', 'flat', 'distance')", name="delivery_mode_valid"),
+        CheckConstraint("(mode = 'off') = (flat_fee_minor IS NULL)", name="delivery_flat_fee"),
         CheckConstraint(
             "flat_fee_minor IS NULL OR "
             f"(flat_fee_minor >= 0 AND flat_fee_minor <= {TRADE_AMOUNT_MAX_MINOR})",
             name="delivery_flat_fee_bounds",
         ),
         CheckConstraint(
-            "free_over_minor IS NULL OR (mode = 'flat' AND free_over_minor >= 1 "
+            "free_over_minor IS NULL OR (mode != 'off' AND free_over_minor >= 1 "
             f"AND free_over_minor <= {TRADE_AMOUNT_MAX_MINOR})",
             name="delivery_free_over_bounds",
+        ),
+        CheckConstraint(
+            "(mode = 'distance') = (per_km_minor IS NOT NULL)", name="delivery_per_km"
+        ),
+        CheckConstraint(
+            "per_km_minor IS NULL OR "
+            f"(per_km_minor >= 1 AND per_km_minor <= {DELIVERY_PER_KM_MAX_MINOR})",
+            name="delivery_per_km_bounds",
+        ),
+        CheckConstraint(
+            "radius_m IS NULL OR (mode != 'off' AND "
+            f"radius_m >= {DELIVERY_RADIUS_MIN_M} AND radius_m <= {DELIVERY_RADIUS_MAX_M})",
+            name="delivery_radius_bounds",
+        ),
+        CheckConstraint(
+            "mode != 'distance' OR radius_m IS NOT NULL", name="delivery_distance_radius"
         ),
     )
 
@@ -40,6 +59,10 @@ class BusinessDeliverySettings(Base):
     )
     mode: Mapped[str] = mapped_column(String(16), nullable=False)
     flat_fee_minor: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Added to the flat fee for each started kilometre from the serving branch.
+    per_km_minor: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Furthest address served, in a straight line; null means any.
+    radius_m: Mapped[int | None] = mapped_column(Integer, nullable=True)
     # Orders of at least this much, before discounts, are delivered free.
     free_over_minor: Mapped[int | None] = mapped_column(Integer, nullable=True)
     updated_at: Mapped[datetime] = mapped_column(

@@ -1567,7 +1567,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkoutServerOrderUnavailableBody.
   ///
   /// In en, this message translates to:
-  /// **'Price and stock come from the server catalog. Only “Namuna” sample businesses exist for now; payment and delivery are not connected yet.'**
+  /// **'Price and stock come from the server catalog. Only “Namuna” sample businesses exist for now; online payment is not connected yet.'**
   String get checkoutServerOrderUnavailableBody;
 
   /// No description provided for @checkoutServerOrderTryAction.
@@ -12950,6 +12950,366 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photos cannot be saved right now. Try again later.'**
   String get businessLiveCatalogPhotoUnavailable;
+
+  /// No description provided for @mapPointLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Point on the map'**
+  String get mapPointLabel;
+
+  /// No description provided for @mapPointHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the button below, or paste coordinates copied from a map app.'**
+  String get mapPointHelp;
+
+  /// No description provided for @mapPointRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'A point on the map is needed'**
+  String get mapPointRequired;
+
+  /// No description provided for @mapPointInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: 41.311081, 69.240562'**
+  String get mapPointInvalid;
+
+  /// No description provided for @mapPointUseDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my current location'**
+  String get mapPointUseDevice;
+
+  /// No description provided for @mapPointDeviceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location could not be read. Allow it in the browser or phone, or type the coordinates.'**
+  String get mapPointDeviceFailed;
+
+  /// No description provided for @addressNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an address'**
+  String get addressNewTitle;
+
+  /// No description provided for @addressEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit address'**
+  String get addressEditTitle;
+
+  /// No description provided for @addressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the address'**
+  String get addressLabel;
+
+  /// No description provided for @addressDefaultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get addressDefaultLabel;
+
+  /// No description provided for @addressRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Region or city'**
+  String get addressRegion;
+
+  /// No description provided for @addressDistrict.
+  ///
+  /// In en, this message translates to:
+  /// **'District'**
+  String get addressDistrict;
+
+  /// No description provided for @addressMahalla.
+  ///
+  /// In en, this message translates to:
+  /// **'Neighbourhood'**
+  String get addressMahalla;
+
+  /// No description provided for @addressStreet.
+  ///
+  /// In en, this message translates to:
+  /// **'Street'**
+  String get addressStreet;
+
+  /// No description provided for @addressHouse.
+  ///
+  /// In en, this message translates to:
+  /// **'House'**
+  String get addressHouse;
+
+  /// No description provided for @addressEntrance.
+  ///
+  /// In en, this message translates to:
+  /// **'Entrance'**
+  String get addressEntrance;
+
+  /// No description provided for @addressFloor.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor'**
+  String get addressFloor;
+
+  /// No description provided for @addressApartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Apartment'**
+  String get addressApartment;
+
+  /// No description provided for @addressLandmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Landmark'**
+  String get addressLandmark;
+
+  /// No description provided for @addressContactPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone to call'**
+  String get addressContactPhone;
+
+  /// No description provided for @addressContactPhoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop will call this number about the delivery.'**
+  String get addressContactPhoneHelp;
+
+  /// No description provided for @addressContactPhoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a phone number'**
+  String get addressContactPhoneInvalid;
+
+  /// No description provided for @addressStreetOrLandmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a street or a landmark'**
+  String get addressStreetOrLandmark;
+
+  /// No description provided for @addressSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The change was not saved. Try again.'**
+  String get addressSaveFailed;
+
+  /// No description provided for @addressEntranceValue.
+  ///
+  /// In en, this message translates to:
+  /// **'entrance {value}'**
+  String addressEntranceValue(String value);
+
+  /// No description provided for @addressFloorValue.
+  ///
+  /// In en, this message translates to:
+  /// **'floor {value}'**
+  String addressFloorValue(String value);
+
+  /// No description provided for @addressApartmentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'apt. {value}'**
+  String addressApartmentValue(String value);
+
+  /// No description provided for @addressLandmarkValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Landmark: {value}'**
+  String addressLandmarkValue(String value);
+
+  /// No description provided for @checkoutAddressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to deliver'**
+  String get checkoutAddressTitle;
+
+  /// No description provided for @checkoutAddressSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to choose an address.'**
+  String get checkoutAddressSignIn;
+
+  /// No description provided for @checkoutAddressLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your addresses were not loaded.'**
+  String get checkoutAddressLoadFailed;
+
+  /// No description provided for @checkoutAddressRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add or choose a delivery address.'**
+  String get checkoutAddressRequired;
+
+  /// No description provided for @checkoutOutOfDeliveryArea.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop does not deliver this far. Choose another address or pickup.'**
+  String get checkoutOutOfDeliveryArea;
+
+  /// No description provided for @checkoutTooManyOpenOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait until your open orders are finished. After you receive your first order there is no limit.'**
+  String get checkoutTooManyOpenOrders;
+
+  /// No description provided for @checkoutPaymentCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment: cash to the shop when you get the order.'**
+  String get checkoutPaymentCash;
+
+  /// No description provided for @myOrdersStatusPacked.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready — it will leave soon'**
+  String get myOrdersStatusPacked;
+
+  /// No description provided for @myOrdersStatusOut.
+  ///
+  /// In en, this message translates to:
+  /// **'On its way'**
+  String get myOrdersStatusOut;
+
+  /// No description provided for @accountNotificationOrderOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order is on its way'**
+  String get accountNotificationOrderOut;
+
+  /// No description provided for @businessOrdersStatusPacked.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready, not sent yet'**
+  String get businessOrdersStatusPacked;
+
+  /// No description provided for @businessOrdersStatusOut.
+  ///
+  /// In en, this message translates to:
+  /// **'On its way'**
+  String get businessOrdersStatusOut;
+
+  /// No description provided for @businessOrdersMarkOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent out'**
+  String get businessOrdersMarkOut;
+
+  /// No description provided for @businessOrdersPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Money received'**
+  String get businessOrdersPaid;
+
+  /// No description provided for @businessOrdersTakeCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash received'**
+  String get businessOrdersTakeCash;
+
+  /// No description provided for @businessOrdersPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone: {phone}'**
+  String businessOrdersPhone(String phone);
+
+  /// No description provided for @businessOrdersPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'On the map: {point}'**
+  String businessOrdersPoint(String point);
+
+  /// No description provided for @businessOrdersDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance: {km} km (straight line)'**
+  String businessOrdersDistance(String km);
+
+  /// No description provided for @tradeRulesDeliveryPerKm.
+  ///
+  /// In en, this message translates to:
+  /// **'{fee} + {perKm} per km'**
+  String tradeRulesDeliveryPerKm(String fee, String perKm);
+
+  /// No description provided for @tradeRulesDeliveryRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'up to {km} km'**
+  String tradeRulesDeliveryRadius(String km);
+
+  /// No description provided for @tradeRulesDeliveryStartFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting fee, so‘m'**
+  String get tradeRulesDeliveryStartFee;
+
+  /// No description provided for @tradeRulesDeliveryByDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'The fee grows with distance'**
+  String get tradeRulesDeliveryByDistance;
+
+  /// No description provided for @tradeRulesPerKm.
+  ///
+  /// In en, this message translates to:
+  /// **'For each km, so‘m'**
+  String get tradeRulesPerKm;
+
+  /// No description provided for @tradeRulesPerKmHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured in a straight line from the branch and rounded up to a whole km.'**
+  String get tradeRulesPerKmHelp;
+
+  /// No description provided for @tradeRulesRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'Furthest distance, km'**
+  String get tradeRulesRadius;
+
+  /// No description provided for @tradeRulesRadiusHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty for no limit.'**
+  String get tradeRulesRadiusHelp;
+
+  /// No description provided for @tradeRulesRadiusHelpDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders from further away are not taken.'**
+  String get tradeRulesRadiusHelpDistance;
+
+  /// No description provided for @tradeRulesRadiusInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number from 1 to {max}'**
+  String tradeRulesRadiusInvalid(int max);
+
+  /// No description provided for @tradeRulesBranchPointNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'First set a point on the map for every branch.'**
+  String get tradeRulesBranchPointNeeded;
+
+  /// No description provided for @addressDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get addressDelete;
+
+  /// No description provided for @addressDeleteQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this address?'**
+  String get addressDeleteQuestion;
+
+  /// No description provided for @addressDeleteKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get addressDeleteKeep;
 }
 
 class _AppLocalizationsDelegate

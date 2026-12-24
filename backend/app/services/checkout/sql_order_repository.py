@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -31,12 +31,15 @@ from app.db.models.consumer_orders import (
     InventoryReservation,
     OrderIdempotencyRecord,
 )
+from app.domain.checkout_fulfillment import CheckoutFulfillmentType
 from app.domain.inventory_reservation import (
     INVENTORY_RESERVATION_TTL,
     InventoryReservationStatus,
 )
 from app.domain.order_lifecycle import (
+    NEW_BUYER_OPEN_ORDERS_MAX,
     ConsumerOrderFulfillmentStatus,
+    ConsumerOrderPaymentMethod,
     ConsumerOrderPaymentStatus,
     ConsumerOrderStatus,
 )
@@ -63,6 +66,11 @@ def _to_record(order: ConsumerOrder) -> ConsumerOrderRecord:
         checkout_correlation_id=order.checkout_correlation_id,
         checkout_quote_id=order.checkout_quote_id,
         branch_id=order.branch_id,
+        fulfillment_type=CheckoutFulfillmentType(order.fulfillment_type),
+        delivery_address=order.delivery_address,
+        delivery_distance_m=order.delivery_distance_m,
+        payment_method=ConsumerOrderPaymentMethod(order.payment_method),
+        cash_collected_at=order.cash_collected_at,
         idempotency_key=order.idempotency_key,
         lines=[
             OrderLineSnapshot(
@@ -130,6 +138,10 @@ class SqlAlchemyOrderPlacementStore:
             checkout_quote_id=order.checkout_quote_id,
             idempotency_key=order.idempotency_key,
             branch_id=order.branch_id,
+            fulfillment_type=order.fulfillment_type.value,
+            delivery_address=order.delivery_address,
+            delivery_distance_m=order.delivery_distance_m,
+            payment_method=order.payment_method.value,
             status=order.status.value,
             payment_status=order.payment_status.value,
             fulfillment_status=order.fulfillment_status.value,
@@ -230,6 +242,19 @@ class OrderAcceptanceResult:
     record: ConsumerOrderRecord | None = None
 
 
+class CashCollectionOutcome(StrEnum):
+    COLLECTED = "collected"
+    REPLAY = "replay"
+    NOT_FOUND = "not_found"
+    INVALID_TRANSITION = "invalid_transition"
+
+
+@dataclass(frozen=True, slots=True)
+class CashCollectionResult:
+    outcome: CashCollectionOutcome
+    record: ConsumerOrderRecord | None = None
+
+
 class FulfillmentUpdateOutcome(StrEnum):
     UPDATED = "updated"
     REPLAY = "replay"
@@ -252,17 +277,27 @@ _FULFILLMENT_FROM: dict[ConsumerOrderFulfillmentStatus, frozenset[ConsumerOrderF
             ConsumerOrderFulfillmentStatus.IN_PROGRESS,
         }
     ),
-    ConsumerOrderFulfillmentStatus.FULFILLED: frozenset(
+    # Only for orders the shop brings to the buyer.
+    ConsumerOrderFulfillmentStatus.OUT_FOR_DELIVERY: frozenset(
         {
             ConsumerOrderFulfillmentStatus.NOT_STARTED,
             ConsumerOrderFulfillmentStatus.IN_PROGRESS,
             ConsumerOrderFulfillmentStatus.READY,
         }
     ),
+    ConsumerOrderFulfillmentStatus.FULFILLED: frozenset(
+        {
+            ConsumerOrderFulfillmentStatus.NOT_STARTED,
+            ConsumerOrderFulfillmentStatus.IN_PROGRESS,
+            ConsumerOrderFulfillmentStatus.READY,
+            ConsumerOrderFulfillmentStatus.OUT_FOR_DELIVERY,
+        }
+    ),
 }
 
 _FULFILLMENT_NOTICE = {
     ConsumerOrderFulfillmentStatus.READY: NotificationKind.ORDER_READY,
+    ConsumerOrderFulfillmentStatus.OUT_FOR_DELIVERY: NotificationKind.ORDER_OUT_FOR_DELIVERY,
     ConsumerOrderFulfillmentStatus.FULFILLED: NotificationKind.ORDER_FULFILLED,
 }
 
@@ -604,12 +639,13 @@ class SqlOrderLifecycleService:
         order_id: uuid.UUID,
         target: ConsumerOrderFulfillmentStatus,
     ) -> FulfillmentUpdateResult:
-        """Mark an accepted order ``ready`` or ``fulfilled`` and tell the buyer.
+        """Move an accepted order to its next step and tell the buyer.
 
         Only the order's business may do this, and only after the
         order was accepted. Steps never go backwards. Repeating the current
         step returns the record without a second notification. The caller
-        commits a success and rolls back every other outcome.
+        commits a success and rolls back every other outcome. ``ready`` is
+        announced only for pickup, because it asks the buyer to come.
         """
         allowed_from = _FULFILLMENT_FROM.get(target)
         if allowed_from is None:
@@ -625,6 +661,9 @@ class SqlOrderLifecycleService:
                 outcome=FulfillmentUpdateOutcome.REPLAY,
                 record=_to_record(order),
             )
+        pickup = order.fulfillment_type == CheckoutFulfillmentType.PICKUP.value
+        if target == ConsumerOrderFulfillmentStatus.OUT_FOR_DELIVERY and pickup:
+            return FulfillmentUpdateResult(outcome=FulfillmentUpdateOutcome.INVALID_TRANSITION)
         if current not in allowed_from:
             return FulfillmentUpdateResult(outcome=FulfillmentUpdateOutcome.INVALID_TRANSITION)
         now = datetime.now(UTC)
@@ -656,13 +695,83 @@ class SqlOrderLifecycleService:
                 reason=f"fulfillment_{target.value}",
             )
         )
-        self._notify(order, _FULFILLMENT_NOTICE[target])
+        if pickup or target != ConsumerOrderFulfillmentStatus.READY:
+            self._notify(order, _FULFILLMENT_NOTICE[target])
         self._session.flush()
         savepoint.commit()
         return FulfillmentUpdateResult(
             outcome=FulfillmentUpdateOutcome.UPDATED,
             record=_to_record(order),
         )
+
+    def collect_cash(
+        self,
+        *,
+        actor_user_id: uuid.UUID,
+        business_application_id: uuid.UUID,
+        order_id: uuid.UUID,
+    ) -> CashCollectionResult:
+        """Record that the shop got the buyer's cash for an accepted order.
+
+        Nothing is charged here. The caller commits a success and rolls back
+        every other outcome.
+        """
+        order = self._load_business_order(actor_user_id, business_application_id, order_id)
+        if order is None:
+            return CashCollectionResult(outcome=CashCollectionOutcome.NOT_FOUND)
+        if order.cash_collected_at is not None:
+            return CashCollectionResult(CashCollectionOutcome.REPLAY, _to_record(order))
+        now = datetime.now(UTC)
+        # Conditional, so a payment that started meanwhile is not overwritten.
+        claimed = self._session.execute(
+            update(ConsumerOrder)
+            .where(
+                ConsumerOrder.id == order.id,
+                ConsumerOrder.status == ConsumerOrderStatus.ACCEPTED.value,
+                ConsumerOrder.payment_method == ConsumerOrderPaymentMethod.CASH.value,
+                ConsumerOrder.payment_status == ConsumerOrderPaymentStatus.UNPAID.value,
+            )
+            .values(
+                payment_status=ConsumerOrderPaymentStatus.PAID.value,
+                cash_collected_at=now,
+                cash_collected_by_user_id=actor_user_id,
+                updated_at=now,
+            )
+            .execution_options(synchronize_session=False)
+        )
+        self._session.refresh(order)
+        if claimed.rowcount != 1:
+            if order.cash_collected_at is not None:
+                return CashCollectionResult(CashCollectionOutcome.REPLAY, _to_record(order))
+            return CashCollectionResult(outcome=CashCollectionOutcome.INVALID_TRANSITION)
+        return CashCollectionResult(CashCollectionOutcome.COLLECTED, _to_record(order))
+
+    def too_many_open_orders(self, buyer_user_id: uuid.UUID) -> bool:
+        """True for a new buyer whose open cash orders have reached the limit.
+
+        A buyer who has received an order before is not limited.
+        """
+        fulfilled = ConsumerOrderFulfillmentStatus.FULFILLED.value
+        own = ConsumerOrder.buyer_user_id == buyer_user_id
+        received = self._session.scalar(
+            select(ConsumerOrder.id).where(own, ConsumerOrder.fulfillment_status == fulfilled).limit(1)
+        )
+        if received is not None:
+            return False
+        open_orders = self._session.scalar(
+            select(func.count())
+            .select_from(ConsumerOrder)
+            .where(
+                own,
+                ConsumerOrder.status.in_(
+                    (
+                        ConsumerOrderStatus.PENDING_ACCEPTANCE.value,
+                        ConsumerOrderStatus.ACCEPTED.value,
+                    )
+                ),
+            )
+        )
+        return (open_orders or 0) >= NEW_BUYER_OPEN_ORDERS_MAX
 
     def _consume_held_reservations(self, order: ConsumerOrder, moment: datetime) -> bool:
         held_ids = [

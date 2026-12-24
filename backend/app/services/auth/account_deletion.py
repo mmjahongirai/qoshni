@@ -24,7 +24,7 @@ import uuid
 from dataclasses import dataclass
 from enum import StrEnum
 
-from sqlalchemy import delete, or_, select
+from sqlalchemy import delete, null, or_, select, update
 from sqlalchemy.orm import Session
 
 from app.db.models.business_onboarding import BusinessOnboardingApplication
@@ -133,6 +133,13 @@ def delete_account(
     session.execute(delete(OtpChallenge).where(OtpChallenge.phone_e164 == phone))
     session.execute(delete(UserProfile).where(UserProfile.user_id == user_id))
     session.execute(delete(UserPreferences).where(UserPreferences.user_id == user_id))
+    # Orders stay for the shops' records, without the buyer's address and phone.
+    session.execute(
+        update(ConsumerOrder)
+        .where(ConsumerOrder.buyer_user_id == user_id)
+        .values(delivery_address=null())
+        .execution_options(synchronize_session=False)
+    )
     session.execute(delete(UserSavedPlace).where(UserSavedPlace.user_id == user_id))
     session.execute(delete(UserNotification).where(UserNotification.recipient_user_id == user_id))
     session.execute(delete(PushDeviceToken).where(PushDeviceToken.user_id == user_id))

@@ -8,9 +8,12 @@ import threading
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from typing import Any
 
+from app.domain.checkout_fulfillment import CheckoutFulfillmentType
 from app.domain.order_lifecycle import (
     ConsumerOrderFulfillmentStatus,
+    ConsumerOrderPaymentMethod,
     ConsumerOrderPaymentStatus,
     ConsumerOrderStatus,
 )
@@ -45,6 +48,11 @@ class ConsumerOrderRecord:
     branch_id: uuid.UUID | None = None
     discount_minor: int = 0
     delivery_fee_minor: int = 0
+    fulfillment_type: CheckoutFulfillmentType = CheckoutFulfillmentType.PICKUP
+    delivery_address: dict[str, Any] | None = None
+    delivery_distance_m: int | None = None
+    payment_method: ConsumerOrderPaymentMethod = ConsumerOrderPaymentMethod.CASH
+    cash_collected_at: datetime | None = None
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     updated_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 

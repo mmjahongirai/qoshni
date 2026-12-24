@@ -1,28 +1,50 @@
 /// Highest amount the server accepts, in whole so'm.
 const int tradeAmountMax = 1000000000;
 const int discountPercentMax = 90;
+const int deliveryPerKmMax = 1000000;
+const int deliveryRadiusKmMax = 100;
 
 /// What the shop charges for delivery, in whole so'm.
 class DeliverySettings {
-  const DeliverySettings({this.feeMinor, this.freeOverMinor});
+  const DeliverySettings({
+    this.feeMinor,
+    this.freeOverMinor,
+    this.perKmMinor,
+    this.radiusM,
+  });
 
   factory DeliverySettings.fromJson(Map<String, dynamic> json) {
     return DeliverySettings(
       feeMinor: (json['flat_fee_minor'] as num?)?.toInt(),
       freeOverMinor: (json['free_over_minor'] as num?)?.toInt(),
+      perKmMinor: (json['per_km_minor'] as num?)?.toInt(),
+      radiusM: (json['radius_m'] as num?)?.toInt(),
     );
   }
 
-  /// Null means the shop does not deliver; zero means delivery is free.
+  /// Null means the shop does not deliver. With [perKmMinor] this is only the
+  /// starting fee.
   final int? feeMinor;
 
   /// Orders of at least this much are delivered free; null means none are.
   final int? freeOverMinor;
 
+  /// Added for each started kilometre from the branch; null for a flat fee.
+  final int? perKmMinor;
+
+  /// Furthest address served, in a straight line; null means any.
+  final int? radiusM;
+
   Map<String, dynamic> toJson() => {
-        'mode': feeMinor == null ? 'off' : 'flat',
+        'mode': feeMinor == null
+            ? 'off'
+            : perKmMinor == null
+                ? 'flat'
+                : 'distance',
         'flat_fee_minor': feeMinor,
         'free_over_minor': freeOverMinor,
+        'per_km_minor': perKmMinor,
+        'radius_m': radiusM,
       };
 }
 

@@ -2,7 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:qoshni/core/localization/generated/app_localizations.dart';
 import 'package:qoshni/core/theme/app_tokens.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_price_controller.dart';
+import 'package:qoshni/features/checkout/domain/qoshni_server_price.dart';
 import 'package:qoshni/features/home/presentation/cart/cart_currency_format.dart';
+
+String checkoutDeliveryProblemLabel(
+  AppLocalizations l10n,
+  QoshniDeliveryProblem problem,
+) =>
+    switch (problem) {
+      QoshniDeliveryProblem.unavailable => l10n.checkoutDeliveryUnavailable,
+      QoshniDeliveryProblem.addressRequired => l10n.checkoutAddressRequired,
+      QoshniDeliveryProblem.branchRequired => l10n.checkoutBranchChoose,
+      QoshniDeliveryProblem.outOfArea => l10n.checkoutOutOfDeliveryArea,
+    };
 
 /// Price, discount, delivery and total the server charges. Hidden until it is known.
 class CheckoutPriceSummary extends StatelessWidget {
@@ -62,11 +74,11 @@ class CheckoutPriceSummary extends StatelessWidget {
             money(price.totalMinor),
             textTheme.titleSmall,
           ),
-          if (!price.deliveryAvailable)
+          if (price.deliveryProblem case final problem?)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.xs),
               child: Text(
-                l10n.checkoutDeliveryUnavailable,
+                checkoutDeliveryProblemLabel(l10n, problem),
                 key: const ValueKey('checkout-delivery-unavailable'),
                 style: textTheme.bodySmall?.copyWith(
                   color: scheme.error,

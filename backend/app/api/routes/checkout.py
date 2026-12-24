@@ -27,6 +27,7 @@ from app.api.schemas.checkout_preparation import (
     CheckoutPrepareUnavailableResponse,
     CheckoutPrepareValidationErrorResponse,
 )
+from app.services.saved_places.saved_place_service import find_saved_place
 from app.services.checkout.preparation_service import (
     CheckoutPreparationErrorCode,
     prepare_checkout_with_catalog,
@@ -46,14 +47,19 @@ router = APIRouter(prefix="/checkout", tags=["checkout"])
 def post_checkout_prepare(
     payload: CheckoutPrepareRequest,
     session: Session = Depends(get_db),
-    _principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
     catalog: ConsumerCatalogAuthority = Depends(get_consumer_catalog_authority),
 ) -> CheckoutPrepareSuccessResponse | JSONResponse:
     result = prepare_checkout_with_catalog(
         payload,
         catalog,
         lambda lines: order_charges(
-            session, lines, now=utc_now(), fulfillment_type=payload.fulfillment_type
+            session,
+            lines,
+            now=utc_now(),
+            fulfillment_type=payload.fulfillment_type,
+            place=find_saved_place(session, principal.user_id, payload.saved_place_id),
+            branch_id=payload.branch_id,
         ),
     )
     if isinstance(result, CheckoutPrepareSuccessResponse):
@@ -104,6 +110,8 @@ def post_checkout_quote(
         fulfillment_type=payload.fulfillment_type,
         lines=payload.lines,
         cart_revision=payload.cart_revision,
+        place=find_saved_place(session, principal.user_id, payload.saved_place_id),
+        branch_id=payload.branch_id,
     )
     from app.services.checkout.checkout_quote_service import CheckoutQuoteError
 

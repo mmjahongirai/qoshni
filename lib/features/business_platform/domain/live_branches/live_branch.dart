@@ -179,6 +179,8 @@ class LiveBranchDraft {
     required this.status,
     this.landmark,
     this.phone,
+    this.latitude,
+    this.longitude,
   });
 
   final String name;
@@ -186,6 +188,8 @@ class LiveBranchDraft {
   final String addressText;
   final String? landmark;
   final String? phone;
+  final double? latitude;
+  final double? longitude;
   final LiveBranchStatus status;
 
   /// Blank optional fields are sent as null so an edit can clear them.
@@ -201,6 +205,8 @@ class LiveBranchDraft {
       'address_text': addressText.trim(),
       'landmark': optional(landmark),
       'phone': optional(phone),
+      'latitude': latitude,
+      'longitude': longitude,
       'status': status.wireValue,
     };
   }

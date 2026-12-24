@@ -5,6 +5,7 @@ import 'package:qoshni/features/business_platform/application/business_live_bran
 import 'package:qoshni/features/business_platform/domain/live_branches/live_branch.dart';
 import 'package:qoshni/features/business_platform/presentation/business_branch_weekday_labels.dart';
 import 'package:qoshni/features/business_platform/presentation/widgets/business_live_branches_section.dart';
+import 'package:qoshni/features/location/presentation/map_point_field.dart';
 
 final _phonePattern = RegExp(r'^\+998\d{9}$');
 final _phoneSeparators = RegExp(r'[\s\-()]');
@@ -38,6 +39,7 @@ class _BusinessLiveBranchEditorPageState
   late final TextEditingController _address;
   late final TextEditingController _landmark;
   late final TextEditingController _phone;
+  late final TextEditingController _point;
   late LiveBranchStatus _status;
   late List<LiveWeekdayHours> _week;
   bool _failed = false;
@@ -51,6 +53,13 @@ class _BusinessLiveBranchEditorPageState
     _address = TextEditingController(text: branch?.addressText ?? '');
     _landmark = TextEditingController(text: branch?.landmark ?? '');
     _phone = TextEditingController(text: branch?.phone ?? '');
+    _point = TextEditingController(
+      text: switch ((branch?.latitude, branch?.longitude)) {
+        (final latitude?, final longitude?) =>
+          formatMapPoint(latitude, longitude),
+        _ => '',
+      },
+    );
     _status = branch?.status ?? LiveBranchStatus.active;
     _week = branch != null && branch.hasHours
         ? [...branch.weeklyHours]
@@ -64,6 +73,7 @@ class _BusinessLiveBranchEditorPageState
     _address.dispose();
     _landmark.dispose();
     _phone.dispose();
+    _point.dispose();
     super.dispose();
   }
 
@@ -118,6 +128,7 @@ class _BusinessLiveBranchEditorPageState
       setState(() {});
       return;
     }
+    final point = parseMapPoint(_point.text);
     final saved = await widget.controller.save(
       branchId: widget.branch?.branchId,
       draft: LiveBranchDraft(
@@ -126,6 +137,8 @@ class _BusinessLiveBranchEditorPageState
         addressText: _address.text,
         landmark: _landmark.text,
         phone: compactPhone(_phone.text),
+        latitude: point?.latitude,
+        longitude: point?.longitude,
         status: _status,
       ),
       weekly: _week,
@@ -216,6 +229,8 @@ class _BusinessLiveBranchEditorPageState
                   return l10n.businessLiveBranchPhoneInvalid;
                 },
               ),
+              const SizedBox(height: AppSpacing.sm),
+              MapPointField(controller: _point, required: false),
               const SizedBox(height: AppSpacing.sm),
               DropdownButtonFormField<LiveBranchStatus>(
                 key: const ValueKey('live-branch-status'),

@@ -8,7 +8,14 @@ from enum import StrEnum
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
-from app.domain.trade_rules import DISCOUNT_PERCENT_MAX, TRADE_AMOUNT_MAX_MINOR, DeliveryMode
+from app.domain.trade_rules import (
+    DELIVERY_PER_KM_MAX_MINOR,
+    DELIVERY_RADIUS_MAX_M,
+    DELIVERY_RADIUS_MIN_M,
+    DISCOUNT_PERCENT_MAX,
+    TRADE_AMOUNT_MAX_MINOR,
+    DeliveryMode,
+)
 
 
 class OrderRulesBody(BaseModel):
@@ -26,17 +33,28 @@ class DeliverySettingsBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     mode: DeliveryMode
-    # Zero means delivery is always free.
+    # The whole fee in mode flat, the starting fee in mode distance.
     flat_fee_minor: int | None = Field(default=None, ge=0, le=TRADE_AMOUNT_MAX_MINOR)
     # Orders of at least this much are delivered free; null means none are.
     free_over_minor: int | None = Field(default=None, ge=1, le=TRADE_AMOUNT_MAX_MINOR)
 
+    per_km_minor: int | None = Field(default=None, ge=1, le=DELIVERY_PER_KM_MAX_MINOR)
+    # Furthest address served, in a straight line from the branch; null means any.
+    radius_m: int | None = Field(
+        default=None, ge=DELIVERY_RADIUS_MIN_M, le=DELIVERY_RADIUS_MAX_M
+    )
+
     @model_validator(mode="after")
     def _fits_the_mode(self) -> "DeliverySettingsBody":
-        if (self.mode == DeliveryMode.FLAT) != (self.flat_fee_minor is not None):
-            raise ValueError("flat_fee_minor goes with mode flat")
-        if self.mode != DeliveryMode.FLAT and self.free_over_minor is not None:
-            raise ValueError("free_over_minor goes with mode flat")
+        off = self.mode == DeliveryMode.OFF
+        if off != (self.flat_fee_minor is None):
+            raise ValueError("flat_fee_minor is needed unless the mode is off")
+        if off and (self.free_over_minor is not None or self.radius_m is not None):
+            raise ValueError("mode off takes no other settings")
+        if (self.mode == DeliveryMode.DISTANCE) != (self.per_km_minor is not None):
+            raise ValueError("per_km_minor goes with mode distance")
+        if self.mode == DeliveryMode.DISTANCE and self.radius_m is None:
+            raise ValueError("mode distance needs radius_m")
         return self
 
 

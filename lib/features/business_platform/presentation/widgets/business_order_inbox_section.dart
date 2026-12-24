@@ -6,10 +6,14 @@ import 'package:qoshni/core/widgets/app_surface_card.dart';
 import 'package:qoshni/di/injection.dart';
 import 'package:qoshni/features/business_platform/application/business_order_inbox_controller.dart';
 import 'package:qoshni/features/business_platform/domain/business_orders/business_order.dart';
+import 'package:qoshni/features/checkout/domain/qoshni_checkout_fulfillment_type.dart';
+import 'package:qoshni/features/location/domain/address_parts.dart';
+import 'package:qoshni/features/location/presentation/address_text.dart';
+import 'package:qoshni/features/location/presentation/map_point_field.dart';
 import 'package:qoshni/features/orders/domain/order_fulfillment.dart';
 
 /// Server orders for the linked business: accept or reject, then mark an
-/// accepted order ready for pickup and handed over.
+/// accepted order ready, on its way, paid in cash and handed over.
 ///
 /// Hidden until a verified business is linked. Reloads when the owner picks
 /// another business.
@@ -125,7 +129,9 @@ class _BusinessOrderInboxSectionState extends State<BusinessOrderInboxSection> {
                     onAccept: () => _inbox.accept(order.orderId),
                     onReject: () => _inbox.reject(order.orderId),
                     onReady: () => _inbox.markReady(order.orderId),
+                    onSendOut: () => _inbox.markOutForDelivery(order.orderId),
                     onHandOver: () => _inbox.markHandedOver(order.orderId),
+                    onCash: () => _inbox.collectCash(order.orderId),
                   ),
             ],
           ),
@@ -142,7 +148,9 @@ class _OrderTile extends StatelessWidget {
     required this.onAccept,
     required this.onReject,
     required this.onReady,
+    required this.onSendOut,
     required this.onHandOver,
+    required this.onCash,
   });
 
   final BusinessOrder order;
@@ -150,12 +158,19 @@ class _OrderTile extends StatelessWidget {
   final VoidCallback onAccept;
   final VoidCallback onReject;
   final VoidCallback onReady;
+  final VoidCallback onSendOut;
   final VoidCallback onHandOver;
+  final VoidCallback onCash;
 
   String _status(AppLocalizations l10n) => switch (order.status) {
         BusinessOrderStatus.accepted
             when order.fulfillment == OrderFulfillment.ready =>
-          l10n.businessOrdersStatusReady,
+          order.type.needsAddress
+              ? l10n.businessOrdersStatusPacked
+              : l10n.businessOrdersStatusReady,
+        BusinessOrderStatus.accepted
+            when order.fulfillment == OrderFulfillment.outForDelivery =>
+          l10n.businessOrdersStatusOut,
         BusinessOrderStatus.accepted
             when order.fulfillment == OrderFulfillment.fulfilled =>
           l10n.businessOrdersStatusFulfilled,
@@ -206,6 +221,22 @@ class _OrderTile extends StatelessWidget {
           ),
           if (order.branchName case final branch?)
             Text(branch, style: textTheme.bodySmall),
+          Text(
+            switch (order.type) {
+              QoshniCheckoutFulfillmentType.pickup =>
+                l10n.checkoutFulfillmentPickup,
+              QoshniCheckoutFulfillmentType.delivery =>
+                l10n.checkoutFulfillmentDelivery,
+              QoshniCheckoutFulfillmentType.serviceAtLocation =>
+                l10n.checkoutFulfillmentServiceAtLocation,
+            },
+            style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          if (order.deliveryAddress case final address?)
+            _DeliveryAddress(
+              address: address,
+              distanceM: order.deliveryDistanceM,
+            ),
           const SizedBox(height: 4),
           for (final line in order.lines)
             Text(
@@ -233,6 +264,15 @@ class _OrderTile extends StatelessWidget {
             l10n.businessOrdersTotal(amount),
             style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
+          if (order.isPaid)
+            Text(l10n.businessOrdersPaid, style: textTheme.bodySmall)
+          else if (order.canTakeCash)
+            TextButton.icon(
+              key: ValueKey('business-order-cash-${order.orderId}'),
+              onPressed: busy ? null : onCash,
+              icon: const Icon(Icons.payments_outlined),
+              label: Text(l10n.businessOrdersTakeCash),
+            ),
           if (order.status.awaitsDecision) ...[
             const SizedBox(height: AppSpacing.sm),
             Row(
@@ -269,6 +309,16 @@ class _OrderTile extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSpacing.sm),
                 ],
+                if (order.canSendOut) ...[
+                  Expanded(
+                    child: OutlinedButton(
+                      key: ValueKey('business-order-out-${order.orderId}'),
+                      onPressed: busy ? null : onSendOut,
+                      child: Text(l10n.businessOrdersMarkOut),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                ],
                 Expanded(
                   child: FilledButton(
                     key: ValueKey('business-order-handover-${order.orderId}'),
@@ -281,6 +331,35 @@ class _OrderTile extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+class _DeliveryAddress extends StatelessWidget {
+  const _DeliveryAddress({required this.address, required this.distanceM});
+
+  final OrderDeliveryAddress address;
+  final int? distanceM;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final distance = distanceM;
+    // Selectable, so the phone and the map point can be copied.
+    return SelectableText(
+      [
+        ?addressText(l10n, address.parts, description: address.description),
+        if (address.parts[AddressPart.contactPhone] case final phone?)
+          l10n.businessOrdersPhone(phone),
+        l10n.businessOrdersPoint(
+          formatMapPoint(address.latitude, address.longitude),
+        ),
+        if (distance != null)
+          l10n.businessOrdersDistance(
+            NumberFormat('0.0', l10n.localeName).format(distance / 1000),
+          ),
+      ].join('\n'),
+      style: Theme.of(context).textTheme.bodySmall,
     );
   }
 }

@@ -228,6 +228,8 @@ void main() {
         'address_text': 'Amir Temur 1',
         'landmark': null,
         'phone': null,
+        'latitude': null,
+        'longitude': null,
         'status': 'temporarily_closed',
       });
     });

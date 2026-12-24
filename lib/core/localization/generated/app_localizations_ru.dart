@@ -821,7 +821,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get checkoutServerOrderUnavailableBody =>
-      'Цена и остаток берутся из серверного каталога. Пока есть только бизнесы-образцы («Namuna»); оплата и доставка ещё не подключены.';
+      'Цена и остаток берутся из серверного каталога. Пока есть только бизнесы-образцы («Namuna»); онлайн-оплата ещё не подключена.';
 
   @override
   String get checkoutServerOrderTryAction => 'Оформить заказ на сервере';
@@ -7324,4 +7324,212 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get businessLiveCatalogPhotoUnavailable =>
       'Сейчас фото не сохраняются. Попробуйте позже.';
+
+  @override
+  String get mapPointLabel => 'Точка на карте';
+
+  @override
+  String get mapPointHelp =>
+      'Нажмите кнопку ниже или вставьте координаты из приложения карт.';
+
+  @override
+  String get mapPointRequired => 'Нужна точка на карте';
+
+  @override
+  String get mapPointInvalid => 'Например: 41.311081, 69.240562';
+
+  @override
+  String get mapPointUseDevice => 'Взять моё местоположение';
+
+  @override
+  String get mapPointDeviceFailed =>
+      'Не удалось определить местоположение. Разрешите доступ в браузере или телефоне либо введите координаты сами.';
+
+  @override
+  String get addressNewTitle => 'Добавить адрес';
+
+  @override
+  String get addressEditTitle => 'Изменить адрес';
+
+  @override
+  String get addressLabel => 'Название адреса';
+
+  @override
+  String get addressDefaultLabel => 'Дом';
+
+  @override
+  String get addressRegion => 'Область или город';
+
+  @override
+  String get addressDistrict => 'Район';
+
+  @override
+  String get addressMahalla => 'Махалля';
+
+  @override
+  String get addressStreet => 'Улица';
+
+  @override
+  String get addressHouse => 'Дом';
+
+  @override
+  String get addressEntrance => 'Подъезд';
+
+  @override
+  String get addressFloor => 'Этаж';
+
+  @override
+  String get addressApartment => 'Квартира';
+
+  @override
+  String get addressLandmark => 'Ориентир';
+
+  @override
+  String get addressContactPhone => 'Телефон для связи';
+
+  @override
+  String get addressContactPhoneHelp =>
+      'По этому номеру магазин позвонит о доставке.';
+
+  @override
+  String get addressContactPhoneInvalid => 'Введите номер телефона';
+
+  @override
+  String get addressStreetOrLandmark => 'Укажите улицу или ориентир';
+
+  @override
+  String get addressSaveFailed => 'Изменение не сохранено. Попробуйте ещё раз.';
+
+  @override
+  String addressEntranceValue(String value) {
+    return 'подъезд $value';
+  }
+
+  @override
+  String addressFloorValue(String value) {
+    return 'этаж $value';
+  }
+
+  @override
+  String addressApartmentValue(String value) {
+    return 'кв. $value';
+  }
+
+  @override
+  String addressLandmarkValue(String value) {
+    return 'Ориентир: $value';
+  }
+
+  @override
+  String get checkoutAddressTitle => 'Куда доставить';
+
+  @override
+  String get checkoutAddressSignIn => 'Войдите, чтобы выбрать адрес.';
+
+  @override
+  String get checkoutAddressLoadFailed => 'Адреса не загрузились.';
+
+  @override
+  String get checkoutAddressRequired => 'Добавьте или выберите адрес доставки.';
+
+  @override
+  String get checkoutOutOfDeliveryArea =>
+      'Магазин не доставляет по этому адресу. Выберите другой адрес или самовывоз.';
+
+  @override
+  String get checkoutTooManyOpenOrders =>
+      'Дождитесь завершения открытых заказов. После первого полученного заказа ограничения не будет.';
+
+  @override
+  String get checkoutPaymentCash => 'Оплата: наличными магазину при получении.';
+
+  @override
+  String get myOrdersStatusPacked => 'Готов — скоро отправят';
+
+  @override
+  String get myOrdersStatusOut => 'В пути';
+
+  @override
+  String get accountNotificationOrderOut => 'Ваш заказ в пути';
+
+  @override
+  String get businessOrdersStatusPacked => 'Готов, ещё не отправлен';
+
+  @override
+  String get businessOrdersStatusOut => 'В пути';
+
+  @override
+  String get businessOrdersMarkOut => 'Отправлен';
+
+  @override
+  String get businessOrdersPaid => 'Деньги получены';
+
+  @override
+  String get businessOrdersTakeCash => 'Наличные получены';
+
+  @override
+  String businessOrdersPhone(String phone) {
+    return 'Телефон: $phone';
+  }
+
+  @override
+  String businessOrdersPoint(String point) {
+    return 'На карте: $point';
+  }
+
+  @override
+  String businessOrdersDistance(String km) {
+    return 'Расстояние: $km км (по прямой)';
+  }
+
+  @override
+  String tradeRulesDeliveryPerKm(String fee, String perKm) {
+    return '$fee + $perKm за км';
+  }
+
+  @override
+  String tradeRulesDeliveryRadius(String km) {
+    return 'до $km км';
+  }
+
+  @override
+  String get tradeRulesDeliveryStartFee => 'Начальная цена, сум';
+
+  @override
+  String get tradeRulesDeliveryByDistance => 'Цена зависит от расстояния';
+
+  @override
+  String get tradeRulesPerKm => 'За каждый км, сум';
+
+  @override
+  String get tradeRulesPerKmHelp =>
+      'Расстояние от филиала по прямой, округляется вверх до целого км.';
+
+  @override
+  String get tradeRulesRadius => 'Самое большое расстояние, км';
+
+  @override
+  String get tradeRulesRadiusHelp => 'Оставьте пустым, если ограничения нет.';
+
+  @override
+  String get tradeRulesRadiusHelpDistance =>
+      'Заказы дальше этого расстояния не принимаются.';
+
+  @override
+  String tradeRulesRadiusInvalid(int max) {
+    return 'Введите целое число от 1 до $max';
+  }
+
+  @override
+  String get tradeRulesBranchPointNeeded =>
+      'Сначала укажите точку на карте для каждого филиала.';
+
+  @override
+  String get addressDelete => 'Удалить';
+
+  @override
+  String get addressDeleteQuestion => 'Удалить этот адрес?';
+
+  @override
+  String get addressDeleteKeep => 'Оставить';
 }

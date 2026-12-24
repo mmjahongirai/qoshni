@@ -829,7 +829,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get checkoutServerOrderUnavailableBody =>
-      'Narx va qoldiq server katalogidan olinadi. Hozircha faqat “Namuna” bizneslar bor; to‘lov va yetkazish hali ulanmagan.';
+      'Narx va qoldiq server katalogidan olinadi. Hozircha faqat “Namuna” bizneslar bor; onlayn to‘lov hali ulanmagan.';
 
   @override
   String get checkoutServerOrderTryAction => 'Serverga buyurtma berish';
@@ -7369,4 +7369,215 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get businessLiveCatalogPhotoUnavailable =>
       'Hozir rasmlarni saqlab bo‘lmayapti. Keyinroq urinib ko‘ring.';
+
+  @override
+  String get mapPointLabel => 'Xaritadagi nuqta';
+
+  @override
+  String get mapPointHelp =>
+      'Pastdagi tugmani bosing yoki xarita ilovasidan koordinatani nusxalab qo‘ying.';
+
+  @override
+  String get mapPointRequired => 'Xaritadagi nuqta kerak';
+
+  @override
+  String get mapPointInvalid => 'Masalan: 41.311081, 69.240562';
+
+  @override
+  String get mapPointUseDevice => 'Hozirgi joylashuvimni qo‘yish';
+
+  @override
+  String get mapPointDeviceFailed =>
+      'Joylashuv aniqlanmadi. Brauzer yoki telefonda ruxsat bering, yoki koordinatani o‘zingiz yozing.';
+
+  @override
+  String get addressNewTitle => 'Manzil qo‘shish';
+
+  @override
+  String get addressEditTitle => 'Manzilni o‘zgartirish';
+
+  @override
+  String get addressLabel => 'Manzil nomi';
+
+  @override
+  String get addressDefaultLabel => 'Uy';
+
+  @override
+  String get addressRegion => 'Viloyat yoki shahar';
+
+  @override
+  String get addressDistrict => 'Tuman';
+
+  @override
+  String get addressMahalla => 'Mahalla';
+
+  @override
+  String get addressStreet => 'Ko‘cha';
+
+  @override
+  String get addressHouse => 'Uy raqami';
+
+  @override
+  String get addressEntrance => 'Kirish (podyezd)';
+
+  @override
+  String get addressFloor => 'Qavat';
+
+  @override
+  String get addressApartment => 'Xonadon';
+
+  @override
+  String get addressLandmark => 'Mo‘ljal';
+
+  @override
+  String get addressContactPhone => 'Bog‘lanish uchun telefon';
+
+  @override
+  String get addressContactPhoneHelp =>
+      'Do‘kon buyurtmani yetkazish uchun shu raqamga qo‘ng‘iroq qiladi.';
+
+  @override
+  String get addressContactPhoneInvalid => 'Telefon raqamini yozing';
+
+  @override
+  String get addressStreetOrLandmark => 'Ko‘cha yoki mo‘ljalni yozing';
+
+  @override
+  String get addressSaveFailed => 'O‘zgarish saqlanmadi. Qayta urinib ko‘ring.';
+
+  @override
+  String addressEntranceValue(String value) {
+    return '$value-kirish';
+  }
+
+  @override
+  String addressFloorValue(String value) {
+    return '$value-qavat';
+  }
+
+  @override
+  String addressApartmentValue(String value) {
+    return '$value-xonadon';
+  }
+
+  @override
+  String addressLandmarkValue(String value) {
+    return 'Mo‘ljal: $value';
+  }
+
+  @override
+  String get checkoutAddressTitle => 'Qayerga olib boramiz';
+
+  @override
+  String get checkoutAddressSignIn =>
+      'Manzil tanlash uchun akkauntingizga kiring.';
+
+  @override
+  String get checkoutAddressLoadFailed => 'Manzillar yuklanmadi.';
+
+  @override
+  String get checkoutAddressRequired =>
+      'Yetkazish manzilini qo‘shing yoki tanlang.';
+
+  @override
+  String get checkoutOutOfDeliveryArea =>
+      'Do‘kon bu manzilgacha yetkazmaydi. Boshqa manzil yoki olib ketishni tanlang.';
+
+  @override
+  String get checkoutTooManyOpenOrders =>
+      'Avval ochiq buyurtmalaringiz tugashini kuting. Birinchi buyurtmani olganingizdan keyin cheklov bo‘lmaydi.';
+
+  @override
+  String get checkoutPaymentCash =>
+      'To‘lov: naqd, buyurtmani olganda do‘konga berasiz.';
+
+  @override
+  String get myOrdersStatusPacked => 'Tayyor — tez orada yo‘lga chiqadi';
+
+  @override
+  String get myOrdersStatusOut => 'Yo‘lda';
+
+  @override
+  String get accountNotificationOrderOut => 'Buyurtmangiz yo‘lga chiqdi';
+
+  @override
+  String get businessOrdersStatusPacked => 'Tayyor, hali yuborilmagan';
+
+  @override
+  String get businessOrdersStatusOut => 'Yo‘lda';
+
+  @override
+  String get businessOrdersMarkOut => 'Yo‘lga chiqdi';
+
+  @override
+  String get businessOrdersPaid => 'Pul olindi';
+
+  @override
+  String get businessOrdersTakeCash => 'Naqd pul olindi';
+
+  @override
+  String businessOrdersPhone(String phone) {
+    return 'Telefon: $phone';
+  }
+
+  @override
+  String businessOrdersPoint(String point) {
+    return 'Xaritada: $point';
+  }
+
+  @override
+  String businessOrdersDistance(String km) {
+    return 'Masofa: $km km (to‘g‘ri chiziqda)';
+  }
+
+  @override
+  String tradeRulesDeliveryPerKm(String fee, String perKm) {
+    return '$fee + har km uchun $perKm';
+  }
+
+  @override
+  String tradeRulesDeliveryRadius(String km) {
+    return '$km km gacha';
+  }
+
+  @override
+  String get tradeRulesDeliveryStartFee => 'Boshlang‘ich narx, so‘m';
+
+  @override
+  String get tradeRulesDeliveryByDistance => 'Narx masofaga qarab oshadi';
+
+  @override
+  String get tradeRulesPerKm => 'Har bir km uchun, so‘m';
+
+  @override
+  String get tradeRulesPerKmHelp =>
+      'Masofa filialdan to‘g‘ri chiziqda o‘lchanadi va butun km gacha yaxlitlanadi.';
+
+  @override
+  String get tradeRulesRadius => 'Eng uzoq masofa, km';
+
+  @override
+  String get tradeRulesRadiusHelp => 'Cheklov kerak bo‘lmasa, bo‘sh qoldiring.';
+
+  @override
+  String get tradeRulesRadiusHelpDistance =>
+      'Bundan uzoqdagi manzillarga buyurtma olinmaydi.';
+
+  @override
+  String tradeRulesRadiusInvalid(int max) {
+    return '1 dan $max gacha butun son yozing';
+  }
+
+  @override
+  String get tradeRulesBranchPointNeeded =>
+      'Avval har bir filialga xaritadagi nuqtani kiriting.';
+
+  @override
+  String get addressDelete => 'O‘chirish';
+
+  @override
+  String get addressDeleteQuestion => 'Bu manzil o‘chirilsinmi?';
+
+  @override
+  String get addressDeleteKeep => 'Qoldirish';
 }

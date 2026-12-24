@@ -1,3 +1,5 @@
+import 'package:qoshni/features/checkout/domain/qoshni_checkout_fulfillment_type.dart';
+import 'package:qoshni/features/location/domain/address_parts.dart';
 import 'package:qoshni/features/orders/domain/order_fulfillment.dart';
 
 /// Server status of one of the buyer's own orders.
@@ -65,6 +67,8 @@ class BuyerOrder {
     this.discountMinor = 0,
     this.deliveryFeeMinor = 0,
     this.fulfillment = OrderFulfillment.notStarted,
+    this.type = QoshniCheckoutFulfillmentType.pickup,
+    this.deliveryAddress,
   });
 
   factory BuyerOrder.fromJson(Map<String, dynamic> json) {
@@ -73,6 +77,11 @@ class BuyerOrder {
       orderId: json['order_id'] as String? ?? '',
       status: BuyerOrderStatus.fromWire(json['status']),
       fulfillment: OrderFulfillment.fromWire(json['fulfillment_status']),
+      type: QoshniCheckoutFulfillmentTypeCodec.tryParse(
+            json['fulfillment_type'] as String?,
+          ) ??
+          QoshniCheckoutFulfillmentType.pickup,
+      deliveryAddress: OrderDeliveryAddress.tryParse(json['delivery_address']),
       discountMinor: (json['discount_minor'] as num?)?.toInt() ?? 0,
       deliveryFeeMinor: (json['delivery_fee_minor'] as num?)?.toInt() ?? 0,
       totalMinor: (json['total_minor'] as num?)?.toInt() ?? 0,
@@ -95,6 +104,11 @@ class BuyerOrder {
   final String orderId;
   final BuyerOrderStatus status;
   final OrderFulfillment fulfillment;
+  final QoshniCheckoutFulfillmentType type;
+
+  /// Null for pickup.
+  final OrderDeliveryAddress? deliveryAddress;
+
   /// Already taken off [totalMinor].
   final int discountMinor;
   final int deliveryFeeMinor;

@@ -28,6 +28,7 @@ from app.api.schemas.order_placement import (
 from app.core.database import get_db
 from app.db.models.business_onboarding import BusinessOnboardingApplication
 from app.db.models.business_profile import BusinessBranch
+from app.db.models.saved_places import UserSavedPlace
 from app.services.auth.principal import AuthenticatedPrincipal
 from app.services.auth.time_utils import utc_now
 from app.services.business_profile.serving_branch import ServingBranchProblem, serving_branch
@@ -44,6 +45,7 @@ from app.services.checkout.order_placement_service import (
     place_order,
     place_order_request_fingerprint,
 )
+from app.services.saved_places.saved_place_service import address_snapshot, find_saved_place
 from app.services.checkout.sql_catalog_authority import SqlConsumerCatalogAuthority
 from app.services.checkout.sql_inventory import SqlCatalogInventoryService
 from app.services.checkout.sql_order_repository import (
@@ -106,6 +108,9 @@ def _error_status(code: OrderPlacementErrorCode) -> int:
         OrderPlacementErrorCode.BRANCH_CLOSED,
         OrderPlacementErrorCode.BELOW_MINIMUM_ORDER,
         OrderPlacementErrorCode.DELIVERY_UNAVAILABLE,
+        OrderPlacementErrorCode.ADDRESS_REQUIRED,
+        OrderPlacementErrorCode.OUT_OF_DELIVERY_AREA,
+        OrderPlacementErrorCode.TOO_MANY_OPEN_ORDERS,
     }:
         return 400
     if code == OrderPlacementErrorCode.IDEMPOTENCY_CONFLICT:
@@ -131,6 +136,8 @@ def _order_response(success: PlaceOrderSuccess) -> PlaceOrderResponse:
         delivery_fee_minor=order.delivery_fee_minor,
         total_minor=order.total_minor,
         checkout_correlation_id=order.checkout_correlation_id,
+        fulfillment_type=order.fulfillment_type,
+        payment_method=order.payment_method,
         idempotent_replay=success.idempotent_replay,
         created_at=order.created_at,
         lines=[
@@ -148,7 +155,12 @@ def _order_response(success: PlaceOrderSuccess) -> PlaceOrderResponse:
     )
 
 
-def _quote_validator(session: Session, catalog: ConsumerCatalogAuthority, now: datetime):
+def _quote_validator(
+    session: Session,
+    catalog: ConsumerCatalogAuthority,
+    now: datetime,
+    place: UserSavedPlace | None,
+):
     def validate(command: PlaceOrderCommand, fingerprint: str) -> OrderPlacementError | None:
         if command.server_quote_id is None or command.server_quote_revision is None:
             return OrderPlacementError(
@@ -172,6 +184,8 @@ def _quote_validator(session: Session, catalog: ConsumerCatalogAuthority, now: d
             lines=command.lines,
             catalog=catalog,
             now=now,
+            place=place,
+            branch_id=command.branch_id,
         )
         if error is None:
             return None
@@ -247,18 +261,29 @@ def post_place_order(
         lines=payload.lines,
         client_submitted_total_minor=payload.client_submitted_total_minor,
         branch_id=payload.branch_id,
+        saved_place_id=(
+            payload.saved_place_id if payload.fulfillment_type.needs_address else None
+        ),
     )
     # One moment for the whole request, so the quote and the order agree.
     now = utc_now()
+    place = find_saved_place(session, principal.user_id, command.saved_place_id)
     deps = OrderPlacementDependencies(
         catalog=catalog,
         store=SqlAlchemyOrderPlacementStore(session),
         inventory=_inventory_for(session, catalog),
-        validate_quote=_quote_validator(session, catalog, now),
+        validate_quote=_quote_validator(session, catalog, now, place),
         resolve_branch=_branch_resolver(session, now),
-        charges=lambda lines: order_charges(
-            session, lines, now=now, fulfillment_type=command.fulfillment_type
+        charges=lambda lines, branch_id: order_charges(
+            session,
+            lines,
+            now=now,
+            fulfillment_type=command.fulfillment_type,
+            place=place,
+            branch_id=branch_id,
         ),
+        delivery_address=None if place is None else address_snapshot(place),
+        too_many_open_orders=SqlOrderLifecycleService(session).too_many_open_orders,
     )
     result = place_order(command, deps)
     if isinstance(result, OrderPlacementError):
@@ -328,6 +353,8 @@ def post_cancel_order(
         delivery_fee_minor=record.delivery_fee_minor,
         total_minor=record.total_minor,
         checkout_correlation_id=record.checkout_correlation_id,
+        fulfillment_type=record.fulfillment_type,
+        payment_method=record.payment_method,
         idempotent_replay=True,
         created_at=record.created_at,
         lines=[
@@ -397,6 +424,9 @@ def _buyer_order_view(
         business_display_name=display_name,
         branch_name=branch.name if branch else None,
         branch_address=f"{branch.city}, {branch.address_text}" if branch else None,
+        fulfillment_type=record.fulfillment_type,
+        delivery_address=record.delivery_address,
+        payment_method=record.payment_method,
         created_at=record.created_at,
         updated_at=record.updated_at,
         lines=[

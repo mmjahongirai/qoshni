@@ -368,9 +368,39 @@ void main() {
     expect(
       rules.calls.where((call) => call.startsWith('save-delivery')),
       [
-        'save-delivery:{mode: flat, flat_fee_minor: 15000, free_over_minor: 200000}',
-        'save-delivery:{mode: off, flat_fee_minor: null, free_over_minor: null}',
+        'save-delivery:{mode: flat, flat_fee_minor: 15000, free_over_minor: 200000, per_km_minor: null, radius_m: null}',
+        'save-delivery:{mode: off, flat_fee_minor: null, free_over_minor: null, per_km_minor: null, radius_m: null}',
       ],
+    );
+  });
+
+  testWidgets('a fee by distance needs a price per km and a limit',
+      (tester) async {
+    final rules = _Rules()..delivery = const DeliverySettings(feeMinor: 5000);
+    await _pump(tester, await _controller(rules));
+    await _tap(tester, 'trade-delivery');
+    await _tap(tester, 'trade-delivery-by-distance');
+    await _tap(tester, 'trade-delivery-save');
+    expect(find.textContaining('from 1 to 100'), findsOneWidget);
+    expect(rules.calls.where((c) => c.startsWith('save-delivery')), isEmpty);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('trade-delivery-per-km')),
+      '1500',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('trade-delivery-radius')),
+      '12',
+    );
+    await _tap(tester, 'trade-delivery-save');
+    expect(
+      find.text('5,000 so‘m + 1,500 so‘m per km · up to 12 km'),
+      findsOneWidget,
+    );
+    expect(
+      rules.calls.last,
+      contains('mode: distance, flat_fee_minor: 5000, free_over_minor: null, '
+          'per_km_minor: 1500, radius_m: 12000'),
     );
   });
 

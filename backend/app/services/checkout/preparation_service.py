@@ -134,6 +134,8 @@ def prepare_checkout_with_catalog(
         minimum_order_minor=charges.minimum_order_minor,
         meets_minimum=charges.meets_minimum,
         delivery_available=charges.delivery_available,
+        delivery_problem=charges.delivery_problem,
+        delivery_distance_m=charges.delivery_distance_m,
         lines=priced,
         cart_revision=payload.cart_revision,
         is_demo_pricing=False,

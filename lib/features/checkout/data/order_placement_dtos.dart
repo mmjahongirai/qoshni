@@ -1,3 +1,5 @@
+import 'package:qoshni/features/checkout/domain/qoshni_delivery_target.dart';
+
 class PlaceOrderLineRequestDto {
   const PlaceOrderLineRequestDto({
     required this.businessStableId,
@@ -24,7 +26,7 @@ class PlaceOrderRequestDto {
     this.serverQuoteId,
     this.serverQuoteRevision,
     this.clientSubmittedTotalMinor,
-    this.branchId,
+    this.target = const QoshniDeliveryTarget(),
   });
 
   final String fulfillmentType;
@@ -34,8 +36,7 @@ class PlaceOrderRequestDto {
   final List<PlaceOrderLineRequestDto> lines;
   final int? clientSubmittedTotalMinor;
 
-  /// The branch the buyer chose; the server needs it when there are several.
-  final String? branchId;
+  final QoshniDeliveryTarget target;
 
   Map<String, dynamic> toJson() => {
         'fulfillment_type': fulfillmentType,
@@ -46,6 +47,6 @@ class PlaceOrderRequestDto {
         'lines': lines.map((l) => l.toJson()).toList(),
         if (clientSubmittedTotalMinor != null)
           'client_submitted_total_minor': clientSubmittedTotalMinor,
-        if (branchId != null) 'branch_id': branchId,
+        ...target.toJson(),
       };
 }

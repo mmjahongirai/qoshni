@@ -9,6 +9,7 @@ import 'package:qoshni/core/localization/generated/app_localizations_uz.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_branch_controller.dart';
 import 'package:qoshni/features/checkout/data/checkout_quote_dtos.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_branch_availability.dart';
+import 'package:qoshni/features/checkout/domain/qoshni_delivery_target.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_server_checkout_quote.dart';
 import 'package:qoshni/features/home/presentation/widgets/checkout_branch_section.dart';
 
@@ -141,9 +142,10 @@ void main() {
           fulfillmentType: 'pickup',
           checkoutCorrelationId: 'c',
           lines: const [],
-          branchId: branchId,
+          target: QoshniDeliveryTarget(branchId: branchId, savedPlaceId: 'home'),
         ).toJson();
     expect(body('b')['branch_id'], 'b');
+    expect(body('b')['saved_place_id'], 'home');
     expect(body(null).containsKey('branch_id'), isFalse);
   });
 

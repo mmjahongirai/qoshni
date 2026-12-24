@@ -5,6 +5,7 @@ import 'package:qoshni/features/checkout/data/checkout_quote_dtos.dart';
 import 'package:qoshni/features/checkout/data/demo_catalog_backend_ids.dart';
 import 'package:qoshni/features/checkout/data/order_placement_dtos.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_fulfillment_type.dart';
+import 'package:qoshni/features/checkout/domain/qoshni_delivery_target.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_price_quote.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_server_price.dart';
 
@@ -25,6 +26,7 @@ class CheckoutPriceApi {
   Future<QoshniServerPrice?> fetch(
     List<QoshniPriceLineSnapshot> lines,
     QoshniCheckoutFulfillmentType fulfillment,
+    QoshniDeliveryTarget target,
   ) async {
     if (!_appConfig.apiConfigured || _appConfig.apiBaseUrl.isEmpty) {
       return null;
@@ -38,6 +40,7 @@ class CheckoutPriceApi {
         '/api/v1/checkout/prepare',
         data: CheckoutQuoteIssueRequestDto(
           fulfillmentType: fulfillment.wireValue,
+          target: target,
           lines: [
             for (final line in lines)
               PlaceOrderLineRequestDto(

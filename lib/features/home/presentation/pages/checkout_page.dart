@@ -8,6 +8,8 @@ import 'package:qoshni/features/checkout/application/qoshni_checkout_controller.
 import 'package:qoshni/features/checkout/application/qoshni_checkout_price_controller.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_quote_service.dart';
 import 'package:qoshni/features/checkout/application/qoshni_order_placement_service.dart';
+import 'package:qoshni/features/checkout/domain/qoshni_delivery_target.dart';
+import 'package:qoshni/features/location/application/qoshni_saved_places_controller.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_order_placement_result.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_fulfillment_type.dart';
 import 'package:qoshni/features/home/presentation/data/mock_business_id.dart';
@@ -23,6 +25,7 @@ import 'package:qoshni/core/widgets/app_surface_card.dart';
 import 'package:qoshni/core/widgets/category_icon_badge.dart';
 import 'package:qoshni/core/widgets/demo_content_badge.dart';
 import 'package:qoshni/features/home/presentation/widgets/cart_demo_total_footer.dart';
+import 'package:qoshni/features/home/presentation/widgets/checkout_address_section.dart';
 import 'package:qoshni/features/home/presentation/widgets/checkout_branch_section.dart';
 import 'package:qoshni/features/home/presentation/widgets/checkout_price_summary.dart';
 import 'package:qoshni/routing/route_paths.dart';
@@ -42,7 +45,51 @@ class _CheckoutPageState extends State<CheckoutPage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _prepareCheckout());
+    _places.addListener(_onTargetChanged);
+    getIt<QoshniCheckoutBranchController>().addListener(_onTargetChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _prepareCheckout();
+      _places.refresh();
+    });
+  }
+
+  @override
+  void dispose() {
+    _places.removeListener(_onTargetChanged);
+    getIt<QoshniCheckoutBranchController>().removeListener(_onTargetChanged);
+    super.dispose();
+  }
+
+  QoshniSavedPlacesController get _places => getIt<QoshniSavedPlacesController>();
+
+  /// The chosen branch, and the chosen address unless the buyer comes.
+  QoshniDeliveryTarget get _target => QoshniDeliveryTarget(
+        savedPlaceId: getIt<QoshniCheckoutController>().fulfillment.needsAddress &&
+                _places.canUseRemote
+            ? _places.selected?.id
+            : null,
+        branchId: getIt<QoshniCheckoutBranchController>().selected?.branchId,
+      );
+
+  Object? _pricedFor;
+
+  Object get _targetKey => (
+        _target.savedPlaceId,
+        _target.branchId,
+        _target.savedPlaceId == null ? null : _places.selected?.coordinates,
+      );
+
+  /// The delivery fee depends on the address and the branch.
+  void _onTargetChanged() {
+    final checkout = getIt<QoshniCheckoutController>();
+    final session = checkout.session;
+    if (!mounted ||
+        session == null ||
+        !checkout.fulfillment.needsAddress ||
+        _pricedFor == _targetKey) {
+      return;
+    }
+    _loadServerPrice(session);
   }
 
   void _prepareCheckout() {
@@ -63,8 +110,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
   }
 
   void _loadServerPrice(QoshniCheckoutSession session) {
+    _pricedFor = _targetKey;
     getIt<QoshniCheckoutPriceController>()
-        .load(session.quote?.lines ?? const [], session.fulfillmentType);
+        .load(session.quote?.lines ?? const [], session.fulfillmentType, _target);
   }
 
   @override
@@ -87,6 +135,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
             checkoutController,
             branchController,
             priceController,
+            _places,
           ]),
           builder: (context, _) {
             return ResponsiveLayout(
@@ -143,12 +192,15 @@ class _CheckoutPageState extends State<CheckoutPage> {
       return;
     }
     final branchController = getIt<QoshniCheckoutBranchController>();
+    // One target for the quote and the order, whatever is tapped meanwhile.
+    final target = _target;
     setState(() => _serverPlacementBusy = true);
     final quoteService = getIt<QoshniCheckoutQuoteService>();
     final issueResult = await quoteService.tryIssueServerQuote(
       checkoutController: checkoutController,
       session: session,
       demoPricedSnapshot: quote,
+      target: target,
     );
     if (!context.mounted) {
       return;
@@ -165,14 +217,14 @@ class _CheckoutPageState extends State<CheckoutPage> {
           l10n.checkoutServerOrderCatalogUnavailable,
         QoshniServerQuoteIssueOutcome.belowMinimumOrder =>
           l10n.checkoutBelowMinimumShort,
-        QoshniServerQuoteIssueOutcome.deliveryUnavailable =>
-          l10n.checkoutDeliveryUnavailable,
+        QoshniServerQuoteIssueOutcome.deliveryProblem =>
+          checkoutDeliveryProblemLabel(l10n, issueResult.deliveryProblem!),
         _ => l10n.checkoutPricingErrorBody,
       };
       if (issueResult.outcome ==
               QoshniServerQuoteIssueOutcome.belowMinimumOrder ||
           issueResult.outcome ==
-              QoshniServerQuoteIssueOutcome.deliveryUnavailable) {
+              QoshniServerQuoteIssueOutcome.deliveryProblem) {
         _loadServerPrice(session);
       }
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
@@ -198,7 +250,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
       pricedCartSnapshot: quote,
       serverQuote: serverQuote,
       idempotencyKey: idempotencyKey,
-      branchId: branchController.selected?.branchId,
+      target: target,
     );
     if (!context.mounted) {
       return;
@@ -243,6 +295,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
         l10n.checkoutBelowMinimumShort,
       QoshniOrderPlacementOutcome.deliveryUnavailable =>
         l10n.checkoutDeliveryUnavailable,
+      QoshniOrderPlacementOutcome.addressRequired =>
+        l10n.checkoutAddressRequired,
+      QoshniOrderPlacementOutcome.outOfDeliveryArea =>
+        l10n.checkoutOutOfDeliveryArea,
+      QoshniOrderPlacementOutcome.tooManyOpenOrders =>
+        l10n.checkoutTooManyOpenOrders,
       QoshniOrderPlacementOutcome.staleQuote => l10n.checkoutPriceChanged,
       _ => l10n.checkoutPricingErrorBody,
     };
@@ -402,6 +460,10 @@ class _CheckoutBody extends StatelessWidget {
                     onPrepare();
                   },
                 ),
+                if (checkoutController.fulfillment.needsAddress)
+                  CheckoutAddressSection(
+                    controller: getIt<QoshniSavedPlacesController>(),
+                  ),
                 CheckoutBranchSection(controller: branchController),
                 if (session != null &&
                     session.correlationReference.isNotEmpty) ...[
@@ -485,6 +547,11 @@ class _CheckoutBody extends StatelessWidget {
                           ),
                         ),
                         CheckoutPriceSummary(controller: priceController),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          l10n.checkoutPaymentCash,
+                          style: textTheme.bodySmall,
+                        ),
                         if (checkoutBranchBlocker(l10n, branchController)
                             case final blocker?) ...[
                           const SizedBox(height: AppSpacing.xs),

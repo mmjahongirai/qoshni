@@ -1,4 +1,5 @@
 import 'package:qoshni/features/checkout/data/order_placement_dtos.dart';
+import 'package:qoshni/features/checkout/domain/qoshni_delivery_target.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_server_checkout_quote.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_server_price.dart';
 
@@ -7,16 +8,19 @@ class CheckoutQuoteIssueRequestDto {
     required this.fulfillmentType,
     required this.lines,
     this.cartRevision,
+    this.target = const QoshniDeliveryTarget(),
   });
 
   final String fulfillmentType;
   final List<PlaceOrderLineRequestDto> lines;
   final int? cartRevision;
+  final QoshniDeliveryTarget target;
 
   Map<String, dynamic> toJson() => {
         'fulfillment_type': fulfillmentType,
         'lines': lines.map((l) => l.toJson()).toList(),
         if (cartRevision != null) 'cart_revision': cartRevision,
+        ...target.toJson(),
       };
 }
 
@@ -65,7 +69,7 @@ PlaceOrderRequestDto placeOrderRequestFromServerQuote({
   required String checkoutCorrelationId,
   required List<PlaceOrderLineRequestDto> lines,
   int? clientSubmittedTotalMinor,
-  String? branchId,
+  QoshniDeliveryTarget target = const QoshniDeliveryTarget(),
 }) {
   return PlaceOrderRequestDto(
     fulfillmentType: fulfillmentType,
@@ -74,6 +78,6 @@ PlaceOrderRequestDto placeOrderRequestFromServerQuote({
     serverQuoteRevision: serverQuote.pricingRevision,
     lines: lines,
     clientSubmittedTotalMinor: clientSubmittedTotalMinor,
-    branchId: branchId,
+    target: target,
   );
 }

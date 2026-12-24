@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -11,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models.saved_places import UserSavedPlace
 from app.domain.saved_places import (
+    ADDRESS_PART_LENGTHS,
     MAX_LATITUDE,
     MAX_LONGITUDE,
     MIN_LATITUDE,
@@ -90,6 +92,7 @@ def create_saved_place(
     latitude: float,
     longitude: float,
     address_description: str | None = None,
+    address_parts: Mapping[str, str | None] | None = None,
 ) -> UserSavedPlace | SavedPlaceServiceError:
     label_error = _validate_label(label)
     if label_error is not None:
@@ -107,6 +110,7 @@ def create_saved_place(
         latitude=latitude,
         longitude=longitude,
         address_description=address_description.strip() if address_description else None,
+        **(address_parts or {}),
     )
     session.add(row)
     session.flush()
@@ -132,6 +136,29 @@ def get_saved_place_for_user(
     return row
 
 
+def find_saved_place(
+    session: Session, user_id: uuid.UUID, place_id: uuid.UUID | None
+) -> UserSavedPlace | None:
+    """The user's own place, or None when nothing was chosen or it is gone."""
+    if place_id is None:
+        return None
+    found = get_saved_place_for_user(session, user_id, place_id)
+    return None if isinstance(found, SavedPlaceServiceError) else found
+
+
+def address_snapshot(place: UserSavedPlace) -> dict[str, str | float | None]:
+    """What an order keeps, so later changes to the place do not move the order.
+
+    The label ("Home") is the buyer's own note and is left out.
+    """
+    return {
+        "latitude": place.latitude,
+        "longitude": place.longitude,
+        "description": place.address_description,
+        **{part: getattr(place, part) for part in ADDRESS_PART_LENGTHS},
+    }
+
+
 def update_saved_place(
     session: Session,
     user_id: uuid.UUID,
@@ -142,6 +169,7 @@ def update_saved_place(
     longitude: float | None = None,
     address_description: str | None = None,
     clear_address_description: bool = False,
+    address_parts: Mapping[str, str | None] | None = None,
 ) -> UserSavedPlace | SavedPlaceServiceError:
     current = get_saved_place_for_user(session, user_id, place_id)
     if isinstance(current, SavedPlaceServiceError):
@@ -169,6 +197,9 @@ def update_saved_place(
             return address_error
         trimmed = address_description.strip()
         current.address_description = trimmed or None
+
+    for part, value in (address_parts or {}).items():
+        setattr(current, part, value)
 
     session.flush()
     return current

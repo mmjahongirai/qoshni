@@ -3,6 +3,7 @@ enum OrderFulfillment {
   notStarted('not_started'),
   inProgress('in_progress'),
   ready('ready'),
+  outForDelivery('out_for_delivery'),
   fulfilled('fulfilled'),
   unknown('unknown');
 
@@ -23,5 +24,8 @@ enum OrderFulfillment {
   bool get canMarkReady => this == notStarted || this == inProgress;
 
   /// The shop has not yet handed the order over.
-  bool get canHandOver => canMarkReady || this == ready;
+  bool get canHandOver => canSendOut || this == outForDelivery;
+
+  /// The shop has not yet sent the order to the buyer.
+  bool get canSendOut => canMarkReady || this == ready;
 }

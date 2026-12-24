@@ -1,11 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_fulfillment_type.dart';
+import 'package:qoshni/features/checkout/domain/qoshni_delivery_target.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_price_quote.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_server_price.dart';
 
 typedef QoshniServerPriceFetch = Future<QoshniServerPrice?> Function(
   List<QoshniPriceLineSnapshot> lines,
   QoshniCheckoutFulfillmentType fulfillment,
+  QoshniDeliveryTarget target,
 );
 
 /// The server's price for the cart being checked out.
@@ -33,8 +35,9 @@ class QoshniCheckoutPriceController extends ChangeNotifier {
 
   Future<void> load(
     List<QoshniPriceLineSnapshot> lines,
-    QoshniCheckoutFulfillmentType fulfillment,
-  ) async {
+    QoshniCheckoutFulfillmentType fulfillment, [
+    QoshniDeliveryTarget target = const QoshniDeliveryTarget(),
+  ]) async {
     final request = ++_request;
     // An older price may belong to a different cart.
     _price = null;
@@ -44,7 +47,7 @@ class QoshniCheckoutPriceController extends ChangeNotifier {
     if (lines.isEmpty) {
       return;
     }
-    final result = await fetch(lines, fulfillment);
+    final result = await fetch(lines, fulfillment, target);
     if (request != _request) {
       return;
     }

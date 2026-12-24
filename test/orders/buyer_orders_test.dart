@@ -227,6 +227,32 @@ void main() {
       expect(find.text('Cancel order'), findsNothing);
     });
 
+    testWidgets('a delivery is never called ready for pickup', (tester) async {
+      Map<String, dynamic> delivery(String id, String step) => {
+            ..._json(id: id, status: 'accepted', fulfillment: step),
+            'fulfillment_type': 'delivery',
+            'delivery_address': {
+              'latitude': 41.3,
+              'longitude': 69.2,
+              'street': 'Navoiy',
+              'house': '12',
+            },
+          };
+      final controller = BuyerOrderController(
+        repository: _Repo([
+          BuyerOrder.fromJson(delivery('a1', 'ready')),
+          BuyerOrder.fromJson(delivery('b2', 'out_for_delivery')),
+        ]),
+        accessToken: () => 'tok',
+      );
+      await tester.pumpWidget(_host(controller));
+      await tester.pumpAndSettle();
+      expect(find.text('Ready — it will leave soon'), findsOneWidget);
+      expect(find.text('On its way'), findsOneWidget);
+      expect(find.text('Ready — you can pick it up'), findsNothing);
+      expect(find.textContaining('Navoiy 12'), findsNWidgets(2));
+    });
+
     testWidgets('cancel asks first, then shows cancelled', (tester) async {
       final repo = _Repo([BuyerOrder.fromJson(_json())]);
       final controller = BuyerOrderController(repository: repo, accessToken: () => 'tok');

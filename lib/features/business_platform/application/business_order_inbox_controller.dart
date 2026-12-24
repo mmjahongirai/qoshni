@@ -86,6 +86,19 @@ class BusinessOrderInboxController extends ChangeNotifier {
   Future<bool> markReady(String orderId) =>
       _setFulfillment(orderId, OrderFulfillment.ready);
 
+  /// Tell the buyer the order is on its way.
+  Future<bool> markOutForDelivery(String orderId) =>
+      _setFulfillment(orderId, OrderFulfillment.outForDelivery);
+
+  Future<bool> collectCash(String orderId) => _act(
+        orderId,
+        (token, applicationId) => repository.collectCash(
+          accessToken: token,
+          applicationId: applicationId,
+          orderId: orderId,
+        ),
+      );
+
   /// Record that the buyer received the order.
   Future<bool> markHandedOver(String orderId) =>
       _setFulfillment(orderId, OrderFulfillment.fulfilled);
@@ -117,15 +130,7 @@ class BusinessOrderInboxController extends ChangeNotifier {
       orders = [
         for (final order in orders)
           if (order.orderId == orderId)
-            BusinessOrder(
-              orderId: order.orderId,
-              status: updated.status,
-              fulfillment: updated.fulfillment,
-              totalMinor: updated.totalMinor,
-              currencyCode: updated.currencyCode,
-              createdAt: order.createdAt,
-              lines: updated.lines.isEmpty ? order.lines : updated.lines,
-            )
+            order.afterUpdate(updated)
           else
             order,
       ];
