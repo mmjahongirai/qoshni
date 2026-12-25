@@ -4383,6 +4383,66 @@ abstract class AppLocalizations {
   /// **'Preview team members, roles, and branch access for this session only.'**
   String get businessCenterStaffBody;
 
+  /// No description provided for @staffCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your sign-in'**
+  String get staffCodeTitle;
+
+  /// No description provided for @staffCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code from your authenticator app.'**
+  String get staffCodeHint;
+
+  /// No description provided for @staffCodeConnectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The staff page needs Google Authenticator or a similar app on your phone. Install it, then connect it.'**
+  String get staffCodeConnectHint;
+
+  /// No description provided for @staffCodeKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type this key into the app and show it to nobody. It is visible only now. Then enter the code the app shows.'**
+  String get staffCodeKeyHint;
+
+  /// No description provided for @staffCodeCopyKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the key'**
+  String get staffCodeCopyKey;
+
+  /// No description provided for @staffCodeField.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get staffCodeField;
+
+  /// No description provided for @staffConfirmCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get staffConfirmCode;
+
+  /// No description provided for @staffCodeConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect the app'**
+  String get staffCodeConnect;
+
+  /// No description provided for @staffCodeWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is wrong or out of date. Enter the new code from the app.'**
+  String get staffCodeWrong;
+
+  /// No description provided for @staffCodeLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong codes. Try again in 15 minutes.'**
+  String get staffCodeLocked;
+
   /// No description provided for @staffListTitle.
   ///
   /// In en, this message translates to:

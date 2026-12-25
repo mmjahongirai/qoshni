@@ -2454,6 +2454,41 @@ class AppLocalizationsUz extends AppLocalizations {
       'Jamoa, rollar va filial kirishini faqat shu sessiyada ko‘rib chiqing.';
 
   @override
+  String get staffCodeTitle => 'Kirishni tasdiqlang';
+
+  @override
+  String get staffCodeHint =>
+      'Authenticator ilovasidagi 6 xonali kodni kiriting.';
+
+  @override
+  String get staffCodeConnectHint =>
+      'Xodimlar sahifasi uchun telefoningizga Google Authenticator yoki shunga o‘xshash ilova o‘rnating, keyin uni ulang.';
+
+  @override
+  String get staffCodeKeyHint =>
+      'Bu kalitni ilovaga kiriting va hech kimga ko‘rsatmang. U faqat hozir ko‘rinadi. Keyin ilovada chiqqan kodni yozing.';
+
+  @override
+  String get staffCodeCopyKey => 'Kalitni nusxalash';
+
+  @override
+  String get staffCodeField => '6 xonali kod';
+
+  @override
+  String get staffConfirmCode => 'Tasdiqlash';
+
+  @override
+  String get staffCodeConnect => 'Ilovani ulash';
+
+  @override
+  String get staffCodeWrong =>
+      'Kod noto‘g‘ri yoki eskirgan. Ilovadagi yangi kodni kiriting.';
+
+  @override
+  String get staffCodeLocked =>
+      'Juda ko‘p xato kod. 15 daqiqadan keyin urinib ko‘ring.';
+
+  @override
   String get staffListTitle => 'Xodimlar va rollar';
 
   @override

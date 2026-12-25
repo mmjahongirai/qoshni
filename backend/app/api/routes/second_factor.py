@@ -64,8 +64,7 @@ def post_setup(
 
 @router.post(
     "/verify",
-    status_code=204,
-    response_model=None,
+    response_model=SecondFactorStatusResponse,
     responses={**_CONFLICT, 400: {"model": TrustErrorResponse}, 429: {"model": TrustErrorResponse}},
 )
 def post_verify(
@@ -73,7 +72,7 @@ def post_verify(
     staff: AuthenticatedPrincipal = Depends(require_any_role),
     session: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
-) -> Response:
+) -> SecondFactorStatusResponse | JSONResponse:
     error = second_factor.verify(
         session,
         settings,
@@ -83,4 +82,8 @@ def post_verify(
         now=utc_now(),
     )
     session.commit()
-    return Response(status_code=204) if error is None else _refusal(error)
+    if error is not None:
+        return _refusal(error)
+    return SecondFactorStatusResponse(
+        required=settings.staff_second_factor_required, connected=True, verified=True
+    )

@@ -164,6 +164,9 @@ class StaffOrder {
 }
 
 /// Staff calls. The server checks the role on each one.
+/// Where this sign-in stands with the authenticator app.
+typedef SecondFactorStatus = ({bool required, bool connected, bool verified});
+
 class StaffApi {
   StaffApi(this._api);
 
@@ -181,6 +184,30 @@ class StaffApi {
               if (roles.contains(role.wireValue)) role,
           };
         },
+      );
+
+  Future<SecondFactorStatus> secondFactor() => _api.send(
+        'GET',
+        'me/second-factor',
+        (data) => (
+          required: data['required'] as bool,
+          connected: data['connected'] as bool,
+          verified: data['verified'] as bool,
+        ),
+      );
+
+  /// The key to type into the authenticator app.
+  Future<String> setUpSecondFactor() => _api.send(
+        'POST',
+        'me/second-factor/setup',
+        (data) => data['key'] as String,
+      );
+
+  Future<void> verifySecondFactor(String code) => _api.send<void>(
+        'POST',
+        'me/second-factor/verify',
+        (_) {},
+        body: {'code': code},
       );
 
   Future<List<KycApplication>> applications() => _api.send(

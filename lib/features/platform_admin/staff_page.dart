@@ -8,6 +8,7 @@ import 'package:qoshni/di/injection.dart';
 import 'package:qoshni/features/platform_admin/staff_api.dart';
 import 'package:qoshni/features/platform_admin/staff_list.dart';
 import 'package:qoshni/features/platform_admin/staff_search.dart';
+import 'package:qoshni/features/platform_admin/staff_second_factor.dart';
 import 'package:qoshni/features/reviews/presentation/review_dialogs.dart';
 import 'package:qoshni/features/support/support_ticket.dart';
 
@@ -27,20 +28,40 @@ class StaffPage extends StatefulWidget {
 
 class _StaffPageState extends State<StaffPage> {
   late final StaffApi _api = widget.api ?? getIt<StaffApi>();
-  late Future<Set<StaffRole>> _roles = _api.myRoles();
+  late Future<(Set<StaffRole>, SecondFactorStatus?)> _access = _load();
+
+  Future<(Set<StaffRole>, SecondFactorStatus?)> _load() async {
+    final roles = await _api.myRoles();
+    return (roles, roles.isEmpty ? null : await _api.secondFactor());
+  }
+
+  void _reload() => setState(() {
+        _access = _load();
+      });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return FutureBuilder(
-      future: _roles,
+      future: _access,
       builder: (context, answer) {
         if (answer.connectionState != ConnectionState.done) {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
           );
         }
-        final roles = answer.data ?? const <StaffRole>{};
+        final (roles, factor) =
+            answer.data ?? (const <StaffRole>{}, null);
+        if (factor != null && factor.required && !factor.verified) {
+          return Scaffold(
+            appBar: AppBar(title: Text(l10n.staffTitle)),
+            body: StaffSecondFactor(
+              api: _api,
+              connected: factor.connected,
+              onVerified: _reload,
+            ),
+          );
+        }
         final signedOut = answer.error is ApiFailure &&
             (answer.error! as ApiFailure).statusCode == 401;
         final tabs = [
@@ -71,7 +92,7 @@ class _StaffPageState extends State<StaffPage> {
                     textAlign: TextAlign.center,
                   ),
                   TextButton(
-                    onPressed: () => setState(() => _roles = _api.myRoles()),
+                    onPressed: _reload,
                     child: Text(l10n.reviewsRetry),
                   ),
                 ],

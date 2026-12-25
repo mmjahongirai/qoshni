@@ -50,7 +50,7 @@ def _verify(client: TestClient, who: dict, code: str):
 
 def _connect(client: TestClient, who: dict) -> str:
     key = client.post(f"{_BASE}/setup", headers=who).json()["key"]
-    assert _verify(client, who, _code(key)).status_code == 204
+    assert _verify(client, who, _code(key)).status_code == 200
     return key
 
 
@@ -78,7 +78,7 @@ def test_staff_doors_open_only_after_the_code(client: TestClient, staff) -> None
     assert key != old_key
     assert client.get(_QUEUE, headers=staff).status_code == 403
     code = _code(key)
-    assert _verify(client, staff, code).status_code == 204
+    assert _verify(client, staff, code).status_code == 200
     assert client.get(_QUEUE, headers=staff).status_code == 200
 
     # Connected once: nobody can swap the app, and a seen code is spent.
@@ -93,7 +93,7 @@ def test_each_sign_in_confirms_for_itself_and_it_wears_off(
     other = _sign_in(client, _WORKER)
     assert client.get(_QUEUE, headers=other).status_code == 403
     assert client.get(_BASE, headers=other).json()["connected"] is True
-    assert _verify(client, other, _code(key, 1)).status_code == 204
+    assert _verify(client, other, _code(key, 1)).status_code == 200
     assert client.get(_QUEUE, headers=other).status_code == 200
 
     with Session(engine) as session:

@@ -10,7 +10,11 @@ const _order = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 
 Map<String, Object> _roles(List<String> roles) => {
       'GET me/platform-roles': {'roles': roles},
+      'GET me/second-factor': _factor(verified: true),
     };
+
+Map<String, dynamic> _factor({bool connected = true, bool verified = false}) =>
+    {'required': true, 'connected': connected, 'verified': verified};
 
 Map<String, dynamic> _application(String status) => {
       'application_id': 'app-1',
@@ -64,6 +68,52 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await _open(tester, {'GET me/platform-roles': 503});
     expect(find.text('Could not load.'), findsOneWidget);
+  });
+
+  testWidgets('connects an authenticator app before anything opens', (tester) async {
+    final answers = <String, Object>{
+      ..._roles(['support']),
+      'GET me/second-factor': _factor(connected: false),
+      'POST me/second-factor/setup': {'key': 'ABCDEFGH', 'otpauth_uri': 'x'},
+      'POST me/second-factor/verify': 400,
+      'GET internal/support/tickets': {'tickets': <Object>[]},
+    };
+    final api = await _open(tester, answers);
+    expect(find.byType(Tab), findsNothing);
+    expect(find.byType(TextField), findsNothing);
+    await _tap(tester, 'Connect the app');
+    expect(find.text('ABCD EFGH'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '12345');
+    await tester.pump();
+    await _tap(tester, 'Confirm');
+    expect(api.writes, hasLength(1));
+    await tester.enterText(find.byType(TextField), '123456');
+    await tester.pump();
+    await _tap(tester, 'Confirm');
+    expect(find.textContaining('wrong or out of date'), findsOneWidget);
+
+    answers['POST me/second-factor/verify'] = <String, dynamic>{};
+    answers['GET me/second-factor'] = _factor(verified: true);
+    await tester.enterText(find.byType(TextField), '654321');
+    await tester.pump();
+    await _tap(tester, 'Confirm');
+    expect(api.writes.last.$1, 'me/second-factor/verify');
+    expect(api.writes.last.$2, {'code': '654321'});
+    expect(find.byType(Tab), findsNWidgets(2));
+  });
+
+  testWidgets('a connected app only asks for the code', (tester) async {
+    await _open(tester, {
+      ..._roles(['moderator']),
+      'GET me/second-factor': _factor(),
+      'POST me/second-factor/verify': 429,
+    });
+    expect(find.text('Connect the app'), findsNothing);
+    await tester.enterText(find.byType(TextField), '123456');
+    await tester.pump();
+    await _tap(tester, 'Confirm');
+    expect(find.textContaining('15 minutes'), findsOneWidget);
   });
 
   testWidgets('a reviewer decides after confirming', (tester) async {
