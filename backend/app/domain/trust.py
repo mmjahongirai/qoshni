@@ -31,6 +31,19 @@ class ReportReason(StrEnum):
     OTHER = "other"
 
 
+class AdminReason(StrEnum):
+    """Why a staff member acted: a report reason, or someone asked for help."""
+
+    SPAM = "spam"
+    ABUSE = "abuse"
+    FALSE_INFORMATION = "false_information"
+    PROHIBITED_GOODS = "prohibited_goods"
+    FRAUD = "fraud"
+    PERSONAL_DATA = "personal_data"
+    OTHER = "other"
+    SUPPORT_REQUEST = "support_request"
+
+
 class ReportStatus(StrEnum):
     OPEN = "open"
     RESOLVED = "resolved"
@@ -42,3 +55,5 @@ class AdminAction(StrEnum):
     REVIEW_RESTORED = "review_restored"
     REPORT_RESOLVED = "report_resolved"
     REPORT_DISMISSED = "report_dismissed"
+    TICKET_ANSWERED = "ticket_answered"
+    USER_LOOKED_UP = "user_looked_up"

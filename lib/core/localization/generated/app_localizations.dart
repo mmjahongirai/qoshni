@@ -13592,6 +13592,456 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reviews appear here once your verified business is connected.'**
   String get businessReviewsUnavailable;
+
+  /// No description provided for @helpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get helpTitle;
+
+  /// No description provided for @helpProfileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Common questions and support'**
+  String get helpProfileSubtitle;
+
+  /// No description provided for @helpCancelQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I cancel an order?'**
+  String get helpCancelQuestion;
+
+  /// No description provided for @helpCancelAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open “My orders” and press “Cancel order”. This works until the store accepts it. After that, write to us.'**
+  String get helpCancelAnswer;
+
+  /// No description provided for @helpPayQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I pay?'**
+  String get helpPayQuestion;
+
+  /// No description provided for @helpPayAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'In cash, when you get the order. If the store takes online payment, a button appears on the accepted order.'**
+  String get helpPayAnswer;
+
+  /// No description provided for @helpDeliveryQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How much is delivery?'**
+  String get helpDeliveryQuestion;
+
+  /// No description provided for @helpDeliveryAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Each store sets its own price. You see it before you order.'**
+  String get helpDeliveryAnswer;
+
+  /// No description provided for @helpExpiredQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What if the store does not answer?'**
+  String get helpExpiredQuestion;
+
+  /// No description provided for @helpExpiredAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'The order closes by itself after a while and you pay nothing.'**
+  String get helpExpiredAnswer;
+
+  /// No description provided for @supportAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Write to support'**
+  String get supportAsk;
+
+  /// No description provided for @supportCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get supportCategoryLabel;
+
+  /// No description provided for @supportCategoryOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get supportCategoryOrder;
+
+  /// No description provided for @supportCategoryPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get supportCategoryPayment;
+
+  /// No description provided for @supportCategoryDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get supportCategoryDelivery;
+
+  /// No description provided for @supportCategoryBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'My business'**
+  String get supportCategoryBusiness;
+
+  /// No description provided for @supportCategoryAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get supportCategoryAccount;
+
+  /// No description provided for @supportCategoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get supportCategoryOther;
+
+  /// No description provided for @supportTextLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened?'**
+  String get supportTextLabel;
+
+  /// No description provided for @supportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. The answer will appear in Help.'**
+  String get supportSent;
+
+  /// No description provided for @supportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send it. Try again.'**
+  String get supportFailed;
+
+  /// No description provided for @supportTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many questions today. Try again tomorrow.'**
+  String get supportTooMany;
+
+  /// No description provided for @supportSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to write to support.'**
+  String get supportSignIn;
+
+  /// No description provided for @supportLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your questions.'**
+  String get supportLoadFailed;
+
+  /// No description provided for @supportMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My questions'**
+  String get supportMine;
+
+  /// No description provided for @supportWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for an answer'**
+  String get supportWaiting;
+
+  /// No description provided for @supportAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer: {text}'**
+  String supportAnswer(String text);
+
+  /// No description provided for @myOrdersProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get myOrdersProblem;
+
+  /// No description provided for @accountNotificationSupportAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Support answered you'**
+  String get accountNotificationSupportAnswered;
+
+  /// No description provided for @accountNotificationSupportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Read it in Profile → Help'**
+  String get accountNotificationSupportBody;
+
+  /// No description provided for @staffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get staffTitle;
+
+  /// No description provided for @staffTabApplications.
+  ///
+  /// In en, this message translates to:
+  /// **'Applications'**
+  String get staffTabApplications;
+
+  /// No description provided for @staffTabReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get staffTabReports;
+
+  /// No description provided for @staffTabAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Action log'**
+  String get staffTabAudit;
+
+  /// No description provided for @staffTabTickets.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions'**
+  String get staffTabTickets;
+
+  /// No description provided for @staffTabSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get staffTabSearch;
+
+  /// No description provided for @staffNoRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has no staff role.'**
+  String get staffNoRole;
+
+  /// No description provided for @staffSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in first.'**
+  String get staffSignIn;
+
+  /// No description provided for @staffLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load.'**
+  String get staffLoadFailed;
+
+  /// No description provided for @staffActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'It did not work. The list shows how things are now.'**
+  String get staffActionFailed;
+
+  /// No description provided for @staffEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here.'**
+  String get staffEmpty;
+
+  /// No description provided for @staffFirstRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {count} rows are shown.'**
+  String staffFirstRows(int count);
+
+  /// No description provided for @staffNothingFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found.'**
+  String get staffNothingFound;
+
+  /// No description provided for @staffConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get staffConfirm;
+
+  /// No description provided for @staffLegalName.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal name'**
+  String get staffLegalName;
+
+  /// No description provided for @staffRegistrationId.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration number'**
+  String get staffRegistrationId;
+
+  /// No description provided for @staffTaxId.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax number'**
+  String get staffTaxId;
+
+  /// No description provided for @staffEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get staffEmail;
+
+  /// No description provided for @staffStatusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get staffStatusDraft;
+
+  /// No description provided for @staffStatusSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get staffStatusSubmitted;
+
+  /// No description provided for @staffStatusUnderReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Under review'**
+  String get staffStatusUnderReview;
+
+  /// No description provided for @staffStatusVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get staffStatusVerified;
+
+  /// No description provided for @staffStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get staffStatusRejected;
+
+  /// No description provided for @staffStatusSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get staffStatusSuspended;
+
+  /// No description provided for @staffBeginReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the check'**
+  String get staffBeginReview;
+
+  /// No description provided for @staffVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get staffVerify;
+
+  /// No description provided for @staffReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get staffReject;
+
+  /// No description provided for @staffSuspend.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspend'**
+  String get staffSuspend;
+
+  /// No description provided for @staffReinstate.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to review'**
+  String get staffReinstate;
+
+  /// No description provided for @staffRejectReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Why reject it?'**
+  String get staffRejectReason;
+
+  /// No description provided for @staffRejectIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Information is incomplete'**
+  String get staffRejectIncomplete;
+
+  /// No description provided for @staffRejectMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration data does not match'**
+  String get staffRejectMismatch;
+
+  /// No description provided for @staffRejectJurisdiction.
+  ///
+  /// In en, this message translates to:
+  /// **'Country is not supported'**
+  String get staffRejectJurisdiction;
+
+  /// No description provided for @staffRejectPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaks the rules'**
+  String get staffRejectPolicy;
+
+  /// No description provided for @staffDecisionReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for the decision'**
+  String get staffDecisionReason;
+
+  /// No description provided for @staffHideReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the review'**
+  String get staffHideReview;
+
+  /// No description provided for @staffReportJustified.
+  ///
+  /// In en, this message translates to:
+  /// **'Report is right'**
+  String get staffReportJustified;
+
+  /// No description provided for @staffReportDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss the report'**
+  String get staffReportDismiss;
+
+  /// No description provided for @staffAnswerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get staffAnswerTitle;
+
+  /// No description provided for @staffAnswerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The person will get a notification.'**
+  String get staffAnswerHint;
+
+  /// No description provided for @staffOrderNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Order: {id}'**
+  String staffOrderNumber(String id);
+
+  /// No description provided for @staffOrderCount.
+  ///
+  /// In en, this message translates to:
+  /// **'orders: {count}'**
+  String staffOrderCount(int count);
+
+  /// No description provided for @staffShowOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Show orders'**
+  String get staffShowOrders;
+
+  /// No description provided for @staffSearchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone, order number or business name'**
+  String get staffSearchLabel;
+
+  /// No description provided for @staffSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the whole phone number, starting with +998. Each phone search is recorded.'**
+  String get staffSearchHint;
 }
 
 class _AppLocalizationsDelegate

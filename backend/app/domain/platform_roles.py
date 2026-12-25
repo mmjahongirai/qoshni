@@ -13,3 +13,5 @@ class PlatformRole(StrEnum):
     BUSINESS_ONBOARDING_REVIEWER = "business_onboarding_reviewer"
     # Reviews and reports; no access to money or to business documents.
     MODERATOR = "moderator"
+    # Answers tickets; reads users and orders, changes neither.
+    SUPPORT = "support"

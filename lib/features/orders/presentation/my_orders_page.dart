@@ -18,6 +18,8 @@ import 'package:qoshni/features/location/presentation/address_text.dart';
 import 'package:qoshni/features/orders/domain/order_fulfillment.dart';
 import 'package:qoshni/features/orders/domain/order_payment.dart';
 import 'package:qoshni/features/reviews/presentation/review_dialogs.dart';
+import 'package:qoshni/features/support/ask_support.dart';
+import 'package:qoshni/features/support/support_ticket.dart';
 import 'package:qoshni/routing/route_paths.dart';
 
 /// "My orders": the buyer's real orders from the server, newest first.
@@ -191,6 +193,11 @@ class _Body extends StatelessWidget {
                   onCancel: () => _confirmCancel(context, order),
                   onPay: (provider) => _pay(context, order, provider),
                   onReview: () => _review(context, order),
+                  onProblem: () => askSupport(
+                    context,
+                    repository: getIt<SupportRepository>(),
+                    orderId: order.orderId,
+                  ),
                 ),
                 const SizedBox(height: 10),
               ],
@@ -296,6 +303,7 @@ class _OrderCard extends StatelessWidget {
     required this.onCancel,
     required this.onPay,
     required this.onReview,
+    required this.onProblem,
   });
 
   final BuyerOrder order;
@@ -303,6 +311,7 @@ class _OrderCard extends StatelessWidget {
   final VoidCallback onCancel;
   final void Function(OnlinePaymentProvider provider) onPay;
   final VoidCallback onReview;
+  final VoidCallback onProblem;
 
   @override
   Widget build(BuildContext context) {
@@ -464,6 +473,11 @@ class _OrderCard extends StatelessWidget {
                         child: Text(l10n.myOrdersCancel),
                       ),
             ],
+          ),
+          TextButton.icon(
+            onPressed: onProblem,
+            icon: const Icon(Icons.support_agent_rounded),
+            label: Text(l10n.myOrdersProblem),
           ),
         ],
       ),

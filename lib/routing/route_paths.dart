@@ -17,6 +17,8 @@ abstract final class RoutePaths {
   static const String demoOrderConfirmation = '/order/demo-confirmation';
   static const String demoOrders = '/orders';
   static const String myOrders = '/my-orders';
+  static const String help = '/help';
+  static const String staff = '/admin';
   static const String demoOrderDetail = '/orders/:referenceId';
   static const String notificationsInbox = '/notifications';
   static const String notificationPreferences = '/notifications/preferences';
@@ -191,6 +193,8 @@ abstract final class RouteNames {
   static const String demoOrderConfirmation = 'demoOrderConfirmation';
   static const String demoOrders = 'demoOrders';
   static const String myOrders = 'myOrders';
+  static const String help = 'help';
+  static const String staff = 'staff';
   static const String demoOrderDetail = 'demoOrderDetail';
   static const String notificationsInbox = 'notificationsInbox';
   static const String notificationPreferences = 'notificationPreferences';

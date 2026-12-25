@@ -7690,4 +7690,245 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get businessReviewsUnavailable =>
       'Отзывы появятся здесь, когда будет подключён ваш проверенный бизнес.';
+
+  @override
+  String get helpTitle => 'Помощь';
+
+  @override
+  String get helpProfileSubtitle => 'Частые вопросы и поддержка';
+
+  @override
+  String get helpCancelQuestion => 'Как отменить заказ?';
+
+  @override
+  String get helpCancelAnswer =>
+      'Откройте «Мои заказы» и нажмите отмену. Это возможно, пока магазин не принял заказ. После этого напишите нам.';
+
+  @override
+  String get helpPayQuestion => 'Как оплатить?';
+
+  @override
+  String get helpPayAnswer =>
+      'Наличными при получении. Если магазин принимает онлайн-оплату, на принятом заказе появится кнопка.';
+
+  @override
+  String get helpDeliveryQuestion => 'Сколько стоит доставка?';
+
+  @override
+  String get helpDeliveryAnswer =>
+      'Каждый магазин назначает свою цену. Вы видите её до оформления заказа.';
+
+  @override
+  String get helpExpiredQuestion => 'Что, если магазин не отвечает?';
+
+  @override
+  String get helpExpiredAnswer =>
+      'Через некоторое время заказ закроется сам, и вы ничего не платите.';
+
+  @override
+  String get supportAsk => 'Написать в поддержку';
+
+  @override
+  String get supportCategoryLabel => 'Тема';
+
+  @override
+  String get supportCategoryOrder => 'Заказ';
+
+  @override
+  String get supportCategoryPayment => 'Оплата';
+
+  @override
+  String get supportCategoryDelivery => 'Доставка';
+
+  @override
+  String get supportCategoryBusiness => 'Мой бизнес';
+
+  @override
+  String get supportCategoryAccount => 'Аккаунт';
+
+  @override
+  String get supportCategoryOther => 'Другое';
+
+  @override
+  String get supportTextLabel => 'Что случилось?';
+
+  @override
+  String get supportSent => 'Отправлено. Ответ появится в разделе «Помощь».';
+
+  @override
+  String get supportFailed => 'Не удалось отправить. Попробуйте ещё раз.';
+
+  @override
+  String get supportTooMany =>
+      'Слишком много обращений за сегодня. Попробуйте завтра.';
+
+  @override
+  String get supportSignIn => 'Войдите, чтобы написать в поддержку.';
+
+  @override
+  String get supportLoadFailed => 'Не удалось загрузить ваши обращения.';
+
+  @override
+  String get supportMine => 'Мои обращения';
+
+  @override
+  String get supportWaiting => 'Ожидает ответа';
+
+  @override
+  String supportAnswer(String text) {
+    return 'Ответ: $text';
+  }
+
+  @override
+  String get myOrdersProblem => 'Сообщить о проблеме';
+
+  @override
+  String get accountNotificationSupportAnswered => 'Поддержка вам ответила';
+
+  @override
+  String get accountNotificationSupportBody =>
+      'Читайте в разделе «Профиль» → «Помощь»';
+
+  @override
+  String get staffTitle => 'Сотрудники';
+
+  @override
+  String get staffTabApplications => 'Заявки';
+
+  @override
+  String get staffTabReports => 'Жалобы';
+
+  @override
+  String get staffTabAudit => 'Журнал действий';
+
+  @override
+  String get staffTabTickets => 'Обращения';
+
+  @override
+  String get staffTabSearch => 'Поиск';
+
+  @override
+  String get staffNoRole => 'У вашего аккаунта нет роли сотрудника.';
+
+  @override
+  String get staffSignIn => 'Сначала войдите.';
+
+  @override
+  String get staffLoadFailed => 'Не удалось загрузить.';
+
+  @override
+  String get staffActionFailed =>
+      'Не получилось. В списке показано текущее состояние.';
+
+  @override
+  String get staffEmpty => 'Здесь пусто.';
+
+  @override
+  String staffFirstRows(int count) {
+    return 'Показаны только $count строк.';
+  }
+
+  @override
+  String get staffNothingFound => 'Ничего не найдено.';
+
+  @override
+  String get staffConfirm => 'Да';
+
+  @override
+  String get staffLegalName => 'Юридическое название';
+
+  @override
+  String get staffRegistrationId => 'Регистрационный номер';
+
+  @override
+  String get staffTaxId => 'ИНН';
+
+  @override
+  String get staffEmail => 'Почта';
+
+  @override
+  String get staffStatusDraft => 'Черновик';
+
+  @override
+  String get staffStatusSubmitted => 'Подана';
+
+  @override
+  String get staffStatusUnderReview => 'На проверке';
+
+  @override
+  String get staffStatusVerified => 'Подтверждён';
+
+  @override
+  String get staffStatusRejected => 'Отклонён';
+
+  @override
+  String get staffStatusSuspended => 'Приостановлен';
+
+  @override
+  String get staffBeginReview => 'Начать проверку';
+
+  @override
+  String get staffVerify => 'Подтвердить';
+
+  @override
+  String get staffReject => 'Отклонить';
+
+  @override
+  String get staffSuspend => 'Приостановить';
+
+  @override
+  String get staffReinstate => 'Вернуть на проверку';
+
+  @override
+  String get staffRejectReason => 'Почему отклонить?';
+
+  @override
+  String get staffRejectIncomplete => 'Неполные данные';
+
+  @override
+  String get staffRejectMismatch => 'Данные регистрации не совпадают';
+
+  @override
+  String get staffRejectJurisdiction => 'Страна не поддерживается';
+
+  @override
+  String get staffRejectPolicy => 'Нарушает правила';
+
+  @override
+  String get staffDecisionReason => 'Причина решения';
+
+  @override
+  String get staffHideReview => 'Скрыть отзыв';
+
+  @override
+  String get staffReportJustified => 'Жалоба верна';
+
+  @override
+  String get staffReportDismiss => 'Отклонить жалобу';
+
+  @override
+  String get staffAnswerTitle => 'Ответ';
+
+  @override
+  String get staffAnswerHint => 'Человек получит уведомление.';
+
+  @override
+  String staffOrderNumber(String id) {
+    return 'Заказ: $id';
+  }
+
+  @override
+  String staffOrderCount(int count) {
+    return 'заказов: $count';
+  }
+
+  @override
+  String get staffShowOrders => 'Показать заказы';
+
+  @override
+  String get staffSearchLabel => 'Телефон, номер заказа или название бизнеса';
+
+  @override
+  String get staffSearchHint =>
+      'Номер телефона вводите полностью, с +998. Каждый поиск по телефону записывается.';
 }

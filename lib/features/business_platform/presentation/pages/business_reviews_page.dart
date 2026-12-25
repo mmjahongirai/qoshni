@@ -81,7 +81,12 @@ class _BusinessReviewsPageState extends State<BusinessReviewsPage> {
   Future<void> _reply(ShopReview review) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final text = await askForReply(context, current: review.replyText);
+    final text = await askForReply(
+      context,
+      title: l10n.reviewReplyTitle,
+      hint: l10n.reviewReplyHint,
+      current: review.replyText,
+    );
     if (text == null) {
       return;
     }
