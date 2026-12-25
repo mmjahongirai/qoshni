@@ -23,6 +23,7 @@ from app.api.routes.orders import router as orders_router
 from app.api.routes.payments import router as payments_router
 from app.api.routes.push_devices import router as push_devices_router
 from app.api.routes.business_profile import router as business_profile_router
+from app.api.routes.second_factor import router as second_factor_router
 from app.api.routes.support import router as support_router, staff_router as support_staff_router
 from app.api.routes.trust import moderation_router, router as trust_router
 from app.api.routes.trade_rules import router as trade_rules_router
@@ -51,6 +52,7 @@ api_router.include_router(online_payments_router)
 api_router.include_router(notifications_router)
 api_router.include_router(trust_router)
 api_router.include_router(moderation_router)
+api_router.include_router(second_factor_router)
 api_router.include_router(support_router)
 api_router.include_router(support_staff_router)
 api_router.include_router(push_devices_router)

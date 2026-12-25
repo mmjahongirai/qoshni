@@ -46,6 +46,7 @@ from app.db.models.wallet import LedgerEntry, LedgerTransaction, Wallet
 from app.db.models.payment import Payment, PaymentIdempotencyRecord, WalletHold
 from app.db.models.provider_payment import ProviderPayment
 from app.db.models.support import SupportTicket
+from app.db.models.staff_second_factor import StaffSecondFactor
 from app.db.models.trust import AdminAuditEvent, Report, Review
 
 __all__ = [
@@ -96,6 +97,7 @@ __all__ = [
     "AdminAuditEvent",
     "Report",
     "Review",
+    "StaffSecondFactor",
     "SupportTicket",
     "WalletHold",
 ]

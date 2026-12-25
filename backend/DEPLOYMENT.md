@@ -274,9 +274,20 @@ It changes no order and moves no money. A person is found only by the whole
 phone number, and each look is written to `admin_audit_events`.
 
 Staff screens are at `/admin` in the web app; the tabs follow the roles that
-`GET /api/v1/me/platform-roles` returns. Staff sign in like everyone else:
-there is **no second factor yet**, so add one before granting roles on a
-database with real people in it.
+`GET /api/v1/me/platform-roles` returns.
+
+Staff sign in with their phone and then a code from an authenticator app
+(Google Authenticator and the like). Every staff endpoint checks it, except when
+`QOSHNI_ENVIRONMENT` is `development`; one confirmation lasts 12 hours.
+
+- The app is connected on the first visit to `/admin`. Until then, whoever holds
+  the phone number can connect theirs, so have the person do it right after
+  the role is granted.
+- Five wrong codes lock the step for 15 minutes.
+- Lost phone: delete the person's row in `staff_second_factors` and clear
+  `second_factor_at` on their `auth_sessions`; the next visit connects again.
+- The keys derive from `QOSHNI_AUTH_SECRET_DIGEST_KEY`. Changing it means
+  everyone connects again: empty the table.
 
 ## API docs
 

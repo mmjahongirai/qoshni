@@ -14,6 +14,7 @@ from app.services.authorization.errors import AuthorizationError, AuthorizationE
 
 _SERVICE_TO_API: dict[ServiceCode, AuthorizationErrorCode] = {
     ServiceCode.AUTHORIZATION_DENIED: AuthorizationErrorCode.AUTHORIZATION_DENIED,
+    ServiceCode.SECOND_FACTOR_REQUIRED: AuthorizationErrorCode.SECOND_FACTOR_REQUIRED,
 }
 
 
