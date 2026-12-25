@@ -65,6 +65,8 @@ def create_engine_from_settings(settings: Settings) -> Engine:
         pool_timeout=settings.database_pool_timeout,
         pool_recycle=settings.database_pool_recycle,
         echo=settings.database_echo,
+        # Error texts reach the logs; the values can be phone numbers.
+        hide_parameters=True,
     )
 
 

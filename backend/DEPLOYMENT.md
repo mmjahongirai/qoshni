@@ -42,6 +42,60 @@ The free plan sleeps when idle; pick a paid plan before real traffic.
 It does not touch the database, so it passes before a database is attached.
 Configure the platform health check path as `/api/v1/health`.
 
+`GET /api/v1/health/ready` also asks the database and returns 503 when it does
+not answer. Its `release` field is the running commit, so it shows whether a
+deploy went live. `.github/workflows/uptime.yml` calls it, and the site, every
+10 minutes; GitHub e-mails the repository owner when a run fails. GitHub turns
+scheduled workflows off in a public repository after 60 days without activity.
+
+## Request limits
+
+Active whenever `QOSHNI_ENVIRONMENT` is not `development`. A refused request
+gets 429, code `rate_limited`, and `Retry-After`.
+
+| Variable | Default | Counts |
+|---|---|---|
+| `QOSHNI_RATE_LIMIT_OTP_REQUESTS_PER_IP` | 30 | Code requests per address, 15 minutes |
+| `QOSHNI_RATE_LIMIT_OTP_VERIFIES_PER_IP` | 100 | Code checks per address, 15 minutes |
+| `QOSHNI_RATE_LIMIT_WRITES_PER_IP` | 600 | Changes per address, 1 minute |
+| `QOSHNI_RATE_LIMIT_WRITES_PER_TOKEN` | 60 | Changes per signed-in session, 1 minute |
+| `QOSHNI_AUTH_OTP_SMS_MAX_PER_HOUR` | 300 | Sign-in SMS for all numbers together |
+
+- Many phones share one address at a mobile operator; keep address limits loose.
+- `QOSHNI_CLIENT_IP_HEADER` must be `cf-connecting-ip` on Render. Without it the
+  address comes from `X-Forwarded-For`, which the caller can make up.
+- Payme and Click callbacks are never limited.
+- All but the SMS total live in memory: they restart with the process, and a
+  second instance would count separately (move them to Redis then).
+- While the SMS total is used up nobody new can sign in; the log says
+  `Sign-in SMS stopped`.
+
+## Errors in the log
+
+A crash answers 500 with a `request_id`, also sent as `X-Request-ID`; search the
+Render log for it. Requests slower than `QOSHNI_SLOW_REQUEST_MS` (1500) and 5xx
+answers get one line. Lines hold the route template, not the real path, and SQL
+errors hide their values, so phone numbers stay out.
+
+## Backup and restore
+
+From `backend/`, with `QOSHNI_DATABASE_URL` set:
+
+    python -m app.jobs.database_backup save <private folder>
+
+This only reads, in one snapshot. The file holds phone numbers and addresses in
+readable form: keep it out of the repository, which is public.
+
+To restore, create an empty database, run `alembic upgrade` to the revision in
+the file's `manifest.json`, set `QOSHNI_RESTORE_DATABASE_URL` and run:
+
+    python -m app.jobs.database_backup restore <file.zip>
+
+It refuses the live database and any database that already has accounts, and
+keeps nothing unless every row count matches. CI saves and restores a small
+database on every backend change. Photos and documents live in object storage
+and are not in the file. Nothing runs this on a schedule yet.
+
 ## Environment variables
 
 Set these in the hosting platform's secret/env settings. Never commit values.
