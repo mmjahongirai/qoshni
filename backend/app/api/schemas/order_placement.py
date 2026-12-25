@@ -94,6 +94,9 @@ class BuyerOrderView(BaseModel):
     payment_method: ConsumerOrderPaymentMethod
     # Ways to pay this order online now; empty while that is switched off.
     online_payment_providers: list[OnlinePaymentProvider] = []
+    # True once the order was handed over and until it is reviewed.
+    can_review: bool = False
+    my_rating: int | None = None
     created_at: datetime
     updated_at: datetime
     lines: list[OrderLineSnapshotView]

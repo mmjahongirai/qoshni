@@ -5005,7 +5005,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get businessCenterReviewsBody =>
-      'Demo verified reviews with synthetic transaction evidence (preview).';
+      'What buyers said about received orders, and your answers.';
 
   @override
   String get businessReviewListTitle => 'Reviews & ratings';
@@ -7637,4 +7637,135 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get myOrdersPayLinkCopied =>
       'Payment link copied. Open it in your browser.';
+
+  @override
+  String get reviewsTitle => 'Buyer reviews';
+
+  @override
+  String get reviewsEmpty => 'No reviews yet.';
+
+  @override
+  String get reviewsLoadFailed => 'Could not load the reviews.';
+
+  @override
+  String get reviewsRetry => 'Try again';
+
+  @override
+  String get reviewsShowMore => 'Show more';
+
+  @override
+  String reviewStars(int count) {
+    return '$count out of 5';
+  }
+
+  @override
+  String reviewSummary(String average, int count) {
+    return '$average · reviews: $count';
+  }
+
+  @override
+  String get reviewHidden => 'Hidden by a moderator. Buyers do not see it.';
+
+  @override
+  String reviewShopReply(String text) {
+    return 'Store’s answer: $text';
+  }
+
+  @override
+  String get reviewReply => 'Answer';
+
+  @override
+  String get reviewReplyChange => 'Change the answer';
+
+  @override
+  String get reviewReplyTitle => 'Answer to the review';
+
+  @override
+  String get reviewReplyHint => 'Everyone will see it.';
+
+  @override
+  String get reviewReplyFailed => 'Could not save the answer.';
+
+  @override
+  String get reviewReport => 'Report this review';
+
+  @override
+  String get reviewDialogTitle => 'How was your order?';
+
+  @override
+  String get reviewTextLabel => 'Comment (optional)';
+
+  @override
+  String get reviewCancel => 'Close';
+
+  @override
+  String get reviewSend => 'Send';
+
+  @override
+  String get reportShop => 'Report this store';
+
+  @override
+  String get reportTitle => 'What is wrong?';
+
+  @override
+  String get reportReasonLabel => 'Reason';
+
+  @override
+  String get reportTextLabel => 'Details (optional)';
+
+  @override
+  String get reportReasonSpam => 'Spam or advertising';
+
+  @override
+  String get reportReasonAbuse => 'Insults or threats';
+
+  @override
+  String get reportReasonFalse => 'False information';
+
+  @override
+  String get reportReasonProhibited => 'Prohibited goods';
+
+  @override
+  String get reportReasonFraud => 'Fraud';
+
+  @override
+  String get reportReasonPersonalData => 'Someone’s personal data';
+
+  @override
+  String get reportReasonOther => 'Something else';
+
+  @override
+  String get reportSent => 'Report sent. Moderators will look at it.';
+
+  @override
+  String get reportFailed => 'Could not send the report.';
+
+  @override
+  String get reportTooMany => 'Too many reports today. Try again tomorrow.';
+
+  @override
+  String get reportSignIn => 'Sign in to send a report.';
+
+  @override
+  String get myOrdersReview => 'Rate the order';
+
+  @override
+  String myOrdersMyRating(int count) {
+    return 'Your rating: $count out of 5';
+  }
+
+  @override
+  String get myOrdersReviewFailed =>
+      'Could not send the review. The list shows the order as it is now.';
+
+  @override
+  String get accountNotificationReviewReceived => 'New review of your store';
+
+  @override
+  String get accountNotificationReviewReplied =>
+      'The store answered your review';
+
+  @override
+  String get businessReviewsUnavailable =>
+      'Reviews appear here once your verified business is connected.';
 }

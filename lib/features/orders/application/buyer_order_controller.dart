@@ -20,9 +20,10 @@ class BuyerOrderController extends ChangeNotifier {
   bool failed = false;
   bool cancelFailed = false;
   bool payFailed = false;
+  bool reviewFailed = false;
   List<BuyerOrder> orders = const [];
 
-  /// Order ids with a cancel or payment request in flight.
+  /// Order ids with a request in flight.
   final Set<String> busy = <String>{};
 
   bool get isSignedIn => (accessToken() ?? '').isNotEmpty;
@@ -121,12 +122,39 @@ class BuyerOrderController extends ChangeNotifier {
     }
   }
 
+  /// Sends a review, then shows the order as the server holds it now.
+  Future<bool> review(String orderId, {required int rating, String? text}) async {
+    final token = accessToken();
+    if (token == null || busy.contains(orderId)) {
+      return false;
+    }
+    busy.add(orderId);
+    reviewFailed = false;
+    notifyListeners();
+    try {
+      await repository.reviewOrder(
+        accessToken: token,
+        orderId: orderId,
+        rating: rating,
+        text: text,
+      );
+      return true;
+    } on BuyerOrderFailure {
+      reviewFailed = true;
+      return false;
+    } finally {
+      busy.remove(orderId);
+      await load();
+    }
+  }
+
   /// Forget everything (sign-out, account deletion).
   void clear() {
     orders = const [];
     failed = false;
     cancelFailed = false;
     payFailed = false;
+    reviewFailed = false;
     busy.clear();
     notifyListeners();
   }

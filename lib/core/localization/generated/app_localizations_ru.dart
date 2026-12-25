@@ -4946,14 +4946,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get businessDeliveryProofHistoryAction => 'Proof history';
 
   @override
-  String get businessCenterReviewsTitle => 'Reviews & ratings';
+  String get businessCenterReviewsTitle => 'Отзывы и оценки';
 
   @override
   String get businessCenterReviewsBody =>
-      'Demo verified reviews (synthetic evidence).';
+      'Что покупатели написали о полученных заказах, и ваши ответы.';
 
   @override
-  String get businessReviewListTitle => 'Reviews & ratings';
+  String get businessReviewListTitle => 'Отзывы и оценки';
 
   @override
   String get businessReviewDemoDisclaimer =>
@@ -7558,4 +7558,136 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get myOrdersPayLinkCopied =>
       'Ссылка на оплату скопирована. Откройте её в браузере.';
+
+  @override
+  String get reviewsTitle => 'Отзывы покупателей';
+
+  @override
+  String get reviewsEmpty => 'Отзывов пока нет.';
+
+  @override
+  String get reviewsLoadFailed => 'Не удалось загрузить отзывы.';
+
+  @override
+  String get reviewsRetry => 'Повторить';
+
+  @override
+  String get reviewsShowMore => 'Показать ещё';
+
+  @override
+  String reviewStars(int count) {
+    return '$count из 5';
+  }
+
+  @override
+  String reviewSummary(String average, int count) {
+    return '$average · отзывов: $count';
+  }
+
+  @override
+  String get reviewHidden => 'Скрыт модератором. Покупатели его не видят.';
+
+  @override
+  String reviewShopReply(String text) {
+    return 'Ответ магазина: $text';
+  }
+
+  @override
+  String get reviewReply => 'Ответить';
+
+  @override
+  String get reviewReplyChange => 'Изменить ответ';
+
+  @override
+  String get reviewReplyTitle => 'Ответ на отзыв';
+
+  @override
+  String get reviewReplyHint => 'Его увидят все.';
+
+  @override
+  String get reviewReplyFailed => 'Не удалось сохранить ответ.';
+
+  @override
+  String get reviewReport => 'Пожаловаться на отзыв';
+
+  @override
+  String get reviewDialogTitle => 'Как вам заказ?';
+
+  @override
+  String get reviewTextLabel => 'Комментарий (необязательно)';
+
+  @override
+  String get reviewCancel => 'Закрыть';
+
+  @override
+  String get reviewSend => 'Отправить';
+
+  @override
+  String get reportShop => 'Пожаловаться на магазин';
+
+  @override
+  String get reportTitle => 'Что не так?';
+
+  @override
+  String get reportReasonLabel => 'Причина';
+
+  @override
+  String get reportTextLabel => 'Подробности (необязательно)';
+
+  @override
+  String get reportReasonSpam => 'Спам или реклама';
+
+  @override
+  String get reportReasonAbuse => 'Оскорбления или угрозы';
+
+  @override
+  String get reportReasonFalse => 'Ложная информация';
+
+  @override
+  String get reportReasonProhibited => 'Запрещённые товары';
+
+  @override
+  String get reportReasonFraud => 'Мошенничество';
+
+  @override
+  String get reportReasonPersonalData => 'Чужие личные данные';
+
+  @override
+  String get reportReasonOther => 'Другое';
+
+  @override
+  String get reportSent => 'Жалоба отправлена. Модераторы её рассмотрят.';
+
+  @override
+  String get reportFailed => 'Не удалось отправить жалобу.';
+
+  @override
+  String get reportTooMany =>
+      'Слишком много жалоб за сегодня. Попробуйте завтра.';
+
+  @override
+  String get reportSignIn => 'Войдите, чтобы отправить жалобу.';
+
+  @override
+  String get myOrdersReview => 'Оценить заказ';
+
+  @override
+  String myOrdersMyRating(int count) {
+    return 'Ваша оценка: $count из 5';
+  }
+
+  @override
+  String get myOrdersReviewFailed =>
+      'Не удалось отправить отзыв. В списке показано текущее состояние заказа.';
+
+  @override
+  String get accountNotificationReviewReceived =>
+      'Новый отзыв о вашем магазине';
+
+  @override
+  String get accountNotificationReviewReplied => 'Магазин ответил на ваш отзыв';
+
+  @override
+  String get businessReviewsUnavailable =>
+      'Отзывы появятся здесь, когда будет подключён ваш проверенный бизнес.';
 }

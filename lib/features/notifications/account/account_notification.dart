@@ -8,6 +8,8 @@ enum AccountNotificationKind {
   orderReady('order_ready'),
   orderOutForDelivery('order_out_for_delivery'),
   orderFulfilled('order_fulfilled'),
+  reviewReceived('review_received'),
+  reviewReplied('review_replied'),
   unknown('');
 
   const AccountNotificationKind(this.wire);

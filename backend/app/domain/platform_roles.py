@@ -11,3 +11,5 @@ class PlatformRole(StrEnum):
     """Narrow platform roles. Expand only with migrations and explicit scopes."""
 
     BUSINESS_ONBOARDING_REVIEWER = "business_onboarding_reviewer"
+    # Reviews and reports; no access to money or to business documents.
+    MODERATOR = "moderator"

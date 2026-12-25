@@ -16,12 +16,16 @@ Map<String, dynamic> _json({
   String fulfillment = 'not_started',
   String payment = 'unpaid',
   List<String> online = const [],
+  bool canReview = false,
+  int? myRating,
 }) =>
     {
       'order_id': id,
       'status': status,
       'payment_status': payment,
       'online_payment_providers': online,
+      'can_review': canReview,
+      'my_rating': myRating,
       'fulfillment_status': fulfillment,
       'currency_code': 'UZS',
       'subtotal_minor': 8000 * quantity,
@@ -49,6 +53,8 @@ class _Repo implements BuyerOrderRepository {
   bool failList = false;
   bool failCancel = false;
   bool failPay = false;
+  bool failReview = false;
+  final List<(int, String?)> reviewed = [];
   final List<String> paidWith = [];
   final List<String> tokens = [];
   final List<String> cancelled = [];
@@ -85,6 +91,24 @@ class _Repo implements BuyerOrderRepository {
     }
     paidWith.add(provider.wireValue);
     return Uri.parse('https://pay.test/$orderId');
+  }
+
+  @override
+  Future<void> reviewOrder({
+    required String accessToken,
+    required String orderId,
+    required int rating,
+    String? text,
+  }) async {
+    if (failReview) {
+      throw const BuyerOrderFailure('conflict', statusCode: 409);
+    }
+    reviewed.add((rating, text));
+    orders = [
+      BuyerOrder.fromJson(
+        _json(status: 'accepted', fulfillment: 'fulfilled', myRating: rating),
+      ),
+    ];
   }
 }
 
@@ -360,6 +384,52 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Paid'), findsOneWidget);
       expect(find.text('The money was returned'), findsOneWidget);
+    });
+
+    testWidgets('a received order is rated once', (tester) async {
+      BuyerOrder received() => BuyerOrder.fromJson(
+            _json(status: 'accepted', fulfillment: 'fulfilled', canReview: true),
+          );
+      final repo = _Repo([received()])..failReview = true;
+      final controller = BuyerOrderController(repository: repo, accessToken: () => 'tok');
+      await tester.pumpWidget(_host(controller));
+      await tester.pumpAndSettle();
+
+      Future<void> rate(String text) async {
+        await tester.tap(find.text('Rate the order'));
+        await tester.pumpAndSettle();
+        // Nothing is sent without stars.
+        expect(
+          tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Send')).onPressed,
+          isNull,
+        );
+        await tester.tap(find.byKey(const ValueKey('review-star-4')));
+        await tester.enterText(find.byType(TextField), text);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Send'));
+        await tester.pumpAndSettle();
+      }
+
+      await rate('Good');
+      expect(find.textContaining('Could not send the review'), findsOneWidget);
+      expect(find.textContaining('Your rating'), findsNothing);
+
+      repo.failReview = false;
+      await rate('  ');
+      expect(repo.reviewed, [(4, null)]);
+      expect(find.text('Your rating: 4 out of 5'), findsOneWidget);
+      expect(find.text('Rate the order'), findsNothing);
+      expect(find.textContaining('Could not send the review'), findsNothing);
+    });
+
+    testWidgets('an order still on its way cannot be rated', (tester) async {
+      final controller = BuyerOrderController(
+        repository: _Repo([BuyerOrder.fromJson(_json(status: 'accepted'))]),
+        accessToken: () => 'tok',
+      );
+      await tester.pumpWidget(_host(controller));
+      await tester.pumpAndSettle();
+      expect(find.text('Rate the order'), findsNothing);
     });
 
     testWidgets('cancel asks first, then shows cancelled', (tester) async {

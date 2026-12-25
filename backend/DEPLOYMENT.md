@@ -196,6 +196,23 @@ This needs migration `b0a1f0200001` (`user_notifications` table). Run
 `alembic upgrade head` against the database **before** deploying this code:
 the order endpoints write to the table and fail without it.
 
+### Reviews, reports and moderators
+
+A buyer reviews an order after it was handed over, once. Anyone reads the
+published reviews; nobody is told who wrote them. Reports go to a queue that
+only moderators see.
+
+A moderator is a user with an active row in `user_platform_role_assignments`
+(`role = 'moderator'`, `grant_source = 'operator_control_plane'`). There is no
+screen or endpoint that grants it: add the row by hand, like the onboarding
+reviewer's, and set `revoked_at` with `revocation_reason` to take it back.
+
+- `GET /api/v1/internal/reports?status=open`, `POST .../reports/{id}/decision`
+- `POST /api/v1/internal/reviews/{id}/hide` and `.../restore`
+- `GET /api/v1/internal/audit-events`
+
+Every decision needs a reason code and is written to `admin_audit_events`.
+
 ## API docs
 
 `/docs`, `/redoc` and `/openapi.json` are served only when

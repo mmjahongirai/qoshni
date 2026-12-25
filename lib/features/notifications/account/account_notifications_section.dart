@@ -143,6 +143,10 @@ String accountNotificationTitle(
         l10n.accountNotificationOrderOut,
       AccountNotificationKind.orderFulfilled =>
         l10n.accountNotificationOrderFulfilled,
+      AccountNotificationKind.reviewReceived =>
+        l10n.accountNotificationReviewReceived,
+      AccountNotificationKind.reviewReplied =>
+        l10n.accountNotificationReviewReplied,
       AccountNotificationKind.unknown => l10n.accountNotificationOrderUpdated,
     };
 
