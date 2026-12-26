@@ -26,6 +26,22 @@ App id on both stores: `uz.qoshni.qoshni`. It cannot change after the first uplo
 
 `_ru` and `_en` versions exist too. The pages are made from `assets/legal`, which the app also shows.
 
+## Store texts
+
+`store/listing` holds the name and descriptions; a test keeps them within the stores' limits.
+
+| Store | Language | File |
+|---|---|---|
+| Google Play | English (default), Russian | `en.md`, `ru.md` |
+| App Store | English (U.K.) as primary, Russian | `en.md`, `ru.md` |
+
+Neither store offers Uzbek as a listing language (checked 2026-12-26), and for Uzbekistan Apple lists only English (U.K.). So both texts end with a paragraph in Uzbek. `uz.md` is for the website and advertising.
+
+- Google Play uses the name, short description and full description. The App Store uses the name, subtitle, promotional text, keywords and full description.
+- Category on both: Shopping. Price: free. Country: Uzbekistan.
+- Before publishing, check that the texts are still true: shops are on sale in every category named, and the apps have their map token.
+- Google Play also needs `store/icon-512.png`, a 1024 x 500 picture and phone screenshots; the App Store needs iPhone and iPad screenshots (the app supports both). Take them after real shops replace the samples, because they must show the real app.
+
 ## Android signing
 
 The owner makes the upload key once and keeps it and its passwords in two safe places, never in git:
