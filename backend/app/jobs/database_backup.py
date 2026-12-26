@@ -2,12 +2,15 @@
 
 Usage (from ``backend/``)::
 
-    python -m app.jobs.database_backup save <folder>
+    python -m app.jobs.database_backup save <folder> [--keep <number>]
     python -m app.jobs.database_backup restore <file.zip>
 
 ``save`` only reads the database in ``QOSHNI_DATABASE_URL``. ``restore`` writes to
 ``QOSHNI_RESTORE_DATABASE_URL``, which must be another database, migrated to the same
 Alembic revision and without accounts.
+
+``save`` takes whatever tables the database has and needs nothing else from this
+application, so a copy of this one file can run daily on another computer.
 
 The file holds phone numbers and addresses in readable form. Keep it private and out of
 the repository. Files in object storage (photos, documents) are not part of it.
@@ -27,10 +30,6 @@ import psycopg
 from psycopg import sql
 from sqlalchemy.engine import make_url
 
-from app.core.config import get_settings
-from app.db import models  # noqa: F401 (registers the tables)
-from app.db.base import Base
-
 _FORMAT = 1
 _REVISION_TABLE = "alembic_version"
 
@@ -41,7 +40,7 @@ class BackupError(RuntimeError):
 
 def _connect(url: str) -> psycopg.Connection:
     plain = make_url(url).set(drivername="postgresql").render_as_string(hide_password=False)
-    return psycopg.connect(plain)
+    return psycopg.connect(plain, connect_timeout=30)
 
 
 def _place(url: str) -> tuple[str | None, int, str | None, str | None]:
@@ -54,10 +53,16 @@ def _tables(connection: psycopg.Connection) -> list[str]:
     rows = connection.execute(
         "SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename"
     ).fetchall()
-    found = {name for (name,) in rows}
+    return [name for (name,) in rows if name != _REVISION_TABLE]
+
+
+def _tables_parents_first(connection: psycopg.Connection) -> list[str]:
+    from app.db import models  # noqa: F401 (registers the tables)
+    from app.db.base import Base
+
     ordered = [table.name for table in Base.metadata.sorted_tables]
-    if found - {_REVISION_TABLE} != set(ordered):
-        differing = sorted((found - {_REVISION_TABLE}) ^ set(ordered))
+    differing = sorted(set(_tables(connection)) ^ set(ordered))
+    if differing:
         raise BackupError(f"Tables do not match this code: {', '.join(differing)}")
     return ordered
 
@@ -126,6 +131,30 @@ def save(url: str, folder: Path) -> Path:
     return target
 
 
+def remove_old(folder: Path, keep: int) -> None:
+    """Delete all but the newest backups; the names sort by date."""
+    pattern = "[0-9]" * 8 + "-" + "[0-9]" * 6
+    for old in sorted(folder.glob(f"qoshni-{pattern}.zip"))[:-keep]:
+        old.unlink()
+
+
+def _live_url() -> str:
+    url = os.environ.get("QOSHNI_DATABASE_URL", "")
+    if url:
+        return url
+    from app.core.config import get_settings
+
+    configured = get_settings().database_url
+    return configured.get_secret_value() if configured else ""
+
+
+def _positive(value: str) -> int:
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return number
+
+
 def restore(url: str, source: Path) -> dict[str, int]:
     """Load everything in one transaction; nothing is kept unless every count matches."""
     with zipfile.ZipFile(source) as archive, _connect(url) as connection:
@@ -136,7 +165,7 @@ def restore(url: str, source: Path) -> dict[str, int]:
             raise BackupError("Unknown backup format.")
         if manifest["revision"] != _revision(connection):
             raise BackupError(f"Migrate the empty database to {manifest['revision']} first.")
-        tables = _tables(connection)
+        tables = _tables_parents_first(connection)
         if set(tables) != set(manifest["tables"]):
             raise BackupError("The backup holds other tables.")
         if _count(connection, "users"):
@@ -180,17 +209,20 @@ def _continue_numbering(connection: psycopg.Connection, table: str) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Back up or restore the QO'SHNI database.")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("save").add_argument("folder", type=Path)
+    saving = commands.add_parser("save")
+    saving.add_argument("folder", type=Path)
+    saving.add_argument("--keep", type=_positive, help="Then delete all but this many backups.")
     commands.add_parser("restore").add_argument("file", type=Path)
     args = parser.parse_args(argv)
 
-    configured = get_settings().database_url
-    source_url = configured.get_secret_value() if configured else ""
+    source_url = _live_url()
     try:
         if args.command == "save":
             if not source_url:
                 raise BackupError("QOSHNI_DATABASE_URL is not set.")
             print(f"Saved {save(source_url, args.folder)}")
+            if args.keep:
+                remove_old(args.folder, args.keep)
         else:
             target_url = os.environ.get("QOSHNI_RESTORE_DATABASE_URL", "")
             if not target_url:

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 import uuid
 from pathlib import Path
 
@@ -13,7 +16,7 @@ from sqlalchemy.engine import make_url
 
 from app.core.config import get_settings
 from app.db.base import Base
-from app.jobs.database_backup import BackupError, main, restore, save
+from app.jobs.database_backup import BackupError, main, remove_old, restore, save
 from tests.test_payment_postgres import _URL, _seed, pytestmark as needs_postgres
 
 _BACKEND_ROOT = Path(__file__).resolve().parents[1]
@@ -73,6 +76,38 @@ def test_backup_comes_back_the_same(databases: list[str], tmp_path: Path) -> Non
     assert list(tmp_path.iterdir()) == [saved]
     with pytest.raises(BackupError, match="already has accounts"):
         restore(empty, saved)
+
+
+@needs_postgres
+def test_save_runs_without_the_application(databases: list[str], tmp_path: Path) -> None:
+    live, empty = databases
+    engine = create_engine(live)
+    with engine.begin() as connection:
+        connection.execute(text("CREATE TABLE added_later (id integer)"))
+    engine.dispose()
+    script = tmp_path / "database_backup.py"
+    script.write_bytes((_BACKEND_ROOT / "app/jobs/database_backup.py").read_bytes())
+
+    subprocess.run(
+        [sys.executable, str(script), "save", str(tmp_path), "--keep", "1"],
+        cwd=tmp_path,
+        env={**os.environ, "QOSHNI_DATABASE_URL": live},
+        check=True,
+    )
+
+    (saved,) = tmp_path.glob("*.zip")
+    with pytest.raises(BackupError, match="other tables"):
+        restore(empty, saved)
+
+
+def test_only_the_newest_backups_are_kept(tmp_path: Path) -> None:
+    names = [f"qoshni-2026010{day}-000000.zip" for day in range(1, 5)]
+    for name in [*names, "qoshni-mine.zip"]:
+        (tmp_path / name).touch()
+
+    remove_old(tmp_path, 2)
+
+    assert sorted(path.name for path in tmp_path.iterdir()) == [*names[2:], "qoshni-mine.zip"]
 
 
 @needs_postgres
