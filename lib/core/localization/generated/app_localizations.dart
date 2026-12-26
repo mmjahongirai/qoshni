@@ -1600,6 +1600,12 @@ abstract class AppLocalizations {
   /// **'The catalog request failed. Try again.'**
   String get businessLiveCatalogErrorGeneric;
 
+  /// No description provided for @businessLiveCatalogProhibited.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be sold on QO‘SHNI: alcohol, tobacco, medicines and weapons are not allowed. If this is a mistake, make the name clearer or write to Help.'**
+  String get businessLiveCatalogProhibited;
+
   /// No description provided for @businessLiveCatalogErrorInvalidApplication.
   ///
   /// In en, this message translates to:

@@ -337,6 +337,7 @@
   },
   "businessLiveCatalogErrorUnavailable": "The live catalog is not available on the server right now.",
   "businessLiveCatalogErrorGeneric": "The catalog request failed. Try again.",
+  "businessLiveCatalogProhibited": "This cannot be sold on QO‘SHNI: alcohol, tobacco, medicines and weapons are not allowed. If this is a mistake, make the name clearer or write to Help.",
   "businessLiveCatalogErrorInvalidApplication": "The onboarding application id is not valid, so no catalog request was sent.",
   "businessLiveInventoryNotOpen": "No stock record exists for this item yet.",
   "businessLiveInventoryOpen": "Open stock",

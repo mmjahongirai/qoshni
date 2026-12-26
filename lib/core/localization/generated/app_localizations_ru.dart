@@ -857,6 +857,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Запрос каталога не выполнен. Попробуйте ещё раз.';
 
   @override
+  String get businessLiveCatalogProhibited =>
+      'Этот товар нельзя продавать в QO‘SHNI: алкоголь, табак, лекарства и оружие запрещены. Если это ошибка, уточните название или напишите в «Помощь».';
+
+  @override
   String get businessLiveCatalogErrorInvalidApplication =>
       'Идентификатор заявки неверный, поэтому запрос каталога не отправлен.';
 

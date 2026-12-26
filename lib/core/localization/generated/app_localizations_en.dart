@@ -858,6 +858,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The catalog request failed. Try again.';
 
   @override
+  String get businessLiveCatalogProhibited =>
+      'This cannot be sold on QO‘SHNI: alcohol, tobacco, medicines and weapons are not allowed. If this is a mistake, make the name clearer or write to Help.';
+
+  @override
   String get businessLiveCatalogErrorInvalidApplication =>
       'The onboarding application id is not valid, so no catalog request was sent.';
 

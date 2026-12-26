@@ -27,6 +27,7 @@ from app.domain.consumer_catalog import (
     ConsumerCatalogItemStatus,
     ConsumerCatalogOfferingKind,
 )
+from app.domain.prohibited_goods import names_prohibited_goods
 from app.services.business_profile.access import application_access
 
 
@@ -38,6 +39,7 @@ class ConsumerCatalogWriteErrorCode(StrEnum):
     CATALOG_ITEM_EXISTS = "catalog_item_exists"
     CATALOG_ITEM_NOT_FOUND = "catalog_item_not_found"
     CATEGORY_NOT_FOUND = "category_not_found"
+    PROHIBITED_GOODS = "prohibited_goods"
     IMAGE_INVALID = "image_invalid"
     IMAGE_TOO_LARGE = "image_too_large"
     IMAGE_LIMIT_REACHED = "image_limit_reached"
@@ -97,6 +99,8 @@ def upsert_catalog_offering(
     )
     if isinstance(application, ConsumerCatalogWriteError):
         return application
+    if names_prohibited_goods(clean_title):
+        return _PROHIBITED_GOODS
 
     existing = session.execute(
         select(ConsumerCatalogItem).where(
@@ -234,6 +238,12 @@ _CATEGORY_NOT_FOUND = ConsumerCatalogWriteError(
 )
 
 
+_PROHIBITED_GOODS = ConsumerCatalogWriteError(
+    code=ConsumerCatalogWriteErrorCode.PROHIBITED_GOODS,
+    message="These goods may not be sold here.",
+)
+
+
 def _category_exists(session: Session, category_id: uuid.UUID | None) -> bool:
     return category_id is None or session.get(CatalogCategory, category_id) is not None
 
@@ -328,6 +338,8 @@ def set_catalog_offering_text(
             code=ConsumerCatalogWriteErrorCode.VALIDATION_FAILED,
             message="Catalog item title or description is invalid.",
         )
+    if names_prohibited_goods(clean_title):
+        return _PROHIBITED_GOODS
     item.title = clean_title
     item.description = clean_description
     session.flush()
@@ -384,6 +396,8 @@ def set_catalog_offering_status(
     )
     if isinstance(item, ConsumerCatalogWriteError):
         return item
+    if status is ConsumerCatalogItemStatus.ACTIVE and names_prohibited_goods(item.title):
+        return _PROHIBITED_GOODS
     item.status = status.value
     session.flush()
     return item

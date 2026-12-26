@@ -860,6 +860,10 @@ class AppLocalizationsUz extends AppLocalizations {
       'Katalog so‘rovi bajarilmadi. Qayta urinib ko‘ring.';
 
   @override
+  String get businessLiveCatalogProhibited =>
+      'Bu tovarni QO‘SHNI’da sotish mumkin emas: alkogol, tamaki, dori va qurol taqiqlangan. Xato bo‘lsa, nomini aniqlashtiring yoki «Yordam»dan yozing.';
+
+  @override
   String get businessLiveCatalogErrorInvalidApplication =>
       'Onboarding ariza identifikatori noto‘g‘ri, shuning uchun katalog so‘rovi yuborilmadi.';
 

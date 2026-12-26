@@ -959,16 +959,17 @@ String _failureMessage(
   AppLocalizations l10n,
   AuthoritativeCatalogFailure? failure,
 ) {
-  final photoMessage = switch (failure?.serverCode) {
+  final ownMessage = switch (failure?.serverCode) {
     'image_invalid' => l10n.businessLiveCatalogPhotoInvalid,
     'image_too_large' => l10n.businessLiveCatalogPhotoTooLarge,
     'image_limit_reached' =>
       l10n.businessLiveCatalogPhotoLimit(liveCatalogMaxImages),
     'image_storage_unavailable' => l10n.businessLiveCatalogPhotoUnavailable,
+    'prohibited_goods' => l10n.businessLiveCatalogProhibited,
     _ => null,
   };
-  if (photoMessage != null) {
-    return photoMessage;
+  if (ownMessage != null) {
+    return ownMessage;
   }
   return switch (failure?.code) {
     AuthoritativeCatalogErrorCode.authenticationRequired =>

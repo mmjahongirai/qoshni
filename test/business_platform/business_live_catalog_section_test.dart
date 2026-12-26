@@ -178,7 +178,12 @@ class _Catalog implements AuthoritativeCatalogRepository {
     required String description,
   }) async {
     textCalls.add((title, description));
-    return renamed!;
+    return renamed ??
+        (throw const AuthoritativeCatalogFailure(
+          code: AuthoritativeCatalogErrorCode.validationFailed,
+          message: 'refused',
+          serverCode: 'prohibited_goods',
+        ));
   }
 
   @override
@@ -579,6 +584,21 @@ void main() {
     expect(find.textContaining('was not found'), findsOneWidget);
     expect(find.text(_demoTitle), findsNothing);
     expect(find.byKey(const Key('live-catalog-add')), findsNothing);
+  });
+
+  testWidgets('prohibited goods are refused in plain words', (tester) async {
+    final repository = _Catalog()..listResult = [_item()];
+    await _pump(tester, _controller(repository));
+    await tester.tap(find.byKey(Key('live-catalog-text-$_itemId')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('live-catalog-text-title')),
+      'Vodka',
+    );
+    await tester.tap(find.byKey(const Key('live-catalog-save')));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.textContaining('This cannot be sold on QO‘SHNI'), findsWidgets);
   });
 
   testWidgets('409 keeps the previous price and shows the server code', (

@@ -252,6 +252,7 @@
   "businessLiveCatalogErrorConflict": "Server bu o‘zgarishni rad etdi ({serverCode}). Avvalgi qiymatlar saqlanadi.",
   "businessLiveCatalogErrorUnavailable": "Serverda jonli katalog hozir mavjud emas.",
   "businessLiveCatalogErrorGeneric": "Katalog so‘rovi bajarilmadi. Qayta urinib ko‘ring.",
+  "businessLiveCatalogProhibited": "Bu tovarni QO‘SHNI’da sotish mumkin emas: alkogol, tamaki, dori va qurol taqiqlangan. Xato bo‘lsa, nomini aniqlashtiring yoki «Yordam»dan yozing.",
   "businessLiveCatalogErrorInvalidApplication": "Onboarding ariza identifikatori noto‘g‘ri, shuning uchun katalog so‘rovi yuborilmadi.",
   "businessLiveInventoryNotOpen": "Bu item uchun ombor yozuvi hali ochilmagan.",
   "businessLiveInventoryOpen": "Omborni ochish",
