@@ -3,6 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:qoshni/core/localization/generated/app_localizations.dart';
 import 'package:qoshni/core/responsive/responsive_layout.dart';
 import 'package:qoshni/di/injection.dart';
+import 'package:qoshni/core/widgets/app_price_text.dart';
+import 'package:qoshni/features/auth/presentation/auth_controller.dart';
+import 'package:qoshni/features/checkout/application/qoshni_cart_service.dart';
+import 'package:qoshni/features/home/presentation/widgets/cart_line_tile.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_branch_controller.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_controller.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_price_controller.dart';
@@ -12,19 +16,11 @@ import 'package:qoshni/features/checkout/domain/qoshni_delivery_target.dart';
 import 'package:qoshni/features/location/application/qoshni_saved_places_controller.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_order_placement_result.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_fulfillment_type.dart';
-import 'package:qoshni/features/home/presentation/data/mock_business_id.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_session.dart';
-import 'package:qoshni/features/home/presentation/cart/cart_controller.dart';
-import 'package:qoshni/features/home/presentation/cart/demo_order_snapshot.dart';
-import 'package:qoshni/features/home/presentation/orders/demo_order_controller.dart';
 import 'package:qoshni/features/home/presentation/cart/cart_currency_format.dart';
 import 'package:qoshni/core/theme/app_tokens.dart';
 import 'package:qoshni/core/widgets/app_empty_state.dart';
-import 'package:qoshni/core/widgets/app_price_text.dart';
 import 'package:qoshni/core/widgets/app_surface_card.dart';
-import 'package:qoshni/core/widgets/category_icon_badge.dart';
-import 'package:qoshni/core/widgets/demo_content_badge.dart';
-import 'package:qoshni/features/home/presentation/widgets/cart_demo_total_footer.dart';
 import 'package:qoshni/features/home/presentation/widgets/checkout_address_section.dart';
 import 'package:qoshni/features/home/presentation/widgets/checkout_branch_section.dart';
 import 'package:qoshni/features/home/presentation/widgets/checkout_price_summary.dart';
@@ -38,15 +34,14 @@ class CheckoutPage extends StatefulWidget {
 }
 
 class _CheckoutPageState extends State<CheckoutPage> {
-  bool _isConfirming = false;
   bool _serverPlacementBusy = false;
-  String? _pendingRecordedReferenceId;
 
   @override
   void initState() {
     super.initState();
     _places.addListener(_onTargetChanged);
     getIt<QoshniCheckoutBranchController>().addListener(_onTargetChanged);
+    _auth.addListener(_onSignInChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _prepareCheckout();
       _places.refresh();
@@ -57,6 +52,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   void dispose() {
     _places.removeListener(_onTargetChanged);
     getIt<QoshniCheckoutBranchController>().removeListener(_onTargetChanged);
+    _auth.removeListener(_onSignInChanged);
     super.dispose();
   }
 
@@ -70,6 +66,19 @@ class _CheckoutPageState extends State<CheckoutPage> {
             : null,
         branchId: getIt<QoshniCheckoutBranchController>().selected?.branchId,
       );
+
+  final _auth = getIt<AuthController>();
+  late bool _signedIn = _auth.isSignedIn;
+
+  /// The server prices a cart only for a signed-in buyer.
+  void _onSignInChanged() {
+    if (!mounted || _auth.isSignedIn == _signedIn) {
+      return;
+    }
+    setState(() => _signedIn = _auth.isSignedIn);
+    _places.refresh();
+    _prepareCheckout();
+  }
 
   Object? _pricedFor;
 
@@ -96,12 +105,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
     if (!mounted) {
       return;
     }
-    final l10n = AppLocalizations.of(context);
-    final checkout = getIt<QoshniCheckoutController>();
-    final session = checkout.preparePricing(
-      l10n: l10n,
-      colorScheme: Theme.of(context).colorScheme,
-    );
+    final session = getIt<QoshniCheckoutController>().preparePricing();
     getIt<QoshniCheckoutBranchController>().load([
       for (final line in session.quote?.lines ?? const [])
         line.businessStableId,
@@ -118,7 +122,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final cartController = getIt<CartController>();
+    final cartService = getIt<QoshniCartService>();
     final checkoutController = getIt<QoshniCheckoutController>();
     final branchController = getIt<QoshniCheckoutBranchController>();
     final priceController = getIt<QoshniCheckoutPriceController>();
@@ -131,7 +135,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
       body: SafeArea(
         child: ListenableBuilder(
           listenable: Listenable.merge([
-            cartController,
+            cartService,
             checkoutController,
             branchController,
             priceController,
@@ -142,29 +146,27 @@ class _CheckoutPageState extends State<CheckoutPage> {
               phone: _CheckoutBody(
                 maxWidth: 520,
                 l10n: l10n,
-                cartController: cartController,
+                cartService: cartService,
                 checkoutController: checkoutController,
                 branchController: branchController,
                 priceController: priceController,
-                isConfirming: _isConfirming,
+                signedIn: _signedIn,
                 onPrepare: _prepareCheckout,
-                onConfirm: () => _confirmDemoOrder(context, l10n, cartController, checkoutController),
                 onTryServerPlacement: () =>
-                    _tryServerPlacement(context, l10n, cartController, checkoutController),
+                    _tryServerPlacement(context, l10n, cartService, checkoutController),
                 serverPlacementBusy: _serverPlacementBusy,
               ),
               tablet: _CheckoutBody(
                 maxWidth: 760,
                 l10n: l10n,
-                cartController: cartController,
+                cartService: cartService,
                 checkoutController: checkoutController,
                 branchController: branchController,
                 priceController: priceController,
-                isConfirming: _isConfirming,
+                signedIn: _signedIn,
                 onPrepare: _prepareCheckout,
-                onConfirm: () => _confirmDemoOrder(context, l10n, cartController, checkoutController),
                 onTryServerPlacement: () =>
-                    _tryServerPlacement(context, l10n, cartController, checkoutController),
+                    _tryServerPlacement(context, l10n, cartService, checkoutController),
                 serverPlacementBusy: _serverPlacementBusy,
               ),
             );
@@ -177,7 +179,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   Future<void> _tryServerPlacement(
     BuildContext context,
     AppLocalizations l10n,
-    CartController cartController,
+    QoshniCartService cartService,
     QoshniCheckoutController checkoutController,
   ) async {
     if (_serverPlacementBusy) {
@@ -199,7 +201,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
     final issueResult = await quoteService.tryIssueServerQuote(
       checkoutController: checkoutController,
       session: session,
-      demoPricedSnapshot: quote,
+      pricedCart: quote,
       target: target,
     );
     if (!context.mounted) {
@@ -258,7 +260,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
     setState(() => _serverPlacementBusy = false);
     if (result.outcome == QoshniOrderPlacementOutcome.success) {
       // The server now holds the order; an emptied cart prevents a second one.
-      cartController.clear();
+      cartService.clear();
       // A dialog, not a snackbar: the emptied cart replaces this page, so a
       // short-lived message would leave no sign that the order went through.
       await showDialog<void>(
@@ -278,6 +280,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
           ],
         ),
       );
+      if (context.mounted) {
+        context.pushReplacementNamed(RouteNames.myOrders);
+      }
       return;
     }
     final message = switch (result.outcome) {
@@ -319,112 +324,44 @@ class _CheckoutPageState extends State<CheckoutPage> {
     }
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
-
-  void _confirmDemoOrder(
-    BuildContext context,
-    AppLocalizations l10n,
-    CartController cartController,
-    QoshniCheckoutController checkoutController,
-  ) {
-    if (_isConfirming) {
-      return;
-    }
-
-    final session = checkoutController.session;
-    if (session == null ||
-        session.status == QoshniCheckoutSessionStatus.stale ||
-        session.status == QoshniCheckoutSessionStatus.invalid ||
-        session.quote == null) {
-      _prepareCheckout();
-      return;
-    }
-
-    final demoOrderController = getIt<DemoOrderController>();
-    final colorScheme = Theme.of(context).colorScheme;
-
-    DemoOrderSnapshot? snapshot;
-
-    final pendingRef = _pendingRecordedReferenceId;
-    if (pendingRef != null) {
-      snapshot = demoOrderController.orderByReference(pendingRef)?.snapshot;
-      if (snapshot == null) {
-        _pendingRecordedReferenceId = null;
-      }
-    }
-
-    snapshot ??= cartController.buildDemoOrderSnapshot(
-      l10n,
-      colorScheme,
-      authoritativeQuote: session.quote,
-    );
-    if (snapshot == null) {
-      return;
-    }
-
-    if (pendingRef == null) {
-      if (!demoOrderController.recordOrder(snapshot)) {
-        return;
-      }
-      _pendingRecordedReferenceId = snapshot.referenceId;
-    }
-
-    setState(() => _isConfirming = true);
-
-    if (!context.mounted) {
-      return;
-    }
-
-    context.pushReplacementNamed(
-      RouteNames.demoOrderConfirmation,
-      extra: snapshot,
-    );
-    cartController.clear();
-    _pendingRecordedReferenceId = null;
-  }
 }
 
 class _CheckoutBody extends StatelessWidget {
   const _CheckoutBody({
     required this.maxWidth,
     required this.l10n,
-    required this.cartController,
+    required this.cartService,
     required this.checkoutController,
     required this.branchController,
     required this.priceController,
-    required this.isConfirming,
+    required this.signedIn,
     required this.onPrepare,
-    required this.onConfirm,
     required this.onTryServerPlacement,
     required this.serverPlacementBusy,
   });
 
   final double maxWidth;
   final AppLocalizations l10n;
-  final CartController cartController;
+  final QoshniCartService cartService;
   final QoshniCheckoutController checkoutController;
   final QoshniCheckoutBranchController branchController;
   final QoshniCheckoutPriceController priceController;
-  final bool isConfirming;
+  final bool signedIn;
   final VoidCallback onPrepare;
-  final VoidCallback onConfirm;
   final VoidCallback onTryServerPlacement;
   final bool serverPlacementBusy;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final lines = cartController.resolveLines(l10n, colorScheme);
+    final lines = cartService.cart.linesInOrder;
 
     if (lines.isEmpty) {
       return _CheckoutEmptyState(l10n: l10n);
     }
 
     final session = checkoutController.session;
-    final quote = session?.quote;
-    final total = quote?.totalSom ?? 0;
     final textTheme = Theme.of(context).textTheme;
-    final displayGroups = _groupsFromResolvedLines(lines);
-    final showMultiBusiness = displayGroups.length > 1;
 
     return Align(
       alignment: Alignment.topCenter,
@@ -436,24 +373,6 @@ class _CheckoutBody extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AppSurfaceCard(
-                  child: Row(
-                    children: [
-                      const DemoContentBadge(),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(
-                          l10n.checkoutPreparationNotice,
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                            height: 1.35,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
                 _FulfillmentSelector(
                   l10n: l10n,
                   value: checkoutController.fulfillment,
@@ -467,28 +386,6 @@ class _CheckoutBody extends StatelessWidget {
                     controller: getIt<QoshniSavedPlacesController>(),
                   ),
                 CheckoutBranchSection(controller: branchController),
-                if (session != null &&
-                    session.correlationReference.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    l10n.checkoutSessionCorrelationLabel(
-                      session.correlationReference,
-                    ),
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-                if (showMultiBusiness) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    l10n.checkoutMultiBusinessNotice,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      height: 1.35,
-                    ),
-                  ),
-                ],
                 if (session?.status == QoshniCheckoutSessionStatus.stale) ...[
                   const SizedBox(height: AppSpacing.sm),
                   _CheckoutBanner(
@@ -508,17 +405,20 @@ class _CheckoutBody extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: AppSpacing.md),
-                for (final group in displayGroups) ...[
-                  Text(
-                    group.businessName,
-                    style: textTheme.titleSmall,
+                Text(
+                  lines.first.product.businessTitle,
+                  style: textTheme.titleSmall,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                for (final line in lines) ...[
+                  CartLineTile(
+                    line: line,
+                    actions: Text(
+                      l10n.checkoutQuantityLabel(line.quantity),
+                      style: textTheme.bodySmall,
+                    ),
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  for (final line in group.lines) ...[
-                    _CheckoutLineCard(l10n: l10n, line: line),
-                    const SizedBox(height: 10),
-                  ],
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: 10),
                 ],
               ],
             ),
@@ -531,24 +431,17 @@ class _CheckoutBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  CartDemoTotalFooter(l10n: l10n, totalUzs: total),
-                  const SizedBox(height: 12),
                   AppSurfaceCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          l10n.checkoutServerOrderSectionTitle,
-                          style: textTheme.titleSmall,
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          l10n.checkoutServerOrderUnavailableBody,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                            height: 1.35,
+                        if (priceController.price == null)
+                          AppPriceText(
+                            label: l10n.cartEstimatedTotalLabel(
+                              formatSom(l10n, cartService.cart.totalSom),
+                            ),
+                            emphasis: PriceEmphasis.total,
                           ),
-                        ),
                         CheckoutPriceSummary(controller: priceController),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
@@ -568,52 +461,41 @@ class _CheckoutBody extends StatelessWidget {
                           ),
                         ],
                         const SizedBox(height: AppSpacing.sm),
-                        OutlinedButton(
-                          key: const ValueKey('checkout-server-order-send'),
-                          onPressed: serverPlacementBusy ||
-                                  !branchController.canOrder ||
-                                  !priceController.canOrder ||
-                                  session?.status !=
-                                      QoshniCheckoutSessionStatus.priced
-                              ? null
-                              : onTryServerPlacement,
-                          child: serverPlacementBusy
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : Text(l10n.checkoutServerOrderTryAction),
-                        ),
+                        if (signedIn)
+                          FilledButton(
+                            key: const ValueKey('checkout-server-order-send'),
+                            onPressed: serverPlacementBusy ||
+                                    !branchController.canOrder ||
+                                    !priceController.canOrder ||
+                                    session?.status !=
+                                        QoshniCheckoutSessionStatus.priced
+                                ? null
+                                : onTryServerPlacement,
+                            child: serverPlacementBusy
+                                ? const SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Text(l10n.checkoutServerOrderTryAction),
+                          )
+                        else ...[
+                          Text(
+                            l10n.checkoutServerOrderSignInRequired,
+                            style: textTheme.bodyMedium,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          FilledButton(
+                            key: const ValueKey('checkout-sign-in'),
+                            onPressed: () =>
+                                context.pushNamed(RouteNames.authSignIn),
+                            child: Text(l10n.checkoutSignInAction),
+                          ),
+                        ],
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    l10n.checkoutDemoOrderSeparateNotice,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      height: 1.35,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  OutlinedButton(
-                    onPressed: onPrepare,
-                    child: Text(l10n.checkoutRecalculateAction),
-                  ),
-                  const SizedBox(height: 8),
-                  FilledButton(
-                    onPressed: isConfirming ||
-                            session?.status != QoshniCheckoutSessionStatus.priced
-                        ? null
-                        : onConfirm,
-                    child: isConfirming
-                        ? const SizedBox(
-                            height: 22,
-                            width: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(l10n.checkoutConfirmDemoOrder),
                   ),
                 ],
               ),
@@ -640,39 +522,6 @@ class _CheckoutBody extends StatelessWidget {
     }
     return l10n.checkoutPricingErrorBody;
   }
-
-  List<_DisplayBusinessGroup> _groupsFromResolvedLines(
-    List<ResolvedCartLine> lines,
-  ) {
-    final order = <MockBusinessId>[];
-    final map = <MockBusinessId, List<ResolvedCartLine>>{};
-    for (final line in lines) {
-      final id = line.key.businessId;
-      map.putIfAbsent(id, () => []).add(line);
-      if (!order.contains(id)) {
-        order.add(id);
-      }
-    }
-    final sorted = List<MockBusinessId>.from(order)
-      ..sort((a, b) => a.routeParam.compareTo(b.routeParam));
-    return [
-      for (final id in sorted)
-        _DisplayBusinessGroup(
-          businessName: map[id]!.first.businessName,
-          lines: map[id]!,
-        ),
-    ];
-  }
-}
-
-class _DisplayBusinessGroup {
-  const _DisplayBusinessGroup({
-    required this.businessName,
-    required this.lines,
-  });
-
-  final String businessName;
-  final List<ResolvedCartLine> lines;
 }
 
 class _FulfillmentSelector extends StatelessWidget {
@@ -748,64 +597,6 @@ class _CheckoutBanner extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           TextButton(onPressed: onAction, child: Text(actionLabel)),
-        ],
-      ),
-    );
-  }
-}
-
-class _CheckoutLineCard extends StatelessWidget {
-  const _CheckoutLineCard({
-    required this.l10n,
-    required this.line,
-  });
-
-  final AppLocalizations l10n;
-  final ResolvedCartLine line;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-    final item = line.catalogItem;
-
-    return AppSurfaceCard(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CategoryIconBadge(
-            icon: item.icon,
-            accent: colorScheme.primary,
-            size: 48,
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(item.name, style: textTheme.titleSmall),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(line.businessName, style: textTheme.bodySmall),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  l10n.checkoutQuantityLabel(line.quantity),
-                  style: textTheme.bodySmall,
-                ),
-                const SizedBox(height: AppSpacing.xxs),
-                AppPriceText(
-                  label: formatCartDemoMoney(l10n, line.unitPriceUzs),
-                  emphasis: PriceEmphasis.secondary,
-                ),
-                const SizedBox(height: AppSpacing.xxs),
-                AppPriceText(
-                  label: l10n.cartLineSubtotal(
-                    formatCartDemoMoney(l10n, line.subtotalUzs),
-                  ),
-                  emphasis: PriceEmphasis.primary,
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );

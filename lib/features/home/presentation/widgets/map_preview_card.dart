@@ -3,16 +3,13 @@ import 'package:qoshni/core/config/mapbox_access_config.dart';
 import 'package:qoshni/core/localization/generated/app_localizations.dart';
 import 'package:qoshni/core/theme/app_tokens.dart';
 import 'package:qoshni/core/widgets/app_surface_card.dart';
-import 'package:qoshni/core/widgets/demo_content_badge.dart';
 import 'package:qoshni/di/injection.dart';
-import 'package:qoshni/features/home/presentation/data/home_essential_place.dart';
 import 'package:qoshni/features/home/presentation/map/qoshni_map_location_messages.dart';
 import 'package:qoshni/features/home/presentation/map/qoshni_map_route_intent.dart';
 import 'package:qoshni/features/home/presentation/map/qoshni_map_viewport_actions.dart';
 import 'package:qoshni/features/home/presentation/widgets/qoshni_mapbox_view.dart';
 import 'package:qoshni/features/location/application/qoshni_map_location_controller.dart';
 import 'package:qoshni/features/location/domain/qoshni_location_failure.dart';
-import 'package:qoshni/features/search/domain/qoshni_search_location.dart';
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
 
 /// Home map preview wired to explicit device-location actions (Phase 17).
@@ -68,17 +65,6 @@ class _MapPreviewCardState extends State<MapPreviewCard> {
     }
   }
 
-  QoshniSearchLocation? _userMapLocation() {
-    final snapshot = _location.deviceSnapshot;
-    if (snapshot == null || !snapshot.isDeviceDerived) {
-      return null;
-    }
-    return QoshniSearchLocation(
-      latitude: snapshot.coordinates.latitude,
-      longitude: snapshot.coordinates.longitude,
-    );
-  }
-
   Future<void> _onLocateTap() async {
     await _location.requestDeviceLocation();
   }
@@ -97,7 +83,6 @@ class _MapPreviewCardState extends State<MapPreviewCard> {
     final l10n = widget.l10n;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final legend = buildHomeMapLegendEntries(l10n, colorScheme);
     final mapConfigured = MapboxAccessConfig.isConfigured;
     final statusMessage = qoshniHomeMapPreviewStatusMessage(
       l10n,
@@ -132,7 +117,6 @@ class _MapPreviewCardState extends State<MapPreviewCard> {
                           ),
                         ),
                       ),
-                      const DemoContentBadge(),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.xxs),
@@ -158,7 +142,7 @@ class _MapPreviewCardState extends State<MapPreviewCard> {
                             deviceLocationLabel:
                                 showDeviceLabel ? l10n.mapLocationDeviceFixLabel : null,
                             viewportController: _viewportController,
-                            userLocation: _userMapLocation(),
+                            userLocation: _location.devicePlace,
                           ),
                           if (phase == QoshniMapLocationUiPhase.acquiring)
                             ColoredBox(
@@ -209,19 +193,6 @@ class _MapPreviewCardState extends State<MapPreviewCard> {
                     ),
                   ],
                   const SizedBox(height: AppSpacing.sm),
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.xs,
-                    children: [
-                      for (final entry in legend)
-                        _MapLegendChip(
-                          icon: entry.icon,
-                          label: entry.label,
-                          accent: entry.accent,
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.md),
                   OutlinedButton.icon(
                     onPressed: _location.isAcquiring ? null : _onLocateTap,
                     icon: phase == QoshniMapLocationUiPhase.acquiring
@@ -248,51 +219,6 @@ class _MapPreviewCardState extends State<MapPreviewCard> {
           },
         );
       },
-    );
-  }
-}
-
-class _MapLegendChip extends StatelessWidget {
-  const _MapLegendChip({
-    required this.icon,
-    required this.label,
-    required this.accent,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xxs,
-      ),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: 0.45),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: accent),
-          const SizedBox(width: AppSpacing.xxs),
-          Text(
-            label,
-            style: textTheme.labelMedium?.copyWith(
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

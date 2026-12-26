@@ -22,7 +22,6 @@ const _configured = AppConfig(
   enableLogging: false,
   enableBusinessProfileSamples: false,
   enableBusinessOfferingSamples: false,
-  enableRemoteSearchDiscovery: false,
 );
 
 const _failure = AuthoritativeCatalogFailure(

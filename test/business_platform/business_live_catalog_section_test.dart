@@ -24,7 +24,6 @@ const _configured = AppConfig(
   enableLogging: false,
   enableBusinessProfileSamples: true,
   enableBusinessOfferingSamples: true,
-  enableRemoteSearchDiscovery: false,
 );
 
 class _Token implements AccessTokenReader {

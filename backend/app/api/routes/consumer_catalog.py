@@ -4,13 +4,12 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from fastapi.responses import JSONResponse, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from app.api.catalog_image_views import catalog_image_views
-from app.api.deps.access import get_current_principal
+from app.api.catalog_image_views import catalog_image_views, image_view
 from app.api.deps.object_storage import get_product_image_storage
 from app.api.schemas.consumer_catalog import (
     BuyerBranchListResponse,
@@ -21,6 +20,8 @@ from app.api.schemas.consumer_catalog import (
     ConsumerCatalogErrorResponse,
     ConsumerCatalogItemView,
     ConsumerCatalogResponse,
+    ShopListResponse,
+    ShopView,
 )
 from app.core.config import Settings, get_settings
 from app.core.database import get_db
@@ -31,16 +32,26 @@ from app.db.models.consumer_catalog import (
     ConsumerCatalogInventory,
     ConsumerCatalogItem,
 )
-from app.domain.business_onboarding import VerificationStatus
+from app.domain.business_onboarding import BusinessServiceCategory
 from app.domain.checkout_limits import CHECKOUT_CURRENCY_UZS
 from app.domain.consumer_catalog import PRODUCT_IMAGE_SIZES, ConsumerCatalogItemStatus
-from app.services.auth.principal import AuthenticatedPrincipal
 from app.services.auth.time_utils import utc_now
 from app.services.business_profile.serving_branch import buyer_branches
 from app.services.checkout.catalog_media import media_storage_key
+from app.services.checkout.shop_directory import (
+    SHOP_PAGE_MAX,
+    UNAVAILABLE_CATEGORIES,
+    Shop,
+    is_open_to_buyers,
+    list_shops,
+    shop_title,
+)
 from app.services.object_storage.errors import StorageError, StorageObjectNotFoundError
 from app.services.object_storage.port import StoragePort
-from app.services.search_discovery.stable_ids import application_id_from_stable_id
+from app.services.search_discovery.stable_ids import (
+    application_id_from_stable_id,
+    stable_id_for_application,
+)
 
 router = APIRouter(prefix="/catalog", tags=["consumer-catalog"])
 
@@ -59,9 +70,7 @@ def _verified_application(
     if application_id is None:
         return None
     application = session.get(BusinessOnboardingApplication, application_id)
-    if application is None or application.verification_status != VerificationStatus.VERIFIED.value:
-        return None
-    return application
+    return application if is_open_to_buyers(application) else None
 
 
 @router.get("/categories", response_model=CatalogCategoryListResponse)
@@ -89,7 +98,7 @@ def list_categories(session: Session = Depends(get_db)) -> CatalogCategoryListRe
                 ],
             )
             for top in rows
-            if top.parent_id is None
+            if top.parent_id is None and top.slug not in UNAVAILABLE_CATEGORIES
         ]
     )
 
@@ -129,6 +138,71 @@ def get_product_image(
 
 
 @router.get(
+    "/businesses",
+    response_model=ShopListResponse,
+    responses={503: {"model": ConsumerCatalogErrorResponse}},
+)
+def list_businesses(
+    session: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+    category: BusinessServiceCategory | None = None,
+    q: str = Query(default="", max_length=120),
+    latitude: float | None = Query(default=None, ge=-90, le=90),
+    longitude: float | None = Query(default=None, ge=-180, le=180),
+    business_id: list[str] | None = Query(default=None, max_length=SHOP_PAGE_MAX),
+    limit: int = Query(default=20, ge=1, le=SHOP_PAGE_MAX),
+    offset: int = Query(default=0, ge=0, le=100_000),
+) -> ShopListResponse | JSONResponse:
+    """Shops to order from, nearest first when a place is given. Open to everyone."""
+    if not settings.consumer_catalog_enabled:
+        return _error(503, "authoritative_catalog_unavailable", "The catalog is not available yet.")
+    wanted = None
+    if business_id is not None:
+        wanted = [found for raw in business_id if (found := application_id_from_stable_id(raw))]
+    shops, has_more = list_shops(
+        session,
+        now=utc_now(),
+        limit=limit,
+        offset=offset,
+        category=category,
+        query=q,
+        near=None if latitude is None or longitude is None else (latitude, longitude),
+        application_ids=wanted,
+    )
+    return ShopListResponse(businesses=[_shop_view(shop) for shop in shops], has_more=has_more)
+
+
+def _shop_view(shop: Shop) -> ShopView:
+    branch = shop.branch
+    # When every branch is closed, the one that opens first.
+    openings = [
+        (option.next_opening, option.next_opening_in_days)
+        for option in shop.branches.branches
+        if option.next_opening is not None
+    ]
+    opening = None if shop.branches.accepts_orders or not openings else min(openings)
+    return ShopView(
+        business_stable_id=stable_id_for_application(shop.application.id),
+        title=shop_title(shop.application),
+        service_category=shop.application.service_category,
+        item_count=shop.item_count,
+        matched_items=shop.matched_items,
+        cover=None if shop.cover is None else image_view(shop.cover),
+        review_count=shop.review_count,
+        average_rating=shop.average_rating,
+        accepts_orders=shop.branches.accepts_orders,
+        next_open_time=None if opening is None else opening[0].strftime("%H:%M"),
+        next_open_in_days=None if opening is None else opening[1],
+        branch_count=len(shop.branches.branches),
+        city=None if branch is None else branch.city,
+        address_text=None if branch is None else branch.address_text,
+        latitude=None if branch is None else branch.latitude,
+        longitude=None if branch is None else branch.longitude,
+        distance_m=shop.distance_m,
+    )
+
+
+@router.get(
     "/businesses/{business_stable_id}/items",
     response_model=ConsumerCatalogResponse,
     responses={404: {"model": ConsumerCatalogErrorResponse}, 503: {"model": ConsumerCatalogErrorResponse}},
@@ -137,7 +211,6 @@ def list_business_offerings(
     business_stable_id: str,
     session: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
-    _principal: AuthenticatedPrincipal = Depends(get_current_principal),
 ) -> ConsumerCatalogResponse | JSONResponse:
     if not settings.consumer_catalog_enabled:
         return _error(503, "authoritative_catalog_unavailable", "The catalog is not available yet.")
@@ -161,10 +234,9 @@ def list_business_offerings(
         .order_by(ConsumerCatalogItem.created_at.asc(), ConsumerCatalogItem.catalog_item_stable_id.asc())
     ).all()
 
-    title = (application.trade_display_name or application.legal_business_name or "").strip() or "Business"
     return ConsumerCatalogResponse(
         business_stable_id=business_stable_id,
-        business_title=title,
+        business_title=shop_title(application),
         service_category=application.service_category,
         items=[
             ConsumerCatalogItemView(
@@ -194,7 +266,6 @@ def list_business_branches(
     business_stable_id: str,
     session: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
-    _principal: AuthenticatedPrincipal = Depends(get_current_principal),
 ) -> BuyerBranchListResponse | JSONResponse:
     """The branches a buyer can choose from, and when a closed one opens next."""
     if not settings.consumer_catalog_enabled:

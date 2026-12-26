@@ -147,29 +147,10 @@ import 'package:qoshni/features/checkout/application/qoshni_checkout_pricing_ser
 import 'package:qoshni/features/checkout/application/qoshni_checkout_session_service.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_quote_service.dart';
 import 'package:qoshni/features/checkout/application/qoshni_order_placement_service.dart';
-import 'package:qoshni/features/auth/presentation/auth_controller.dart';
-import 'package:qoshni/features/home/presentation/cart/cart_controller.dart';
 import 'package:qoshni/features/home/presentation/favorites/favorites_controller.dart';
-import 'package:qoshni/features/home/presentation/orders/demo_order_controller.dart';
 import 'package:qoshni/features/orders/application/buyer_order_controller.dart';
 import 'package:qoshni/features/orders/data/buyer_order_api_repository.dart';
 import 'package:qoshni/features/orders/domain/buyer_order.dart';
-import 'package:qoshni/features/notifications/application/qoshni_notification_dispatch_coordinator.dart';
-import 'package:qoshni/features/notifications/data/in_memory_qoshni_notification_dispatch_audit_repository.dart';
-import 'package:qoshni/features/notifications/data/in_memory_qoshni_notification_template_repository.dart';
-import 'package:qoshni/features/notifications/data/in_memory_qoshni_notification_preference_repository.dart';
-import 'package:qoshni/features/notifications/data/in_memory_qoshni_notification_repository.dart';
-import 'package:qoshni/features/notifications/data/simulated_qoshni_notification_channel_adapters.dart';
-import 'package:qoshni/features/notifications/domain/repositories/qoshni_notification_dispatch_audit_repository.dart';
-import 'package:qoshni/features/notifications/domain/repositories/qoshni_notification_preference_repository.dart';
-import 'package:qoshni/features/notifications/domain/repositories/qoshni_notification_repository.dart';
-import 'package:qoshni/features/notifications/domain/repositories/qoshni_notification_template_repository.dart';
-import 'package:qoshni/features/notifications/presentation/qoshni_notification_controller.dart';
-import 'package:qoshni/features/notifications/presentation/qoshni_notification_dispatch_controller.dart';
-import 'package:qoshni/features/notifications/presentation/qoshni_notification_template_controller.dart';
-import 'package:qoshni/features/conversations/data/in_memory_qoshni_conversation_repository.dart';
-import 'package:qoshni/features/conversations/domain/repositories/qoshni_conversation_repository.dart';
-import 'package:qoshni/features/conversations/presentation/qoshni_conversation_controller.dart';
 import 'package:qoshni/features/platform_governance/application/qoshni_platform_governance_audit_service.dart';
 import 'package:qoshni/features/platform_governance/application/qoshni_platform_governance_authorizer.dart';
 import 'package:qoshni/features/platform_governance/application/qoshni_platform_governance_operations_summary_service.dart';
@@ -195,25 +176,13 @@ import 'package:qoshni/features/platform_governance/presentation/qoshni_platform
 import 'package:qoshni/features/platform_governance/presentation/qoshni_platform_governance_operations_controller.dart';
 import 'package:qoshni/features/platform_governance/presentation/qoshni_platform_moderation_queue_controller.dart';
 import 'package:qoshni/features/platform_governance/presentation/qoshni_platform_support_case_controller.dart';
-import 'package:qoshni/features/system_messages/data/in_memory_qoshni_system_message_repository.dart';
-import 'package:qoshni/features/system_messages/domain/repositories/qoshni_system_message_repository.dart';
-import 'package:qoshni/features/system_messages/presentation/qoshni_system_message_controller.dart';
-import 'package:qoshni/features/notifications/presentation/qoshni_notification_preference_controller.dart';
+import 'package:qoshni/features/shops/shop_api.dart';
 import 'package:qoshni/features/user_profile/data/user_profile_api_repository.dart';
 import 'package:qoshni/features/user_profile/domain/user_profile_repository.dart';
 import 'package:qoshni/features/user_profile/presentation/user_profile_controller.dart';
 import 'package:qoshni/features/reviews/data/review_api_repository.dart';
 import 'package:qoshni/features/reviews/domain/shop_review.dart';
-import 'package:qoshni/features/search/application/qoshni_search_autocomplete_service.dart';
-import 'package:qoshni/features/search/application/qoshni_search_execution_coordinator.dart';
-import 'package:qoshni/features/search/application/qoshni_search_execution_service.dart';
-import 'package:qoshni/features/search/data/remote_qoshni_search_data_source.dart';
-import 'package:qoshni/features/search/application/qoshni_search_query_processor.dart';
-import 'package:qoshni/features/search/data/in_memory_qoshni_search_index_repository.dart';
-import 'package:qoshni/features/search/data/in_memory_qoshni_search_vocabulary_repository.dart';
-import 'package:qoshni/features/search/domain/repositories/qoshni_search_index_repository.dart';
 import 'package:qoshni/features/search/application/qoshni_search_map_focus_controller.dart';
-import 'package:qoshni/features/search/domain/repositories/qoshni_search_vocabulary_repository.dart';
 import 'package:qoshni/features/location/application/qoshni_geocoding_service.dart';
 import 'package:qoshni/features/location/application/qoshni_location_service.dart';
 import 'package:qoshni/features/location/application/qoshni_map_location_controller.dart';
@@ -267,11 +236,19 @@ Future<void> configureDependencies(AppConfig config) async {
     )
     ..registerLazySingleton<QoshniCheckoutBranchController>(
       () => QoshniCheckoutBranchController(
-        fetch: BranchAvailabilityApi(
-          appConfig: getIt<AppConfig>(),
-          apiClient: getIt<ApiClient>(),
-          accessTokenProvider: () async => getIt<AuthController>().accessToken,
-        ).fetch,
+        fetch: getIt<BranchAvailabilityApi>().fetch,
+      ),
+    )
+    ..registerLazySingleton<BranchAvailabilityApi>(
+      () => BranchAvailabilityApi(
+        appConfig: getIt<AppConfig>(),
+        apiClient: getIt<ApiClient>(),
+      ),
+    )
+    ..registerLazySingleton<ShopApi>(
+      () => ShopApi(
+        appConfig: getIt<AppConfig>(),
+        apiClient: getIt<ApiClient>(),
       ),
     )
     ..registerLazySingleton<QoshniCheckoutPriceController>(
@@ -290,13 +267,6 @@ Future<void> configureDependencies(AppConfig config) async {
         accessTokenProvider: () async => getIt<AuthController>().accessToken,
       ),
     )
-    ..registerLazySingleton<CartController>(
-      () => CartController(
-        cartService: getIt<QoshniCartService>(),
-        pricingService: getIt<QoshniCheckoutPricingService>(),
-      ),
-    )
-    ..registerLazySingleton<DemoOrderController>(DemoOrderController.new)
     ..registerLazySingleton<BuyerOrderRepository>(
       () => BuyerOrderApiRepository(apiClient: getIt<ApiClient>()),
     )
@@ -319,9 +289,6 @@ Future<void> configureDependencies(AppConfig config) async {
         accessToken: () => getIt<AuthController>().accessToken,
       ),
     )
-    ..registerLazySingleton<QoshniNotificationRepository>(
-      InMemoryQoshniNotificationRepository.new,
-    )
     ..registerLazySingleton<AccountNotificationRepository>(
       () => AccountNotificationApiRepository(apiClient: getIt<ApiClient>()),
     )
@@ -329,66 +296,6 @@ Future<void> configureDependencies(AppConfig config) async {
       () => AccountNotificationController(
         repository: getIt<AccountNotificationRepository>(),
         accessToken: () => getIt<AuthController>().accessToken,
-      ),
-    )
-    ..registerLazySingleton<QoshniNotificationController>(
-      () => QoshniNotificationController(getIt<QoshniNotificationRepository>()),
-    )
-    ..registerLazySingleton<QoshniNotificationPreferenceRepository>(
-      InMemoryQoshniNotificationPreferenceRepository.new,
-    )
-    ..registerLazySingleton<QoshniNotificationPreferenceController>(
-      () => QoshniNotificationPreferenceController(
-        getIt<QoshniNotificationPreferenceRepository>(),
-      ),
-    )
-    ..registerLazySingleton<InMemoryQoshniNotificationDispatchAuditRepository>(
-      InMemoryQoshniNotificationDispatchAuditRepository.new,
-    )
-    ..registerLazySingleton<QoshniNotificationDispatchAuditRepository>(
-      () => getIt<InMemoryQoshniNotificationDispatchAuditRepository>(),
-    )
-    ..registerLazySingleton<QoshniNotificationDispatchCoordinator>(() {
-      final auditRepo =
-          getIt<InMemoryQoshniNotificationDispatchAuditRepository>();
-      final coordinator = QoshniNotificationDispatchCoordinator(
-        preferenceRepository: getIt<QoshniNotificationPreferenceRepository>(),
-        inboxRepository: getIt<QoshniNotificationRepository>(),
-        auditRepository: auditRepo,
-        channelAdapters: buildSimulatedQoshniNotificationChannelAdapters(),
-      );
-      coordinator.auditIdFactory = auditRepo.nextAuditRecordId;
-      return coordinator;
-    })
-    ..registerLazySingleton<QoshniNotificationDispatchController>(
-      () => QoshniNotificationDispatchController(
-        getIt<QoshniNotificationDispatchCoordinator>(),
-        getIt<QoshniNotificationDispatchAuditRepository>(),
-        getIt<QoshniNotificationController>(),
-      ),
-    )
-    ..registerLazySingleton<QoshniNotificationTemplateRepository>(
-      InMemoryQoshniNotificationTemplateRepository.new,
-    )
-    ..registerLazySingleton<QoshniNotificationTemplateController>(
-      () => QoshniNotificationTemplateController(
-        getIt<QoshniNotificationTemplateRepository>(),
-      ),
-    )
-    ..registerLazySingleton<QoshniSystemMessageRepository>(
-      InMemoryQoshniSystemMessageRepository.new,
-    )
-    ..registerLazySingleton<QoshniSystemMessageController>(
-      () => QoshniSystemMessageController(
-        getIt<QoshniSystemMessageRepository>(),
-      ),
-    )
-    ..registerLazySingleton<QoshniConversationRepository>(
-      InMemoryQoshniConversationRepository.new,
-    )
-    ..registerLazySingleton<QoshniConversationController>(
-      () => QoshniConversationController(
-        getIt<QoshniConversationRepository>(),
       ),
     )
     ..registerLazySingleton<QoshniPlatformGovernanceRepository>(
@@ -983,41 +890,8 @@ Future<void> configureDependencies(AppConfig config) async {
         config: getIt<AppConfig>(),
       ),
     )
-    ..registerLazySingleton<QoshniSearchVocabularyRepository>(
-      InMemoryQoshniSearchVocabularyRepository.new,
-    )
-    ..registerLazySingleton<QoshniSearchQueryProcessor>(
-      () => QoshniSearchQueryProcessor(
-        getIt<QoshniSearchVocabularyRepository>(),
-      ),
-    )
-    ..registerLazySingleton<QoshniSearchAutocompleteService>(
-      () => QoshniSearchAutocompleteService(
-        getIt<QoshniSearchVocabularyRepository>(),
-      ),
-    )
-    ..registerLazySingleton<QoshniSearchIndexRepository>(
-      InMemoryQoshniSearchIndexRepository.new,
-    )
-    ..registerLazySingleton<QoshniSearchExecutionService>(
-      () => QoshniSearchExecutionService(
-        queryProcessor: getIt<QoshniSearchQueryProcessor>(),
-        indexRepository: getIt<QoshniSearchIndexRepository>(),
-      ),
-    )
-    ..registerLazySingleton<RemoteQoshniSearchDataSource>(
-      () => RemoteQoshniSearchDataSource(apiClient: getIt<ApiClient>()),
-    )
     ..registerLazySingleton<QoshniSearchMapFocusController>(
       QoshniSearchMapFocusController.new,
-    )
-    ..registerLazySingleton<QoshniSearchExecutionCoordinator>(
-      () => QoshniSearchExecutionCoordinator(
-        config: getIt<AppConfig>(),
-        demoExecutionService: getIt<QoshniSearchExecutionService>(),
-        remoteDataSource: getIt<RemoteQoshniSearchDataSource>(),
-        authController: getIt<AuthController>(),
-      ),
     )
     ..registerLazySingleton<QoshniLocationProvider>(
       GeolocatorQoshniLocationProvider.new,

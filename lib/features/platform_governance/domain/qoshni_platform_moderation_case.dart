@@ -1,4 +1,4 @@
-import 'package:qoshni/features/notifications/domain/qoshni_notification_provenance.dart';
+import 'package:qoshni/features/platform_governance/domain/qoshni_governance_provenance.dart';
 import 'package:qoshni/features/platform_governance/domain/qoshni_platform_governance_history_entry.dart';
 import 'package:qoshni/features/platform_governance/domain/qoshni_platform_moderation_case_status.dart';
 import 'package:qoshni/features/platform_governance/domain/qoshni_platform_moderation_target_type.dart';
@@ -36,8 +36,8 @@ class QoshniPlatformModerationCase {
   final DateTime updatedAt;
   final List<QoshniPlatformGovernanceHistoryEntry> history;
 
-  QoshniNotificationProvenance get provenance =>
-      QoshniNotificationProvenance.syntheticDemo;
+  QoshniGovernanceProvenance get provenance =>
+      QoshniGovernanceProvenance.syntheticDemo;
 
   QoshniPlatformModerationCase copyWith({
     QoshniPlatformModerationCaseStatus? status,

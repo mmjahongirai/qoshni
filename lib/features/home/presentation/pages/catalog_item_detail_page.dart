@@ -1,297 +1,251 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qoshni/core/localization/generated/app_localizations.dart';
-import 'package:qoshni/core/responsive/responsive_layout.dart';
+import 'package:qoshni/core/network/json_api.dart';
 import 'package:qoshni/core/theme/app_tokens.dart';
 import 'package:qoshni/core/widgets/app_empty_state.dart';
 import 'package:qoshni/core/widgets/app_price_text.dart';
 import 'package:qoshni/core/widgets/app_surface_card.dart';
-import 'package:qoshni/core/widgets/category_icon_badge.dart';
-import 'package:qoshni/core/widgets/demo_content_badge.dart';
-import 'package:qoshni/features/home/presentation/data/business_catalog_mock_data.dart';
-import 'package:qoshni/features/home/presentation/data/home_mock_data.dart';
-import 'package:qoshni/features/home/presentation/data/mock_business_id.dart';
 import 'package:qoshni/di/injection.dart';
-import 'package:qoshni/features/home/presentation/cart/cart_controller.dart';
-import 'package:qoshni/features/home/presentation/data/mock_catalog_item_id.dart';
+import 'package:qoshni/features/checkout/application/qoshni_cart_service.dart';
+import 'package:qoshni/features/checkout/domain/qoshni_cart_item.dart';
+import 'package:qoshni/features/checkout/domain/qoshni_cart_line_reference.dart';
+import 'package:qoshni/features/checkout/domain/qoshni_universal_cart.dart';
+import 'package:qoshni/features/home/presentation/cart/cart_currency_format.dart';
+import 'package:qoshni/features/home/presentation/widgets/home_cart_header_button.dart';
+import 'package:qoshni/features/shops/shop.dart';
+import 'package:qoshni/features/shops/shop_api.dart';
+import 'package:qoshni/features/shops/shop_widgets.dart';
 
-class CatalogItemDetailPage extends StatelessWidget {
+/// One item of a shop, with the button that puts it in the cart.
+class CatalogItemDetailPage extends StatefulWidget {
   const CatalogItemDetailPage({
     required this.businessId,
     required this.catalogItemId,
     super.key,
   });
 
-  final MockBusinessId? businessId;
-  final MockCatalogItemId? catalogItemId;
+  final String businessId;
+  final String catalogItemId;
+
+  @override
+  State<CatalogItemDetailPage> createState() => _CatalogItemDetailPageState();
+}
+
+class _CatalogItemDetailPageState extends State<CatalogItemDetailPage> {
+  bool _loading = true;
+  bool _failed = false;
+  ShopCatalog? _shop;
+  ShopItem? _item;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    ShopCatalog? shop;
+    var failed = false;
+    try {
+      shop = await getIt<ShopApi>().catalog(widget.businessId);
+    } on ApiFailure {
+      failed = true;
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _loading = false;
+      _failed = failed;
+      _shop = shop;
+      _item = shop?.items
+          .where((item) => item.stableId == widget.catalogItemId)
+          .firstOrNull;
+    });
+  }
+
+  void _retry() {
+    setState(() => _loading = true);
+    _load();
+  }
+
+  Future<void> _addToCart(ShopCatalog shop, ShopItem item) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final cart = getIt<QoshniCartService>();
+    QoshniCartMutationResult add() => cart.addLine(
+          reference: QoshniCartLineReference(
+            businessStableId: widget.businessId,
+            catalogItemStableId: item.stableId,
+          ),
+          product: QoshniCartProduct(
+            title: item.title,
+            businessTitle: shop.title,
+            unitPriceSom: item.priceSom,
+            isService: item.kind == ShopItemKind.service,
+            photoUrl: item.photos.firstOrNull?.thumbnailUrl,
+          ),
+        );
+
+    var result = add();
+    if (result == QoshniCartMutationResult.otherBusiness) {
+      if (!await _confirmReplace(cart.cart)) {
+        return;
+      }
+      cart.clear();
+      result = add();
+    }
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            result == QoshniCartMutationResult.success
+                ? l10n.cartAddedSnackBar(item.title)
+                : l10n.cartLimitReached,
+          ),
+        ),
+      );
+  }
+
+  /// One order is served by one shop.
+  Future<bool> _confirmReplace(QoshniUniversalCart cart) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.cartOtherShopTitle),
+        content: Text(
+          l10n.cartOtherShopBody(cart.linesInOrder.first.product.businessTitle),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cartClearConfirmCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.cartOtherShopConfirm),
+          ),
+        ],
+      ),
+    );
+    return confirmed ?? false;
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
-    final businessRouteId = businessId;
-    final itemRouteId = catalogItemId;
-
-    final business = businessRouteId == null
-        ? null
-        : findMockBusinessById(l10n, colorScheme, businessRouteId);
-
-    final catalogItem = businessRouteId != null && itemRouteId != null
-        ? findCatalogItemForBusiness(
-            l10n: l10n,
-            businessId: businessRouteId,
-            catalogItemId: itemRouteId,
-          )
-        : null;
-
+    final shop = _shop;
+    final item = _item;
+    final Widget body;
+    if (_loading) {
+      body = const Center(child: CircularProgressIndicator());
+    } else if (_failed) {
+      body = Center(child: ShopLoadFailed(onRetry: _retry));
+    } else if (shop == null || item == null) {
+      body = Center(
+        child: AppEmptyState(
+          icon: Icons.inventory_2_outlined,
+          title: l10n.catalogItemDetailNotFoundTitle,
+          message: l10n.catalogItemDetailNotFoundBody,
+        ),
+      );
+    } else {
+      body = _details(l10n, shop, item);
+    }
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(onPressed: () => context.pop()),
-        title: Text(
-          catalogItem?.name ?? l10n.catalogItemDetailNotFoundTitle,
-        ),
+        title: Text(item?.title ?? ''),
+        actions: const [HomeCartHeaderButton()],
       ),
-      body: SafeArea(
-        child: ResponsiveLayout(
-          phone: _CatalogItemDetailBody(
-            maxWidth: 520,
-            l10n: l10n,
-            business: business,
-            catalogItem: catalogItem,
-          ),
-          tablet: _CatalogItemDetailBody(
-            maxWidth: 760,
-            l10n: l10n,
-            business: business,
-            catalogItem: catalogItem,
-          ),
-        ),
-      ),
+      body: SafeArea(child: body),
     );
   }
-}
 
-class _CatalogItemDetailBody extends StatelessWidget {
-  const _CatalogItemDetailBody({
-    required this.maxWidth,
-    required this.l10n,
-    required this.business,
-    required this.catalogItem,
-  });
-
-  final double maxWidth;
-  final AppLocalizations l10n;
-  final NearbyBusinessItem? business;
-  final BusinessCatalogItem? catalogItem;
-
-  @override
-  Widget build(BuildContext context) {
-    if (business == null || catalogItem == null) {
-      return _CatalogItemNotFoundState(l10n: l10n);
-    }
-
-    final item = catalogItem!;
-    final parent = business!;
-    final colorScheme = Theme.of(context).colorScheme;
+  Widget _details(AppLocalizations l10n, ShopCatalog shop, ShopItem item) {
+    final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final typeLabel = catalogItemKindLabel(item.kind, l10n);
-    final samplePriceUzs = item.samplePriceUzs;
-
-    return Align(
-      alignment: Alignment.topCenter,
-      child: SingleChildScrollView(
-        padding: responsivePagePadding(context),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AppSurfaceCard(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const DemoContentBadge(),
-                    const SizedBox(height: AppSpacing.sm),
-                    CategoryIconBadge(
-                      icon: item.icon,
-                      accent: colorScheme.primary,
-                      size: 64,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(
-                      item.name,
-                      style: textTheme.headlineSmall,
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      typeLabel,
-                      style: textTheme.titleSmall?.copyWith(
-                        color: colorScheme.primary,
-                        fontWeight: FontWeight.w600,
+    return ShopPageWidth(
+      child: ListView(
+        children: [
+          AppSurfaceCard(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (item.photos.length < 2)
+                  ShopPhotoView(
+                    url: item.photos.firstOrNull?.mediumUrl,
+                    icon: shopItemIcon(item.kind),
+                    height: 260,
+                    fit: BoxFit.contain,
+                  )
+                else
+                  SizedBox(
+                    height: 260,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: item.photos.length,
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(width: AppSpacing.xs),
+                      itemBuilder: (_, index) => ShopPhotoView(
+                        url: item.photos[index].mediumUrl,
+                        icon: shopItemIcon(item.kind),
+                        width: 260,
+                        height: 260,
                       ),
                     ),
-                    if (samplePriceUzs != null) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      AppPriceText(
-                        label: formatCatalogSamplePrice(samplePriceUzs, l10n),
-                        emphasis: PriceEmphasis.total,
-                      ),
-                    ],
-                  ],
+                  ),
+                const SizedBox(height: AppSpacing.md),
+                Text(item.title, style: textTheme.headlineSmall),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  item.kind == ShopItemKind.service
+                      ? l10n.catalogItemTypeService
+                      : l10n.catalogItemTypeProduct,
+                  style: textTheme.titleSmall?.copyWith(color: scheme.primary),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AppSurfaceCard(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.storefront_outlined,
-                          size: 20,
-                          color: colorScheme.primary,
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Text(
-                          l10n.catalogItemDetailParentBusiness,
-                          style: textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      parent.name,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
+                const SizedBox(height: AppSpacing.sm),
+                AppPriceText(
+                  label: formatSom(l10n, item.priceSom),
+                  emphasis: PriceEmphasis.total,
                 ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AppSurfaceCard(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.description_outlined,
-                          size: 20,
-                          color: colorScheme.primary,
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Text(
-                          l10n.catalogItemDetailSectionDescription,
-                          style: textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      item.description,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                        height: 1.4,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              _CatalogAddToCartSection(
-                l10n: l10n,
-                businessId: parent.id,
-                catalogItemId: item.id,
-                catalogItem: item,
-              ),
-              const SizedBox(height: 12),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CatalogAddToCartSection extends StatelessWidget {
-  const _CatalogAddToCartSection({
-    required this.l10n,
-    required this.businessId,
-    required this.catalogItemId,
-    required this.catalogItem,
-  });
-
-  final AppLocalizations l10n;
-  final MockBusinessId businessId;
-  final MockCatalogItemId catalogItemId;
-  final BusinessCatalogItem catalogItem;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-    final cartController = getIt<CartController>();
-    final hasPrice = catalogItem.samplePriceUzs != null;
-
-    if (!hasPrice) {
-      return AppSurfaceCard(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Text(
-          l10n.cartCannotAddNoPrice,
-          style: textTheme.bodyMedium?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-            height: 1.35,
-          ),
-        ),
-      );
-    }
-
-    return FilledButton.icon(
-      onPressed: () {
-        final added = cartController.addCatalogItem(
-          l10n: l10n,
-          businessId: businessId,
-          catalogItemId: catalogItemId,
-        );
-        if (!context.mounted) {
-          return;
-        }
-        if (added) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(l10n.cartAddedSnackBar(catalogItem.name)),
+              ],
             ),
-          );
-        }
-      },
-      icon: const Icon(Icons.add_shopping_cart_outlined),
-      label: Text(l10n.cartAddToCart),
-    );
-  }
-}
-
-class _CatalogItemNotFoundState extends StatelessWidget {
-  const _CatalogItemNotFoundState({required this.l10n});
-
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: AppEmptyState(
-        icon: Icons.inventory_2_outlined,
-        title: l10n.catalogItemDetailNotFoundTitle,
-        message: l10n.catalogItemDetailNotFoundBody,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          AppSurfaceCard(
+            onTap: () => openShop(context, widget.businessId),
+            child: Row(
+              children: [
+                Icon(Icons.storefront_outlined, color: scheme.primary),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(child: Text(shop.title)),
+                const Icon(Icons.chevron_right_rounded),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          if (!item.inStock)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+              child: Text(
+                shopItemUnavailableLabel(l10n, item),
+                textAlign: TextAlign.center,
+                style: textTheme.bodyMedium?.copyWith(color: scheme.error),
+              ),
+            ),
+          FilledButton.icon(
+            key: const ValueKey('add-to-cart'),
+            onPressed: item.inStock ? () => _addToCart(shop, item) : null,
+            icon: const Icon(Icons.add_shopping_cart_outlined),
+            label: Text(l10n.cartAddToCart),
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
       ),
     );
   }

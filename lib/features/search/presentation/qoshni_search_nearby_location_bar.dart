@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:qoshni/core/localization/generated/app_localizations.dart';
-import 'package:qoshni/core/theme/app_tokens.dart';
 import 'package:qoshni/di/injection.dart';
 import 'package:qoshni/features/location/application/qoshni_map_location_controller.dart';
 import 'package:qoshni/features/location/application/qoshni_saved_places_controller.dart';
 import 'package:qoshni/features/location/application/qoshni_search_location_selection_controller.dart';
-import 'package:qoshni/features/location/domain/qoshni_location_search_policy.dart';
 import 'package:qoshni/features/location/domain/qoshni_search_location_origin.dart';
 
 class QoshniSearchNearbyLocationBar extends StatelessWidget {
@@ -34,7 +32,7 @@ class QoshniSearchNearbyLocationBar extends StatelessWidget {
               onChanged: (enabled) {
                 if (!enabled) {
                   selection.clear();
-                } else if (mapLocation.deviceSnapshot?.isDeviceDerived == true) {
+                } else if (mapLocation.devicePlace != null) {
                   selection.useDeviceFix(mapLocation);
                 } else if (savedPlaces.places.isNotEmpty) {
                   selection.useSavedPlace(savedPlaces.places.first);
@@ -63,34 +61,18 @@ class QoshniSearchNearbyLocationBar extends StatelessWidget {
                     onChanged();
                   },
                 ),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text('${l10n.searchNearbyRadiusPrefix} ${selection.nearbyRadiusMeters} m'),
-                  ),
-                  IconButton(
-                    tooltip: l10n.searchNearbyUseDeviceAction,
-                    onPressed: mapLocation.deviceSnapshot?.isDeviceDerived == true
-                        ? () {
-                            selection.useDeviceFix(mapLocation);
-                            onChanged();
-                          }
-                        : null,
+              if (mapLocation.devicePlace != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () {
+                      selection.useDeviceFix(mapLocation);
+                      onChanged();
+                    },
                     icon: const Icon(Icons.my_location_outlined),
+                    label: Text(l10n.searchNearbyUseDeviceAction),
                   ),
-                ],
-              ),
-              Slider(
-                min: kQoshniSearchMinRadiusMeters.toDouble(),
-                max: kQoshniSearchMaxRadiusMeters.toDouble(),
-                divisions: 8,
-                value: selection.nearbyRadiusMeters.toDouble(),
-                label: '${selection.nearbyRadiusMeters} m',
-                onChanged: (value) {
-                  selection.setRadiusMeters(value.round());
-                  onChanged();
-                },
-              ),
+                ),
             ],
           ],
         );

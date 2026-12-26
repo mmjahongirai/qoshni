@@ -1,4 +1,4 @@
-import 'package:qoshni/features/notifications/domain/qoshni_notification_provenance.dart';
+import 'package:qoshni/features/platform_governance/domain/qoshni_governance_provenance.dart';
 import 'package:qoshni/features/platform_governance/domain/qoshni_platform_admin_status.dart';
 
 class QoshniPlatformAdminIdentity {
@@ -24,8 +24,8 @@ class QoshniPlatformAdminIdentity {
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  QoshniNotificationProvenance get provenance =>
-      QoshniNotificationProvenance.syntheticDemo;
+  QoshniGovernanceProvenance get provenance =>
+      QoshniGovernanceProvenance.syntheticDemo;
 
   QoshniPlatformAdminIdentity copyWith({
     QoshniPlatformAdminStatus? status,

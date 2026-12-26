@@ -11,7 +11,6 @@ class QoshniPriceLineSnapshot {
     required this.unitPriceSom,
     required this.lineSubtotalSom,
     required this.currencyCode,
-    required this.isDemoPricing,
   });
 
   final String businessStableId;
@@ -22,7 +21,6 @@ class QoshniPriceLineSnapshot {
   final int unitPriceSom;
   final int lineSubtotalSom;
   final String currencyCode;
-  final bool isDemoPricing;
 }
 
 class QoshniPriceQuote {
@@ -37,7 +35,6 @@ class QoshniPriceQuote {
     required this.deliveryFeeSom,
     required this.taxSom,
     required this.totalSom,
-    required this.isDemoPricing,
   });
 
   final String quoteId;
@@ -50,9 +47,6 @@ class QoshniPriceQuote {
   final int deliveryFeeSom;
   final int taxSom;
   final int totalSom;
-  final bool isDemoPricing;
-
-  bool get isAuthoritativeBackend => !isDemoPricing;
 }
 
 int sumLineSubtotalsSom(List<QoshniPriceLineSnapshot> lines) {

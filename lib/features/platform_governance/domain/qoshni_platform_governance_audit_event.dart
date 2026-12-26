@@ -1,4 +1,4 @@
-import 'package:qoshni/features/notifications/domain/qoshni_notification_provenance.dart';
+import 'package:qoshni/features/platform_governance/domain/qoshni_governance_provenance.dart';
 import 'package:qoshni/features/platform_governance/domain/qoshni_platform_authorization_reason.dart';
 import 'package:qoshni/features/platform_governance/domain/qoshni_platform_governance_audit_entity_type.dart';
 import 'package:qoshni/features/platform_governance/domain/qoshni_platform_governance_audit_operation_type.dart';
@@ -40,6 +40,6 @@ class QoshniPlatformGovernanceAuditEvent {
   final String? branchReference;
   final bool isSeedRecord;
 
-  QoshniNotificationProvenance get provenance =>
-      QoshniNotificationProvenance.syntheticDemo;
+  QoshniGovernanceProvenance get provenance =>
+      QoshniGovernanceProvenance.syntheticDemo;
 }

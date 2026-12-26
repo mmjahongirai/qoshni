@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:qoshni/core/localization/generated/app_localizations.dart';
 import 'package:qoshni/core/responsive/breakpoints.dart';
 import 'package:qoshni/core/theme/app_tokens.dart';
 import 'package:qoshni/core/widgets/category_icon_badge.dart';
-import 'package:qoshni/features/home/presentation/data/home_mock_data.dart';
 import 'package:qoshni/features/home/presentation/data/service_category_id.dart';
 
 /// Grid column count for category shortcuts from available content width.
@@ -24,7 +24,7 @@ class ServiceCategoryGrid extends StatelessWidget {
     super.key,
   });
 
-  final List<HomeServiceCategoryItem> categories;
+  final List<ServiceCategoryId> categories;
   final ValueChanged<ServiceCategoryId> onCategorySelected;
 
   @override
@@ -47,7 +47,7 @@ class ServiceCategoryGrid extends StatelessWidget {
             final category = categories[index];
             return _CategoryCard(
               category: category,
-              onTap: () => onCategorySelected(category.id),
+              onTap: () => onCategorySelected(category),
             );
           },
         );
@@ -62,7 +62,7 @@ class _CategoryCard extends StatelessWidget {
     required this.onTap,
   });
 
-  final HomeServiceCategoryItem category;
+  final ServiceCategoryId category;
   final VoidCallback onTap;
 
   @override
@@ -94,14 +94,14 @@ class _CategoryCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 CategoryIconBadge(
-                  icon: category.icon,
+                  icon: serviceCategoryIcon(category),
                   accent: colorScheme.primary,
                   size: 36,
                   iconSize: AppIconSize.sm,
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  category.label,
+                  serviceCategoryLabel(category, AppLocalizations.of(context)),
                   style: textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w600,
                     height: 1.15,

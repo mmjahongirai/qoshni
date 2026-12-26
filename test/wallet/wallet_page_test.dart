@@ -21,7 +21,6 @@ const _configured = AppConfig(
   enableLogging: false,
   enableBusinessProfileSamples: false,
   enableBusinessOfferingSamples: false,
-  enableRemoteSearchDiscovery: false,
 );
 
 const _wallet = WalletBalance(

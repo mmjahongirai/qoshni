@@ -21,7 +21,6 @@ const _configured = AppConfig(
   enableLogging: false,
   enableBusinessProfileSamples: true,
   enableBusinessOfferingSamples: true,
-  enableRemoteSearchDiscovery: false,
 );
 
 const _unconfigured = AppConfig(
@@ -31,7 +30,6 @@ const _unconfigured = AppConfig(
   enableLogging: false,
   enableBusinessProfileSamples: true,
   enableBusinessOfferingSamples: true,
-  enableRemoteSearchDiscovery: false,
 );
 
 Map<String, dynamic> _item({int price = 8000, int revision = 1}) {

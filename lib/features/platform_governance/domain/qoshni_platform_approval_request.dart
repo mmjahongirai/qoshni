@@ -1,4 +1,4 @@
-import 'package:qoshni/features/notifications/domain/qoshni_notification_provenance.dart';
+import 'package:qoshni/features/platform_governance/domain/qoshni_governance_provenance.dart';
 import 'package:qoshni/features/platform_governance/domain/qoshni_platform_approval_proposal_type.dart';
 import 'package:qoshni/features/platform_governance/domain/qoshni_platform_approval_request_status.dart';
 import 'package:qoshni/features/platform_governance/domain/qoshni_platform_permission.dart';
@@ -36,6 +36,6 @@ class QoshniPlatformApprovalRequest {
   final String? businessReference;
   final bool isSeedRecord;
 
-  QoshniNotificationProvenance get provenance =>
-      QoshniNotificationProvenance.syntheticDemo;
+  QoshniGovernanceProvenance get provenance =>
+      QoshniGovernanceProvenance.syntheticDemo;
 }

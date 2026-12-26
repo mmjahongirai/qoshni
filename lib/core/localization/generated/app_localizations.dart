@@ -181,80 +181,14 @@ abstract class AppLocalizations {
   /// No description provided for @mapNearbyLoadingVerified.
   ///
   /// In en, this message translates to:
-  /// **'Loading verified nearby branches…'**
+  /// **'Loading shops…'**
   String get mapNearbyLoadingVerified;
 
   /// No description provided for @mapNearbyNoVerifiedBranches.
   ///
   /// In en, this message translates to:
-  /// **'No verified branch coordinates nearby from search. Demo catalog pins are not shown on the map.'**
+  /// **'No shops on the map yet.'**
   String get mapNearbyNoVerifiedBranches;
-
-  /// No description provided for @homeNearbyChainsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Nearby chains & essentials'**
-  String get homeNearbyChainsTitle;
-
-  /// No description provided for @homeNearbyChainsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Find branches and everyday places quickly.'**
-  String get homeNearbyChainsSubtitle;
-
-  /// No description provided for @homeEssentialSupermarkets.
-  ///
-  /// In en, this message translates to:
-  /// **'Supermarkets'**
-  String get homeEssentialSupermarkets;
-
-  /// No description provided for @homeEssentialPharmacies.
-  ///
-  /// In en, this message translates to:
-  /// **'Pharmacies'**
-  String get homeEssentialPharmacies;
-
-  /// No description provided for @homeEssentialHospitals.
-  ///
-  /// In en, this message translates to:
-  /// **'Hospitals & clinics'**
-  String get homeEssentialHospitals;
-
-  /// No description provided for @homeEssentialRestaurants.
-  ///
-  /// In en, this message translates to:
-  /// **'Cafes & restaurants'**
-  String get homeEssentialRestaurants;
-
-  /// No description provided for @homeEssentialPlaceTypeHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo category shortcut'**
-  String get homeEssentialPlaceTypeHint;
-
-  /// No description provided for @homeMapLegendMarkets.
-  ///
-  /// In en, this message translates to:
-  /// **'Markets'**
-  String get homeMapLegendMarkets;
-
-  /// No description provided for @homeMapLegendPharmacy.
-  ///
-  /// In en, this message translates to:
-  /// **'Pharmacy'**
-  String get homeMapLegendPharmacy;
-
-  /// No description provided for @homeMapLegendHealth.
-  ///
-  /// In en, this message translates to:
-  /// **'Health'**
-  String get homeMapLegendHealth;
-
-  /// No description provided for @homeMapLegendFood.
-  ///
-  /// In en, this message translates to:
-  /// **'Food'**
-  String get homeMapLegendFood;
 
   /// No description provided for @mapPlaceholderTitle.
   ///
@@ -436,12 +370,6 @@ abstract class AppLocalizations {
   /// **'Saved place'**
   String get searchNearbySavedPlaceLabel;
 
-  /// No description provided for @searchNearbyRadiusPrefix.
-  ///
-  /// In en, this message translates to:
-  /// **'Radius:'**
-  String get searchNearbyRadiusPrefix;
-
   /// No description provided for @searchNearbyUseDeviceAction.
   ///
   /// In en, this message translates to:
@@ -484,12 +412,6 @@ abstract class AppLocalizations {
   /// **'Restaurants'**
   String get categoryRestaurants;
 
-  /// No description provided for @categoryPharmacy.
-  ///
-  /// In en, this message translates to:
-  /// **'Pharmacy'**
-  String get categoryPharmacy;
-
   /// No description provided for @categoryShops.
   ///
   /// In en, this message translates to:
@@ -508,299 +430,11 @@ abstract class AppLocalizations {
   /// **'Rent'**
   String get categoryRent;
 
-  /// No description provided for @nearbyMock1Name.
-  ///
-  /// In en, this message translates to:
-  /// **'Baraka Market'**
-  String get nearbyMock1Name;
-
-  /// No description provided for @nearbyMock1Distance.
-  ///
-  /// In en, this message translates to:
-  /// **'0.8 km'**
-  String get nearbyMock1Distance;
-
-  /// No description provided for @nearbyMock1Description.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional neighborhood grocery with fresh produce and everyday essentials (demo listing).'**
-  String get nearbyMock1Description;
-
-  /// No description provided for @nearbyMock1Address.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample District, Demo Street 12'**
-  String get nearbyMock1Address;
-
-  /// No description provided for @nearbyMock1Hours.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily, 8:00–22:00'**
-  String get nearbyMock1Hours;
-
-  /// No description provided for @nearbyMock2Name.
-  ///
-  /// In en, this message translates to:
-  /// **'Samarkand Cafe'**
-  String get nearbyMock2Name;
-
-  /// No description provided for @nearbyMock2Distance.
-  ///
-  /// In en, this message translates to:
-  /// **'1.2 km'**
-  String get nearbyMock2Distance;
-
-  /// No description provided for @nearbyMock2Description.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional cafe serving local-style dishes and drinks for this MVP preview.'**
-  String get nearbyMock2Description;
-
-  /// No description provided for @nearbyMock2Address.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample District, Demo Avenue 5'**
-  String get nearbyMock2Address;
-
-  /// No description provided for @nearbyMock2Hours.
-  ///
-  /// In en, this message translates to:
-  /// **'Mon–Sun, 9:00–23:00'**
-  String get nearbyMock2Hours;
-
-  /// No description provided for @nearbyMock3Name.
-  ///
-  /// In en, this message translates to:
-  /// **'Shifo Plus'**
-  String get nearbyMock3Name;
-
-  /// No description provided for @nearbyMock3Distance.
-  ///
-  /// In en, this message translates to:
-  /// **'1.5 km'**
-  String get nearbyMock3Distance;
-
-  /// No description provided for @nearbyMock3Description.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional pharmacy mock entry for over-the-counter items in the demo catalog.'**
-  String get nearbyMock3Description;
-
-  /// No description provided for @nearbyMock3Address.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample District, Health Lane 3'**
-  String get nearbyMock3Address;
-
-  /// No description provided for @nearbyMock3Hours.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily, 8:00–20:00'**
-  String get nearbyMock3Hours;
-
-  /// No description provided for @listingMockShop1Name.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample — Tech Corner'**
-  String get listingMockShop1Name;
-
-  /// No description provided for @listingMockShop1Distance.
-  ///
-  /// In en, this message translates to:
-  /// **'1.0 km'**
-  String get listingMockShop1Distance;
-
-  /// No description provided for @listingMockShop1Description.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional electronics shop used to preview category listings.'**
-  String get listingMockShop1Description;
-
-  /// No description provided for @listingMockShop1Address.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo Mall, Level 1, Unit 7'**
-  String get listingMockShop1Address;
-
-  /// No description provided for @listingMockShop1Hours.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily, 10:00–21:00'**
-  String get listingMockShop1Hours;
-
-  /// No description provided for @listingMockShop2Name.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample — Style Shop'**
-  String get listingMockShop2Name;
-
-  /// No description provided for @listingMockShop2Distance.
-  ///
-  /// In en, this message translates to:
-  /// **'1.8 km'**
-  String get listingMockShop2Distance;
-
-  /// No description provided for @listingMockShop2Description.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional clothing boutique mock for the shops category.'**
-  String get listingMockShop2Description;
-
-  /// No description provided for @listingMockShop2Address.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo Bazaar, Row B, Shop 14'**
-  String get listingMockShop2Address;
-
-  /// No description provided for @listingMockShop2Hours.
-  ///
-  /// In en, this message translates to:
-  /// **'Tue–Sun, 10:00–19:00'**
-  String get listingMockShop2Hours;
-
-  /// No description provided for @listingMockMaster1Name.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample — Pipe Fix'**
-  String get listingMockMaster1Name;
-
-  /// No description provided for @listingMockMaster1Distance.
-  ///
-  /// In en, this message translates to:
-  /// **'2.1 km'**
-  String get listingMockMaster1Distance;
-
-  /// No description provided for @listingMockMaster1Description.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional plumbing service mock for home repairs preview.'**
-  String get listingMockMaster1Description;
-
-  /// No description provided for @listingMockMaster1Address.
-  ///
-  /// In en, this message translates to:
-  /// **'On-call — demo service area only'**
-  String get listingMockMaster1Address;
-
-  /// No description provided for @listingMockMaster1Hours.
-  ///
-  /// In en, this message translates to:
-  /// **'Mon–Sat, 9:00–18:00'**
-  String get listingMockMaster1Hours;
-
-  /// No description provided for @listingMockMaster2Name.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample — Electric Help'**
-  String get listingMockMaster2Name;
-
-  /// No description provided for @listingMockMaster2Distance.
-  ///
-  /// In en, this message translates to:
-  /// **'2.6 km'**
-  String get listingMockMaster2Distance;
-
-  /// No description provided for @listingMockMaster2Description.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional electrician mock entry for the masters category.'**
-  String get listingMockMaster2Description;
-
-  /// No description provided for @listingMockMaster2Address.
-  ///
-  /// In en, this message translates to:
-  /// **'On-call — demo service area only'**
-  String get listingMockMaster2Address;
-
-  /// No description provided for @listingMockMaster2Hours.
-  ///
-  /// In en, this message translates to:
-  /// **'Mon–Fri, 8:00–17:00'**
-  String get listingMockMaster2Hours;
-
-  /// No description provided for @listingMockRent1Name.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample — Apartment Hub'**
-  String get listingMockRent1Name;
-
-  /// No description provided for @listingMockRent1Distance.
-  ///
-  /// In en, this message translates to:
-  /// **'3.0 km'**
-  String get listingMockRent1Distance;
-
-  /// No description provided for @listingMockRent1Description.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional short-term apartment rental mock for the rent category.'**
-  String get listingMockRent1Description;
-
-  /// No description provided for @listingMockRent1Address.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample District, Demo Residence Block'**
-  String get listingMockRent1Address;
-
-  /// No description provided for @listingMockRent1Hours.
-  ///
-  /// In en, this message translates to:
-  /// **'Office hours: Mon–Fri, 9:00–18:00'**
-  String get listingMockRent1Hours;
-
-  /// No description provided for @listingMockRent2Name.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample — Car Rent'**
-  String get listingMockRent2Name;
-
-  /// No description provided for @listingMockRent2Distance.
-  ///
-  /// In en, this message translates to:
-  /// **'3.4 km'**
-  String get listingMockRent2Distance;
-
-  /// No description provided for @listingMockRent2Description.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional car rental mock entry for local mobility preview.'**
-  String get listingMockRent2Description;
-
-  /// No description provided for @listingMockRent2Address.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo Airport Road, Parking Lot C'**
-  String get listingMockRent2Address;
-
-  /// No description provided for @listingMockRent2Hours.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily, 7:00–22:00'**
-  String get listingMockRent2Hours;
-
-  /// No description provided for @businessDetailSectionAbout.
-  ///
-  /// In en, this message translates to:
-  /// **'About'**
-  String get businessDetailSectionAbout;
-
   /// No description provided for @businessDetailSectionLocation.
   ///
   /// In en, this message translates to:
   /// **'Location'**
   String get businessDetailSectionLocation;
-
-  /// No description provided for @businessDetailSectionHours.
-  ///
-  /// In en, this message translates to:
-  /// **'Hours'**
-  String get businessDetailSectionHours;
-
-  /// No description provided for @businessDetailInfoNotAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Not provided in this demo listing.'**
-  String get businessDetailInfoNotAvailable;
 
   /// No description provided for @businessDetailNotFoundTitle.
   ///
@@ -883,7 +517,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchInitialBody.
   ///
   /// In en, this message translates to:
-  /// **'Type a service, store, or category name.'**
+  /// **'Type the name of a shop, product or service.'**
   String get searchInitialBody;
 
   /// No description provided for @searchEmptyTitle.
@@ -898,59 +532,17 @@ abstract class AppLocalizations {
   /// **'Try a different search term.'**
   String get searchEmptyBody;
 
-  /// No description provided for @searchSpellingSuggestionLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Did you mean'**
-  String get searchSpellingSuggestionLabel;
-
   /// No description provided for @searchLoadMore.
   ///
   /// In en, this message translates to:
   /// **'Load more results'**
   String get searchLoadMore;
 
-  /// No description provided for @searchSponsoredLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Sponsored'**
-  String get searchSponsoredLabel;
-
-  /// No description provided for @searchRemoteUnauthorizedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in to search'**
-  String get searchRemoteUnauthorizedTitle;
-
-  /// No description provided for @searchRemoteUnauthorizedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Remote search needs an active session. Sign in and try again.'**
-  String get searchRemoteUnauthorizedBody;
-
-  /// No description provided for @searchRemoteUnavailableTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Search is temporarily unavailable'**
-  String get searchRemoteUnavailableTitle;
-
-  /// No description provided for @searchRemoteUnavailableBody.
-  ///
-  /// In en, this message translates to:
-  /// **'We could not reach the search service. Check your connection and try again.'**
-  String get searchRemoteUnavailableBody;
-
   /// No description provided for @searchRemoteRetry.
   ///
   /// In en, this message translates to:
   /// **'Try again'**
   String get searchRemoteRetry;
-
-  /// No description provided for @searchCategoryEntrySubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Category'**
-  String get searchCategoryEntrySubtitle;
 
   /// No description provided for @favoritesTitle.
   ///
@@ -1009,7 +601,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileGuestBody.
   ///
   /// In en, this message translates to:
-  /// **'You are using QO‘SHNI without signing in. Account features will arrive in a later release.'**
+  /// **'You can browse shops without signing in. To order, sign in with your phone number.'**
   String get profileGuestBody;
 
   /// No description provided for @profileSectionShortcuts.
@@ -1099,14 +691,8 @@ abstract class AppLocalizations {
   /// No description provided for @businessDetailCatalogEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'No demo offerings yet'**
+  /// **'No products or services yet'**
   String get businessDetailCatalogEmptyTitle;
-
-  /// No description provided for @businessDetailCatalogEmptyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample products and services for this business will appear here in future updates.'**
-  String get businessDetailCatalogEmptyBody;
 
   /// No description provided for @catalogItemTypeProduct.
   ///
@@ -1120,24 +706,6 @@ abstract class AppLocalizations {
   /// **'Service'**
   String get catalogItemTypeService;
 
-  /// No description provided for @catalogSamplePriceDemo.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo price: {amount} so\'m'**
-  String catalogSamplePriceDemo(int amount);
-
-  /// No description provided for @catalogItemDetailSectionDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Description'**
-  String get catalogItemDetailSectionDescription;
-
-  /// No description provided for @catalogItemDetailParentBusiness.
-  ///
-  /// In en, this message translates to:
-  /// **'Business'**
-  String get catalogItemDetailParentBusiness;
-
   /// No description provided for @catalogItemDetailNotFoundTitle.
   ///
   /// In en, this message translates to:
@@ -1147,176 +715,8 @@ abstract class AppLocalizations {
   /// No description provided for @catalogItemDetailNotFoundBody.
   ///
   /// In en, this message translates to:
-  /// **'This demo item does not exist or does not belong to the selected business.'**
+  /// **'This product or service is no longer on sale.'**
   String get catalogItemDetailNotFoundBody;
-
-  /// No description provided for @catalogBarakaFreshBreadName.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample — village bread'**
-  String get catalogBarakaFreshBreadName;
-
-  /// No description provided for @catalogBarakaFreshBreadDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional daily bread listing for the demo grocery.'**
-  String get catalogBarakaFreshBreadDesc;
-
-  /// No description provided for @catalogBarakaDailyBasketName.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample — essentials basket'**
-  String get catalogBarakaDailyBasketName;
-
-  /// No description provided for @catalogBarakaDailyBasketDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional bundle of pantry staples (demo only).'**
-  String get catalogBarakaDailyBasketDesc;
-
-  /// No description provided for @catalogSamarkandPlovName.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample — house plov'**
-  String get catalogSamarkandPlovName;
-
-  /// No description provided for @catalogSamarkandPlovDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional single-portion plov for menu preview.'**
-  String get catalogSamarkandPlovDesc;
-
-  /// No description provided for @catalogSamarkandGreenTeaName.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample — green tea'**
-  String get catalogSamarkandGreenTeaName;
-
-  /// No description provided for @catalogSamarkandGreenTeaDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional teapot serving for the demo cafe.'**
-  String get catalogSamarkandGreenTeaDesc;
-
-  /// No description provided for @catalogShifoVitaminCName.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample — vitamin C tablets'**
-  String get catalogShifoVitaminCName;
-
-  /// No description provided for @catalogShifoVitaminCDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional OTC item; not a real pharmacy product.'**
-  String get catalogShifoVitaminCDesc;
-
-  /// No description provided for @catalogShifoFirstAidKitName.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample — first aid kit'**
-  String get catalogShifoFirstAidKitName;
-
-  /// No description provided for @catalogShifoFirstAidKitDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional basic kit for demonstration.'**
-  String get catalogShifoFirstAidKitDesc;
-
-  /// No description provided for @catalogTechUsbHubName.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample — USB hub'**
-  String get catalogTechUsbHubName;
-
-  /// No description provided for @catalogTechUsbHubDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional accessory for the demo electronics shop.'**
-  String get catalogTechUsbHubDesc;
-
-  /// No description provided for @catalogTechPhoneCaseName.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample — phone case'**
-  String get catalogTechPhoneCaseName;
-
-  /// No description provided for @catalogTechPhoneCaseDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional universal case listing.'**
-  String get catalogTechPhoneCaseDesc;
-
-  /// No description provided for @catalogStyleCottonTeeName.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample — cotton T-shirt'**
-  String get catalogStyleCottonTeeName;
-
-  /// No description provided for @catalogStyleCottonTeeDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional apparel item for the demo boutique.'**
-  String get catalogStyleCottonTeeDesc;
-
-  /// No description provided for @catalogPipeLeakVisitName.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample — leak inspection'**
-  String get catalogPipeLeakVisitName;
-
-  /// No description provided for @catalogPipeLeakVisitDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional call-out plumbing service (demo).'**
-  String get catalogPipeLeakVisitDesc;
-
-  /// No description provided for @catalogPipeTapInstallName.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample — tap installation'**
-  String get catalogPipeTapInstallName;
-
-  /// No description provided for @catalogPipeTapInstallDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional installation service with demo pricing.'**
-  String get catalogPipeTapInstallDesc;
-
-  /// No description provided for @catalogElectricSocketCheckName.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample — socket safety check'**
-  String get catalogElectricSocketCheckName;
-
-  /// No description provided for @catalogElectricSocketCheckDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional electrician visit for the demo catalog.'**
-  String get catalogElectricSocketCheckDesc;
-
-  /// No description provided for @catalogRentStudioNightName.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample — studio (1 night)'**
-  String get catalogRentStudioNightName;
-
-  /// No description provided for @catalogRentStudioNightDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional short-stay listing; not a real rental.'**
-  String get catalogRentStudioNightDesc;
-
-  /// No description provided for @catalogRentSedanDayName.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample — sedan (1 day)'**
-  String get catalogRentSedanDayName;
-
-  /// No description provided for @catalogRentSedanDayDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional car hire listing for demo purposes.'**
-  String get catalogRentSedanDayDesc;
 
   /// No description provided for @cartTitle.
   ///
@@ -1339,14 +739,8 @@ abstract class AppLocalizations {
   /// No description provided for @cartAddedSnackBar.
   ///
   /// In en, this message translates to:
-  /// **'{itemName} added to cart (demo)'**
+  /// **'{itemName} added to the cart'**
   String cartAddedSnackBar(String itemName);
-
-  /// No description provided for @cartCannotAddNoPrice.
-  ///
-  /// In en, this message translates to:
-  /// **'This demo item has no sample price and cannot be added to the cart total.'**
-  String get cartCannotAddNoPrice;
 
   /// No description provided for @cartEmptyTitle.
   ///
@@ -1357,7 +751,7 @@ abstract class AppLocalizations {
   /// No description provided for @cartEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Browse businesses and add demo products or services from an offering page.'**
+  /// **'Open a shop and add the product or service you need.'**
   String get cartEmptyBody;
 
   /// No description provided for @cartBrowseHome.
@@ -1399,7 +793,7 @@ abstract class AppLocalizations {
   /// No description provided for @cartClearConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'Remove all demo items from your cart?'**
+  /// **'Everything will be removed from the cart.'**
   String get cartClearConfirmBody;
 
   /// No description provided for @cartClearConfirmYes.
@@ -1414,29 +808,17 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cartClearConfirmCancel;
 
-  /// No description provided for @cartDemoAmountUzs.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} so\'m (demo sample price)'**
-  String cartDemoAmountUzs(String amount);
-
   /// No description provided for @cartLineSubtotal.
   ///
   /// In en, this message translates to:
-  /// **'Line subtotal (demo): {amount}'**
+  /// **'Total: {amount}'**
   String cartLineSubtotal(String amount);
 
   /// No description provided for @cartEstimatedTotalLabel.
   ///
   /// In en, this message translates to:
-  /// **'Estimated demo total: {amount}'**
+  /// **'Total: {amount}'**
   String cartEstimatedTotalLabel(String amount);
-
-  /// No description provided for @cartDemoEstimateDisclaimer.
-  ///
-  /// In en, this message translates to:
-  /// **'This is a local demo estimate only — not a quote, invoice, or payment.'**
-  String get cartDemoEstimateDisclaimer;
 
   /// No description provided for @cartProceedCheckout.
   ///
@@ -1456,12 +838,6 @@ abstract class AppLocalizations {
   /// **'Review your demo cart. No payment or personal details are collected in this preview.'**
   String get checkoutReviewNotice;
 
-  /// No description provided for @checkoutConfirmDemoOrder.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm demo order'**
-  String get checkoutConfirmDemoOrder;
-
   /// No description provided for @checkoutQuantityLabel.
   ///
   /// In en, this message translates to:
@@ -1477,14 +853,8 @@ abstract class AppLocalizations {
   /// No description provided for @checkoutEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Your cart is empty. Add demo items before checkout.'**
+  /// **'The cart is empty. Add something first.'**
   String get checkoutEmptyBody;
-
-  /// No description provided for @checkoutPreparationNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'Checkout preparation only — prices come from the demo catalog calculator. No order is placed until you explicitly confirm the separate demo step.'**
-  String get checkoutPreparationNotice;
 
   /// No description provided for @checkoutFulfillmentLabel.
   ///
@@ -1525,7 +895,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkoutQuoteStaleBody.
   ///
   /// In en, this message translates to:
-  /// **'Your cart changed after this quote. Update the quote before confirming the demo order.'**
+  /// **'The cart has changed. Update the total before ordering.'**
   String get checkoutQuoteStaleBody;
 
   /// No description provided for @checkoutPricingErrorTitle.
@@ -1537,7 +907,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkoutPricingErrorBody.
   ///
   /// In en, this message translates to:
-  /// **'We could not price one or more cart lines from the demo catalog.'**
+  /// **'The order could not be worked out. Check the cart and try again.'**
   String get checkoutPricingErrorBody;
 
   /// No description provided for @checkoutUnsupportedFulfillmentTitle.
@@ -1552,173 +922,35 @@ abstract class AppLocalizations {
   /// **'This fulfillment choice is not supported for the items in your cart.'**
   String get checkoutUnsupportedFulfillmentBody;
 
-  /// No description provided for @checkoutMultiBusinessNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'Items from multiple demo businesses are grouped separately. One parent checkout may create multiple business orders in a future release.'**
-  String get checkoutMultiBusinessNotice;
-
-  /// No description provided for @checkoutServerOrderSectionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Server order'**
-  String get checkoutServerOrderSectionTitle;
-
-  /// No description provided for @checkoutServerOrderUnavailableBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Price and stock come from the server catalog. Only “Namuna” sample businesses exist for now; online payment is not connected yet.'**
-  String get checkoutServerOrderUnavailableBody;
-
   /// No description provided for @checkoutServerOrderTryAction.
   ///
   /// In en, this message translates to:
-  /// **'Place order on server'**
+  /// **'Place the order'**
   String get checkoutServerOrderTryAction;
 
   /// No description provided for @checkoutServerOrderCatalogUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'The server catalog is not available right now. Try again later.'**
+  /// **'Shops are not taking orders right now. Try again later.'**
   String get checkoutServerOrderCatalogUnavailable;
 
   /// No description provided for @checkoutServerOrderSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Server accepted placement (order {orderId}). Payment and fulfilment are still separate.'**
+  /// **'Order number: {orderId}'**
   String checkoutServerOrderSuccess(String orderId);
 
   /// No description provided for @checkoutServerOrderNotConfigured.
   ///
   /// In en, this message translates to:
-  /// **'API base URL is not configured for server placement.'**
+  /// **'The server cannot be reached.'**
   String get checkoutServerOrderNotConfigured;
 
   /// No description provided for @checkoutServerOrderSignInRequired.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to check server placement.'**
+  /// **'Sign in with your phone number to order.'**
   String get checkoutServerOrderSignInRequired;
-
-  /// No description provided for @checkoutDemoOrderSeparateNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo order confirmation below is local only and is not a server-confirmed purchase.'**
-  String get checkoutDemoOrderSeparateNotice;
-
-  /// No description provided for @checkoutSessionCorrelationLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Checkout reference: {reference}'**
-  String checkoutSessionCorrelationLabel(String reference);
-
-  /// No description provided for @demoOrderConfirmationTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo confirmation'**
-  String get demoOrderConfirmationTitle;
-
-  /// No description provided for @demoOrderPreparedHeading.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo order prepared'**
-  String get demoOrderPreparedHeading;
-
-  /// No description provided for @demoOrderReferenceLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo reference: {referenceId}'**
-  String demoOrderReferenceLabel(String referenceId);
-
-  /// No description provided for @demoOrderNoRealSubmissionNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'No real order was sent to any business. No payment was taken and no delivery or booking was scheduled.'**
-  String get demoOrderNoRealSubmissionNotice;
-
-  /// No description provided for @demoOrderReturnHome.
-  ///
-  /// In en, this message translates to:
-  /// **'Return to Home'**
-  String get demoOrderReturnHome;
-
-  /// No description provided for @demoOrderInvalidTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirmation unavailable'**
-  String get demoOrderInvalidTitle;
-
-  /// No description provided for @demoOrderInvalidBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This demo confirmation is missing or expired. Start again from the cart.'**
-  String get demoOrderInvalidBody;
-
-  /// No description provided for @demoOrdersTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Orders'**
-  String get demoOrdersTitle;
-
-  /// No description provided for @demoOrdersEmptyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No demo orders yet'**
-  String get demoOrdersEmptyTitle;
-
-  /// No description provided for @demoOrdersEmptyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm a demo checkout to see a local order preview here. Nothing is sent to businesses.'**
-  String get demoOrdersEmptyBody;
-
-  /// No description provided for @demoOrdersListSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'{lineCount, plural, =1{1 line · {unitCount} unit} other{{lineCount} lines · {unitCount} units}}'**
-  String demoOrdersListSummary(int lineCount, int unitCount);
-
-  /// No description provided for @demoOrderDetailTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo order'**
-  String get demoOrderDetailTitle;
-
-  /// No description provided for @demoOrderDetailNotFoundTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Order not found'**
-  String get demoOrderDetailNotFoundTitle;
-
-  /// No description provided for @demoOrderDetailNotFoundBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This demo order is not in your current session history. Confirm a new demo order or return home.'**
-  String get demoOrderDetailNotFoundBody;
-
-  /// No description provided for @demoOrderStatusPreparedNotSent.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo prepared — not sent'**
-  String get demoOrderStatusPreparedNotSent;
-
-  /// No description provided for @demoOrderStatusLocalOnlyNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Status is stored only on this device for the demo. There is no business acceptance, payment, delivery, or booking progress.'**
-  String get demoOrderStatusLocalOnlyNote;
-
-  /// No description provided for @demoOrderViewHistory.
-  ///
-  /// In en, this message translates to:
-  /// **'View order history'**
-  String get demoOrderViewHistory;
-
-  /// No description provided for @profileDemoOrdersSavedCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{No demo orders this session} =1{1 demo order this session} other{{count} demo orders this session}}'**
-  String profileDemoOrdersSavedCount(int count);
 
   /// No description provided for @businessCenterTitle.
   ///
@@ -9718,255 +8950,11 @@ abstract class AppLocalizations {
   /// **'Notifications'**
   String get notificationInboxTitle;
 
-  /// No description provided for @notificationInboxDemoDisclaimer.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo notifications only — in-memory data; no real push, SMS or email is sent.'**
-  String get notificationInboxDemoDisclaimer;
-
-  /// No description provided for @notificationInboxUnreadCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} unread'**
-  String notificationInboxUnreadCount(int count);
-
   /// No description provided for @notificationInboxOpenTooltip.
   ///
   /// In en, this message translates to:
   /// **'Open notifications'**
   String get notificationInboxOpenTooltip;
-
-  /// No description provided for @notificationFilterAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get notificationFilterAll;
-
-  /// No description provided for @notificationFilterUnread.
-  ///
-  /// In en, this message translates to:
-  /// **'Unread'**
-  String get notificationFilterUnread;
-
-  /// No description provided for @notificationCategoryFilter.
-  ///
-  /// In en, this message translates to:
-  /// **'Category'**
-  String get notificationCategoryFilter;
-
-  /// No description provided for @notificationCategoryAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All categories'**
-  String get notificationCategoryAll;
-
-  /// No description provided for @notificationClearFilters.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear filters'**
-  String get notificationClearFilters;
-
-  /// No description provided for @notificationCategoryOrders.
-  ///
-  /// In en, this message translates to:
-  /// **'Orders'**
-  String get notificationCategoryOrders;
-
-  /// No description provided for @notificationCategoryBookings.
-  ///
-  /// In en, this message translates to:
-  /// **'Bookings'**
-  String get notificationCategoryBookings;
-
-  /// No description provided for @notificationCategoryDelivery.
-  ///
-  /// In en, this message translates to:
-  /// **'Delivery'**
-  String get notificationCategoryDelivery;
-
-  /// No description provided for @notificationCategoryWalletPayments.
-  ///
-  /// In en, this message translates to:
-  /// **'Wallet & payments'**
-  String get notificationCategoryWalletPayments;
-
-  /// No description provided for @notificationCategoryAiAlerts.
-  ///
-  /// In en, this message translates to:
-  /// **'AI alerts'**
-  String get notificationCategoryAiAlerts;
-
-  /// No description provided for @notificationCategoryLocation.
-  ///
-  /// In en, this message translates to:
-  /// **'Location'**
-  String get notificationCategoryLocation;
-
-  /// No description provided for @notificationCategoryBusiness.
-  ///
-  /// In en, this message translates to:
-  /// **'Business'**
-  String get notificationCategoryBusiness;
-
-  /// No description provided for @notificationCategoryTrustReviews.
-  ///
-  /// In en, this message translates to:
-  /// **'Trust & reviews'**
-  String get notificationCategoryTrustReviews;
-
-  /// No description provided for @notificationCategorySecurity.
-  ///
-  /// In en, this message translates to:
-  /// **'Security'**
-  String get notificationCategorySecurity;
-
-  /// No description provided for @notificationCategoryPromotions.
-  ///
-  /// In en, this message translates to:
-  /// **'Promotions'**
-  String get notificationCategoryPromotions;
-
-  /// No description provided for @notificationChannelInApp.
-  ///
-  /// In en, this message translates to:
-  /// **'In-app'**
-  String get notificationChannelInApp;
-
-  /// No description provided for @notificationChannelPushPreview.
-  ///
-  /// In en, this message translates to:
-  /// **'Push (preview)'**
-  String get notificationChannelPushPreview;
-
-  /// No description provided for @notificationChannelSmsPreview.
-  ///
-  /// In en, this message translates to:
-  /// **'SMS (preview)'**
-  String get notificationChannelSmsPreview;
-
-  /// No description provided for @notificationChannelEmailPreview.
-  ///
-  /// In en, this message translates to:
-  /// **'Email (preview)'**
-  String get notificationChannelEmailPreview;
-
-  /// No description provided for @notificationPriorityLow.
-  ///
-  /// In en, this message translates to:
-  /// **'Low'**
-  String get notificationPriorityLow;
-
-  /// No description provided for @notificationPriorityNormal.
-  ///
-  /// In en, this message translates to:
-  /// **'Normal'**
-  String get notificationPriorityNormal;
-
-  /// No description provided for @notificationPriorityHigh.
-  ///
-  /// In en, this message translates to:
-  /// **'High'**
-  String get notificationPriorityHigh;
-
-  /// No description provided for @notificationPriorityUrgent.
-  ///
-  /// In en, this message translates to:
-  /// **'Urgent'**
-  String get notificationPriorityUrgent;
-
-  /// No description provided for @notificationInboxEmptyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'No notifications match your filters.'**
-  String get notificationInboxEmptyBody;
-
-  /// No description provided for @notificationMarkReadAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Mark as read'**
-  String get notificationMarkReadAction;
-
-  /// No description provided for @notificationMarkAllReadAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Mark all read'**
-  String get notificationMarkAllReadAction;
-
-  /// No description provided for @notificationMarkReadSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Notification marked as read.'**
-  String get notificationMarkReadSuccess;
-
-  /// No description provided for @notificationMarkReadAlready.
-  ///
-  /// In en, this message translates to:
-  /// **'Notification was already read.'**
-  String get notificationMarkReadAlready;
-
-  /// No description provided for @notificationMarkReadNotFound.
-  ///
-  /// In en, this message translates to:
-  /// **'Notification not found.'**
-  String get notificationMarkReadNotFound;
-
-  /// No description provided for @notificationMarkReadInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Invalid notification identifier.'**
-  String get notificationMarkReadInvalid;
-
-  /// No description provided for @notificationMarkReadFailure.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not mark notification as read.'**
-  String get notificationMarkReadFailure;
-
-  /// No description provided for @notificationMarkAllReadSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'All notifications marked as read.'**
-  String get notificationMarkAllReadSuccess;
-
-  /// No description provided for @notificationMarkAllReadFailure.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not mark all notifications as read.'**
-  String get notificationMarkAllReadFailure;
-
-  /// No description provided for @notificationStatusUnread.
-  ///
-  /// In en, this message translates to:
-  /// **'Unread'**
-  String get notificationStatusUnread;
-
-  /// No description provided for @notificationStatusRead.
-  ///
-  /// In en, this message translates to:
-  /// **'Read'**
-  String get notificationStatusRead;
-
-  /// No description provided for @notificationCardMetaLine.
-  ///
-  /// In en, this message translates to:
-  /// **'{category} · {timestamp} · {status}'**
-  String notificationCardMetaLine(
-    String category,
-    String timestamp,
-    String status,
-  );
-
-  /// No description provided for @notificationSyntheticBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'Synthetic demo notification — not a real message.'**
-  String get notificationSyntheticBadge;
-
-  /// No description provided for @notificationOpenLinkedRouteAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to open linked in-app screen'**
-  String get notificationOpenLinkedRouteAction;
 
   /// No description provided for @profileNotificationsTitle.
   ///
@@ -9977,903 +8965,8 @@ abstract class AppLocalizations {
   /// No description provided for @profileNotificationsUnreadCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} unread in demo inbox'**
-  String profileNotificationsUnreadCount(int count);
-
-  /// No description provided for @notificationPreferencesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Notification preferences'**
-  String get notificationPreferencesTitle;
-
-  /// No description provided for @notificationPreferencesOpenTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Notification preferences'**
-  String get notificationPreferencesOpenTooltip;
-
-  /// No description provided for @notificationPreferencesDemoDisclaimer.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo notification preferences only — settings are in memory; no real push, SMS or email delivery occurs.'**
-  String get notificationPreferencesDemoDisclaimer;
-
-  /// No description provided for @notificationPreferencesInMemoryNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Changes apply to this session only and are not synced to a backend.'**
-  String get notificationPreferencesInMemoryNote;
-
-  /// No description provided for @notificationPreferencesCategoriesSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Categories'**
-  String get notificationPreferencesCategoriesSection;
-
-  /// No description provided for @notificationPreferencesChannelsSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Channels'**
-  String get notificationPreferencesChannelsSection;
-
-  /// No description provided for @notificationChannelPreviewNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Preview channel — not connected to a real provider.'**
-  String get notificationChannelPreviewNote;
-
-  /// No description provided for @notificationPromotionalConsentTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Marketing & promotions consent'**
-  String get notificationPromotionalConsentTitle;
-
-  /// No description provided for @notificationPromotionalConsentBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Separate consent required for promotional notifications in addition to the promotions category toggle.'**
-  String get notificationPromotionalConsentBody;
-
-  /// No description provided for @notificationQuietHoursSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Quiet hours'**
-  String get notificationQuietHoursSection;
-
-  /// No description provided for @notificationQuietHoursEnabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Enable quiet hours'**
-  String get notificationQuietHoursEnabled;
-
-  /// No description provided for @notificationQuietHoursLocalTimeNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Uses local device time for this demo evaluator only.'**
-  String get notificationQuietHoursLocalTimeNote;
-
-  /// No description provided for @notificationQuietHoursStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Quiet hours start'**
-  String get notificationQuietHoursStart;
-
-  /// No description provided for @notificationQuietHoursEnd.
-  ///
-  /// In en, this message translates to:
-  /// **'Quiet hours end'**
-  String get notificationQuietHoursEnd;
-
-  /// No description provided for @notificationPreferencesRestoreDefaults.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore demo defaults'**
-  String get notificationPreferencesRestoreDefaults;
-
-  /// No description provided for @notificationPreferenceSaveSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Preferences updated.'**
-  String get notificationPreferenceSaveSuccess;
-
-  /// No description provided for @notificationPreferenceSaveInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not save — invalid preference values.'**
-  String get notificationPreferenceSaveInvalid;
-
-  /// No description provided for @notificationPreferenceSaveFailure.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not save preferences. Try again.'**
-  String get notificationPreferenceSaveFailure;
-
-  /// No description provided for @notificationPreferenceRestoreSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo preferences restored.'**
-  String get notificationPreferenceRestoreSuccess;
-
-  /// No description provided for @notificationEligibilityPreviewSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Hypothetical delivery preview'**
-  String get notificationEligibilityPreviewSection;
-
-  /// No description provided for @notificationPreferencesPreviewChannel.
-  ///
-  /// In en, this message translates to:
-  /// **'Preview channel'**
-  String get notificationPreferencesPreviewChannel;
-
-  /// No description provided for @notificationPreferencesPreviewPriority.
-  ///
-  /// In en, this message translates to:
-  /// **'Preview priority'**
-  String get notificationPreferencesPreviewPriority;
-
-  /// No description provided for @notificationEligibilityPreviewTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Evaluate at local time'**
-  String get notificationEligibilityPreviewTime;
-
-  /// No description provided for @notificationEligibilityPreviewAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Evaluate eligibility'**
-  String get notificationEligibilityPreviewAction;
-
-  /// No description provided for @notificationEligibilityPreviewEligible.
-  ///
-  /// In en, this message translates to:
-  /// **'Eligible (hypothetical)'**
-  String get notificationEligibilityPreviewEligible;
-
-  /// No description provided for @notificationEligibilityPreviewSuppressed.
-  ///
-  /// In en, this message translates to:
-  /// **'Suppressed (hypothetical)'**
-  String get notificationEligibilityPreviewSuppressed;
-
-  /// No description provided for @notificationEligibilityReasonEligible.
-  ///
-  /// In en, this message translates to:
-  /// **'All configured rules allow delivery.'**
-  String get notificationEligibilityReasonEligible;
-
-  /// No description provided for @notificationEligibilityReasonCategoryDisabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Category is disabled in preferences.'**
-  String get notificationEligibilityReasonCategoryDisabled;
-
-  /// No description provided for @notificationEligibilityReasonChannelDisabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Channel is disabled in preferences.'**
-  String get notificationEligibilityReasonChannelDisabled;
-
-  /// No description provided for @notificationEligibilityReasonPromoConsentDisabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Promotional marketing consent is off.'**
-  String get notificationEligibilityReasonPromoConsentDisabled;
-
-  /// No description provided for @notificationEligibilityReasonQuietHours.
-  ///
-  /// In en, this message translates to:
-  /// **'Blocked by quiet hours for non-critical notifications.'**
-  String get notificationEligibilityReasonQuietHours;
-
-  /// No description provided for @notificationEligibilityReasonInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Invalid preview scenario.'**
-  String get notificationEligibilityReasonInvalid;
-
-  /// No description provided for @notificationDispatchDiagnosticsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Dispatch diagnostics'**
-  String get notificationDispatchDiagnosticsTitle;
-
-  /// No description provided for @notificationDispatchDiagnosticsOpenTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Open dispatch diagnostics'**
-  String get notificationDispatchDiagnosticsOpenTooltip;
-
-  /// No description provided for @notificationDispatchDemoDisclaimer.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo dispatch only — channel results are simulated; no real Push, SMS or email is sent.'**
-  String get notificationDispatchDemoDisclaimer;
-
-  /// No description provided for @notificationDispatchScenariosSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Synthetic dispatch scenarios'**
-  String get notificationDispatchScenariosSection;
-
-  /// No description provided for @notificationDispatchScenarioOrderMidday.
-  ///
-  /// In en, this message translates to:
-  /// **'Order (midday, in-app)'**
-  String get notificationDispatchScenarioOrderMidday;
-
-  /// No description provided for @notificationDispatchScenarioOrderQuiet.
-  ///
-  /// In en, this message translates to:
-  /// **'Order (quiet hours)'**
-  String get notificationDispatchScenarioOrderQuiet;
-
-  /// No description provided for @notificationDispatchScenarioPromotion.
-  ///
-  /// In en, this message translates to:
-  /// **'Promotion (consent check)'**
-  String get notificationDispatchScenarioPromotion;
-
-  /// No description provided for @notificationDispatchScenarioSecurityQuiet.
-  ///
-  /// In en, this message translates to:
-  /// **'Security (quiet hours bypass)'**
-  String get notificationDispatchScenarioSecurityQuiet;
-
-  /// No description provided for @notificationDispatchLastResultTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Latest dispatch result'**
-  String get notificationDispatchLastResultTitle;
-
-  /// No description provided for @notificationDispatchOutcomeFilter.
-  ///
-  /// In en, this message translates to:
-  /// **'Outcome'**
-  String get notificationDispatchOutcomeFilter;
-
-  /// No description provided for @notificationDispatchFilterAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get notificationDispatchFilterAll;
-
-  /// No description provided for @notificationDispatchAuditSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Delivery audit trail'**
-  String get notificationDispatchAuditSection;
-
-  /// No description provided for @notificationDispatchAuditEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No dispatch audit records yet.'**
-  String get notificationDispatchAuditEmpty;
-
-  /// No description provided for @notificationDispatchAuditMetaLine.
-  ///
-  /// In en, this message translates to:
-  /// **'{outcome} · {category} · {channel} · {timestamp}'**
-  String notificationDispatchAuditMetaLine(
-    String outcome,
-    String category,
-    String channel,
-    String timestamp,
-  );
-
-  /// No description provided for @notificationDispatchInboxLinkLine.
-  ///
-  /// In en, this message translates to:
-  /// **'Inbox notification: {notificationId}'**
-  String notificationDispatchInboxLinkLine(String notificationId);
-
-  /// No description provided for @notificationDispatchOutcomeDeliveredInbox.
-  ///
-  /// In en, this message translates to:
-  /// **'Delivered to in-app inbox'**
-  String get notificationDispatchOutcomeDeliveredInbox;
-
-  /// No description provided for @notificationDispatchOutcomeSimulatedChannel.
-  ///
-  /// In en, this message translates to:
-  /// **'Simulated channel delivery'**
-  String get notificationDispatchOutcomeSimulatedChannel;
-
-  /// No description provided for @notificationDispatchOutcomeSuppressed.
-  ///
-  /// In en, this message translates to:
-  /// **'Suppressed by policy'**
-  String get notificationDispatchOutcomeSuppressed;
-
-  /// No description provided for @notificationDispatchOutcomeDuplicate.
-  ///
-  /// In en, this message translates to:
-  /// **'Duplicate idempotency reference'**
-  String get notificationDispatchOutcomeDuplicate;
-
-  /// No description provided for @notificationDispatchOutcomeValidationFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Validation failed'**
-  String get notificationDispatchOutcomeValidationFailed;
-
-  /// No description provided for @notificationDispatchOutcomeChannelFailure.
-  ///
-  /// In en, this message translates to:
-  /// **'Simulated channel failure'**
-  String get notificationDispatchOutcomeChannelFailure;
-
-  /// No description provided for @notificationDispatchOutcomeInboxFailure.
-  ///
-  /// In en, this message translates to:
-  /// **'Inbox persist failed'**
-  String get notificationDispatchOutcomeInboxFailure;
-
-  /// No description provided for @notificationDispatchOutcomeCoordinatorFailure.
-  ///
-  /// In en, this message translates to:
-  /// **'Dispatch coordinator failure'**
-  String get notificationDispatchOutcomeCoordinatorFailure;
-
-  /// No description provided for @notificationDispatchSourceDiagnostics.
-  ///
-  /// In en, this message translates to:
-  /// **'Diagnostics'**
-  String get notificationDispatchSourceDiagnostics;
-
-  /// No description provided for @notificationDispatchSourceOrderScenario.
-  ///
-  /// In en, this message translates to:
-  /// **'Order scenario'**
-  String get notificationDispatchSourceOrderScenario;
-
-  /// No description provided for @notificationDispatchSourcePromotionScenario.
-  ///
-  /// In en, this message translates to:
-  /// **'Promotion scenario'**
-  String get notificationDispatchSourcePromotionScenario;
-
-  /// No description provided for @notificationDispatchSourceSecurityScenario.
-  ///
-  /// In en, this message translates to:
-  /// **'Security scenario'**
-  String get notificationDispatchSourceSecurityScenario;
-
-  /// No description provided for @notificationDispatchSourceTemplatePreview.
-  ///
-  /// In en, this message translates to:
-  /// **'Template preview'**
-  String get notificationDispatchSourceTemplatePreview;
-
-  /// No description provided for @notificationDispatchTemplatesSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Template-driven dispatch (demo)'**
-  String get notificationDispatchTemplatesSection;
-
-  /// No description provided for @notificationDispatchTemplateSimulateAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Simulate dispatch with rendered template'**
-  String get notificationDispatchTemplateSimulateAction;
-
-  /// No description provided for @notificationDispatchTemplateRenderFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Template render failed — dispatch was not run.'**
-  String get notificationDispatchTemplateRenderFailed;
-
-  /// No description provided for @notificationTemplatesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Notification templates'**
-  String get notificationTemplatesTitle;
-
-  /// No description provided for @notificationTemplatesDemoDisclaimer.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo notification templates only — previews are synthetic; no real messages are sent.'**
-  String get notificationTemplatesDemoDisclaimer;
-
-  /// No description provided for @notificationTemplatesFiltersSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Filters'**
-  String get notificationTemplatesFiltersSection;
-
-  /// No description provided for @notificationTemplatesClearFilters.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear filters'**
-  String get notificationTemplatesClearFilters;
-
-  /// No description provided for @notificationTemplatesLocaleSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Preview locale'**
-  String get notificationTemplatesLocaleSection;
-
-  /// No description provided for @notificationTemplatesLocaleFallbackLine.
-  ///
-  /// In en, this message translates to:
-  /// **'Requested {requested} — using fallback {resolved}.'**
-  String notificationTemplatesLocaleFallbackLine(
-    String requested,
-    String resolved,
-  );
-
-  /// No description provided for @notificationTemplatesLocaleExactLine.
-  ///
-  /// In en, this message translates to:
-  /// **'Using locale {locale} (no fallback).'**
-  String notificationTemplatesLocaleExactLine(String locale);
-
-  /// No description provided for @notificationTemplatesCatalogSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Synthetic template catalog'**
-  String get notificationTemplatesCatalogSection;
-
-  /// No description provided for @notificationTemplatesEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No templates match the current filters.'**
-  String get notificationTemplatesEmpty;
-
-  /// No description provided for @notificationTemplatesPreviewSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Rendered preview (demo variables)'**
-  String get notificationTemplatesPreviewSection;
-
-  /// No description provided for @notificationTemplatesMetaLine.
-  ///
-  /// In en, this message translates to:
-  /// **'{category} · {channel} · {status} · {locale}'**
-  String notificationTemplatesMetaLine(
-    String category,
-    String channel,
-    String status,
-    String locale,
-  );
-
-  /// No description provided for @notificationTemplateStatusFilter.
-  ///
-  /// In en, this message translates to:
-  /// **'Template status'**
-  String get notificationTemplateStatusFilter;
-
-  /// No description provided for @notificationTemplateStatusDraft.
-  ///
-  /// In en, this message translates to:
-  /// **'Draft'**
-  String get notificationTemplateStatusDraft;
-
-  /// No description provided for @notificationTemplateStatusActive.
-  ///
-  /// In en, this message translates to:
-  /// **'Active'**
-  String get notificationTemplateStatusActive;
-
-  /// No description provided for @notificationTemplateStatusArchived.
-  ///
-  /// In en, this message translates to:
-  /// **'Archived'**
-  String get notificationTemplateStatusArchived;
-
-  /// No description provided for @notificationTemplateLocaleEnglish.
-  ///
-  /// In en, this message translates to:
-  /// **'English'**
-  String get notificationTemplateLocaleEnglish;
-
-  /// No description provided for @notificationTemplateLocaleRussian.
-  ///
-  /// In en, this message translates to:
-  /// **'Russian'**
-  String get notificationTemplateLocaleRussian;
-
-  /// No description provided for @notificationTemplateLocaleUzbek.
-  ///
-  /// In en, this message translates to:
-  /// **'Uzbek'**
-  String get notificationTemplateLocaleUzbek;
-
-  /// No description provided for @notificationTemplateErrorInactive.
-  ///
-  /// In en, this message translates to:
-  /// **'Template is not active — preview and dispatch are blocked.'**
-  String get notificationTemplateErrorInactive;
-
-  /// No description provided for @notificationTemplateErrorMissingVariables.
-  ///
-  /// In en, this message translates to:
-  /// **'Missing required variables: {names}.'**
-  String notificationTemplateErrorMissingVariables(String names);
-
-  /// No description provided for @notificationTemplateErrorUndeclaredPlaceholder.
-  ///
-  /// In en, this message translates to:
-  /// **'Template contains undeclared placeholders.'**
-  String get notificationTemplateErrorUndeclaredPlaceholder;
-
-  /// No description provided for @notificationTemplateErrorMalformedPlaceholder.
-  ///
-  /// In en, this message translates to:
-  /// **'Malformed placeholder syntax.'**
-  String get notificationTemplateErrorMalformedPlaceholder;
-
-  /// No description provided for @notificationTemplateErrorSensitiveValue.
-  ///
-  /// In en, this message translates to:
-  /// **'Variable value looks sensitive and was rejected for preview.'**
-  String get notificationTemplateErrorSensitiveValue;
-
-  /// No description provided for @notificationTemplateErrorUnresolvedPlaceholder.
-  ///
-  /// In en, this message translates to:
-  /// **'Rendered text still contains unresolved placeholders.'**
-  String get notificationTemplateErrorUnresolvedPlaceholder;
-
-  /// No description provided for @notificationTemplateErrorIncompatibleChannel.
-  ///
-  /// In en, this message translates to:
-  /// **'Category and channel combination is not allowed for this template.'**
-  String get notificationTemplateErrorIncompatibleChannel;
-
-  /// No description provided for @notificationTemplateErrorGeneric.
-  ///
-  /// In en, this message translates to:
-  /// **'Template render failed.'**
-  String get notificationTemplateErrorGeneric;
-
-  /// No description provided for @businessCenterNotificationTemplatesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Notification templates'**
-  String get businessCenterNotificationTemplatesTitle;
-
-  /// No description provided for @businessCenterNotificationTemplatesBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Preview localized synthetic message templates (demo).'**
-  String get businessCenterNotificationTemplatesBody;
-
-  /// No description provided for @systemMessagesFeedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'System messages'**
-  String get systemMessagesFeedTitle;
-
-  /// No description provided for @systemMessagesDemoDisclaimer.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo system messages only — synthetic announcements; not official or live service notices.'**
-  String get systemMessagesDemoDisclaimer;
-
-  /// No description provided for @systemMessagesOpenTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Open system messages'**
-  String get systemMessagesOpenTooltip;
-
-  /// No description provided for @systemMessagesFeedEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No published announcements are visible right now.'**
-  String get systemMessagesFeedEmpty;
-
-  /// No description provided for @systemMessageUnreadCount.
-  ///
-  /// In en, this message translates to:
   /// **'{count} unread'**
-  String systemMessageUnreadCount(int count);
-
-  /// No description provided for @systemMessageCategoryFilter.
-  ///
-  /// In en, this message translates to:
-  /// **'Message category'**
-  String get systemMessageCategoryFilter;
-
-  /// No description provided for @systemMessageCategoryGeneral.
-  ///
-  /// In en, this message translates to:
-  /// **'General announcement'**
-  String get systemMessageCategoryGeneral;
-
-  /// No description provided for @systemMessageCategoryMaintenance.
-  ///
-  /// In en, this message translates to:
-  /// **'Maintenance notice'**
-  String get systemMessageCategoryMaintenance;
-
-  /// No description provided for @systemMessageCategoryServiceUpdate.
-  ///
-  /// In en, this message translates to:
-  /// **'Service update'**
-  String get systemMessageCategoryServiceUpdate;
-
-  /// No description provided for @systemMessageCategoryPolicy.
-  ///
-  /// In en, this message translates to:
-  /// **'Policy information'**
-  String get systemMessageCategoryPolicy;
-
-  /// No description provided for @systemMessageLifecycleDraft.
-  ///
-  /// In en, this message translates to:
-  /// **'Draft'**
-  String get systemMessageLifecycleDraft;
-
-  /// No description provided for @systemMessageLifecyclePublished.
-  ///
-  /// In en, this message translates to:
-  /// **'Published'**
-  String get systemMessageLifecyclePublished;
-
-  /// No description provided for @systemMessageLifecycleWithdrawn.
-  ///
-  /// In en, this message translates to:
-  /// **'Withdrawn'**
-  String get systemMessageLifecycleWithdrawn;
-
-  /// No description provided for @systemMessageLifecycleArchived.
-  ///
-  /// In en, this message translates to:
-  /// **'Archived'**
-  String get systemMessageLifecycleArchived;
-
-  /// No description provided for @systemMessageMarkReadAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Mark as read'**
-  String get systemMessageMarkReadAction;
-
-  /// No description provided for @systemMessageMarkAllReadAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Mark all as read'**
-  String get systemMessageMarkAllReadAction;
-
-  /// No description provided for @systemMessageMarkReadSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Message marked as read.'**
-  String get systemMessageMarkReadSuccess;
-
-  /// No description provided for @systemMessageMarkReadAlready.
-  ///
-  /// In en, this message translates to:
-  /// **'Message was already read.'**
-  String get systemMessageMarkReadAlready;
-
-  /// No description provided for @systemMessageMarkAllReadSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'All visible messages marked as read.'**
-  String get systemMessageMarkAllReadSuccess;
-
-  /// No description provided for @systemMessageOpenAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Open linked screen'**
-  String get systemMessageOpenAction;
-
-  /// No description provided for @systemMessageSimulateNotificationAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Simulate in-app notification (demo)'**
-  String get systemMessageSimulateNotificationAction;
-
-  /// No description provided for @systemMessageMetaLine.
-  ///
-  /// In en, this message translates to:
-  /// **'{category} · {publishedAt}'**
-  String systemMessageMetaLine(String category, String publishedAt);
-
-  /// No description provided for @systemMessageContentUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Localized content is unavailable for this message.'**
-  String get systemMessageContentUnavailable;
-
-  /// No description provided for @systemMessagesDemoLifecycleTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'System message lifecycle (demo)'**
-  String get systemMessagesDemoLifecycleTitle;
-
-  /// No description provided for @systemMessagesDemoLifecycleTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo lifecycle controls'**
-  String get systemMessagesDemoLifecycleTooltip;
-
-  /// No description provided for @systemMessagesDemoLifecycleDisclaimer.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo-only publish/withdraw/archive controls — in-memory and not durable.'**
-  String get systemMessagesDemoLifecycleDisclaimer;
-
-  /// No description provided for @systemMessagePublishAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Publish'**
-  String get systemMessagePublishAction;
-
-  /// No description provided for @systemMessageWithdrawAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Withdraw'**
-  String get systemMessageWithdrawAction;
-
-  /// No description provided for @systemMessageArchiveAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Archive'**
-  String get systemMessageArchiveAction;
-
-  /// No description provided for @systemMessageMutationSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'OK'**
-  String get systemMessageMutationSuccess;
-
-  /// No description provided for @systemMessageMutationInvalidTransition.
-  ///
-  /// In en, this message translates to:
-  /// **'Lifecycle transition is not allowed.'**
-  String get systemMessageMutationInvalidTransition;
-
-  /// No description provided for @systemMessageMutationValidationFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Validation failed — no changes were saved.'**
-  String get systemMessageMutationValidationFailed;
-
-  /// No description provided for @systemMessageMutationNotFound.
-  ///
-  /// In en, this message translates to:
-  /// **'Message not found.'**
-  String get systemMessageMutationNotFound;
-
-  /// No description provided for @demoConversationsListTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Messages'**
-  String get demoConversationsListTitle;
-
-  /// No description provided for @demoConversationsDisclaimer.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo conversations only — messages are stored in memory; no real customer or support communication occurs.'**
-  String get demoConversationsDisclaimer;
-
-  /// No description provided for @demoConversationsEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No demo conversations for this participant.'**
-  String get demoConversationsEmpty;
-
-  /// No description provided for @demoConversationDetailTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Conversation'**
-  String get demoConversationDetailTitle;
-
-  /// No description provided for @demoConversationNotFound.
-  ///
-  /// In en, this message translates to:
-  /// **'Conversation not found or not accessible.'**
-  String get demoConversationNotFound;
-
-  /// No description provided for @demoConversationListMetaLine.
-  ///
-  /// In en, this message translates to:
-  /// **'{state} · {preview}'**
-  String demoConversationListMetaLine(String state, String preview);
-
-  /// No description provided for @demoConversationTypeCustomerBusiness.
-  ///
-  /// In en, this message translates to:
-  /// **'Customer ↔ business (demo)'**
-  String get demoConversationTypeCustomerBusiness;
-
-  /// No description provided for @demoConversationTypeSupportDemo.
-  ///
-  /// In en, this message translates to:
-  /// **'Support demo'**
-  String get demoConversationTypeSupportDemo;
-
-  /// No description provided for @demoConversationStateOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Open'**
-  String get demoConversationStateOpen;
-
-  /// No description provided for @demoConversationStateClosed.
-  ///
-  /// In en, this message translates to:
-  /// **'Closed'**
-  String get demoConversationStateClosed;
-
-  /// No description provided for @demoConversationStateArchived.
-  ///
-  /// In en, this message translates to:
-  /// **'Archived'**
-  String get demoConversationStateArchived;
-
-  /// No description provided for @demoConversationRoleCustomer.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo customer'**
-  String get demoConversationRoleCustomer;
-
-  /// No description provided for @demoConversationRoleBusinessAgent.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo business agent'**
-  String get demoConversationRoleBusinessAgent;
-
-  /// No description provided for @demoConversationRoleSupportAgent.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo support agent'**
-  String get demoConversationRoleSupportAgent;
-
-  /// No description provided for @demoConversationComposerHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Plain-text message'**
-  String get demoConversationComposerHint;
-
-  /// No description provided for @demoConversationComposerDisabledClosed.
-  ///
-  /// In en, this message translates to:
-  /// **'Conversation is closed or archived — sending is disabled.'**
-  String get demoConversationComposerDisabledClosed;
-
-  /// No description provided for @demoConversationSendAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Send'**
-  String get demoConversationSendAction;
-
-  /// No description provided for @demoConversationSendValidationError.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a valid plain-text message.'**
-  String get demoConversationSendValidationError;
-
-  /// No description provided for @demoConversationSendNotOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Cannot send while the conversation is not open.'**
-  String get demoConversationSendNotOpen;
-
-  /// No description provided for @demoConversationSendUnsafeContent.
-  ///
-  /// In en, this message translates to:
-  /// **'Message content was rejected for safety.'**
-  String get demoConversationSendUnsafeContent;
-
-  /// No description provided for @demoConversationSendFailure.
-  ///
-  /// In en, this message translates to:
-  /// **'Message was not sent.'**
-  String get demoConversationSendFailure;
-
-  /// No description provided for @profileDemoConversationsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo messages'**
-  String get profileDemoConversationsTitle;
-
-  /// No description provided for @profileDemoConversationsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'In-memory conversations (demo boundary)'**
-  String get profileDemoConversationsSubtitle;
+  String profileNotificationsUnreadCount(int count);
 
   /// No description provided for @platformAdminRolesTitle.
   ///
@@ -11048,18 +9141,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Assigned branch'**
   String get platformScopeKindBranch;
-
-  /// No description provided for @profilePlatformAdminGovernanceTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo platform admin'**
-  String get profilePlatformAdminGovernanceTitle;
-
-  /// No description provided for @profilePlatformAdminGovernanceSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Roles, permissions and policy preview (in memory)'**
-  String get profilePlatformAdminGovernanceSubtitle;
 
   /// No description provided for @platformRoleViewerName.
   ///
@@ -14114,6 +12195,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Privacy policy'**
   String get legalPrivacy;
+
+  /// No description provided for @shopsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All shops'**
+  String get shopsTitle;
+
+  /// No description provided for @shopsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No shops yet'**
+  String get shopsEmptyTitle;
+
+  /// No description provided for @shopsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The first shops will appear here soon.'**
+  String get shopsEmptyBody;
+
+  /// No description provided for @shopsLoadFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the shops'**
+  String get shopsLoadFailedTitle;
+
+  /// No description provided for @shopsLoadFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your internet connection and try again.'**
+  String get shopsLoadFailedBody;
+
+  /// No description provided for @shopDistanceMeters.
+  ///
+  /// In en, this message translates to:
+  /// **'{meters} m'**
+  String shopDistanceMeters(String meters);
+
+  /// No description provided for @shopDistanceKm.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String shopDistanceKm(String km);
+
+  /// No description provided for @shopNoAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop has not added an address yet.'**
+  String get shopNoAddress;
+
+  /// No description provided for @shopItemSoldOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold out'**
+  String get shopItemSoldOut;
+
+  /// No description provided for @shopItemNotOrderable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot be ordered yet'**
+  String get shopItemNotOrderable;
+
+  /// No description provided for @cartOtherShopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the cart?'**
+  String get cartOtherShopTitle;
+
+  /// No description provided for @cartOtherShopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart has items from “{shop}”. One order can only be from one shop. If you continue, the old cart is cleared.'**
+  String cartOtherShopBody(String shop);
+
+  /// No description provided for @cartOtherShopConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get cartOtherShopConfirm;
+
+  /// No description provided for @cartLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot add more to the cart.'**
+  String get cartLimitReached;
+
+  /// No description provided for @cartTotalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Discounts and delivery are worked out on the next page.'**
+  String get cartTotalNote;
+
+  /// No description provided for @checkoutSignInAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get checkoutSignInAction;
+
+  /// No description provided for @notificationsSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to your account'**
+  String get notificationsSignInTitle;
+
+  /// No description provided for @notificationsSignInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see updates about your orders.'**
+  String get notificationsSignInBody;
 }
 
 class _AppLocalizationsDelegate

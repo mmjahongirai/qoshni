@@ -1,12 +1,10 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:qoshni/core/localization/generated/app_localizations.dart';
 import 'package:qoshni/features/checkout/application/qoshni_cart_service.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_session_service.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_fulfillment_type.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_session.dart';
 
-/// UI-facing checkout preparation state (distinct from demo order confirmation).
+/// UI-facing checkout preparation state.
 class QoshniCheckoutController extends ChangeNotifier {
   QoshniCheckoutController({
     required QoshniCartService cartService,
@@ -46,13 +44,9 @@ class QoshniCheckoutController extends ChangeNotifier {
   }
 
   QoshniCheckoutSession preparePricing({
-    required AppLocalizations l10n,
-    required ColorScheme colorScheme,
     int? clientSubmittedTotalSom,
   }) {
     final result = _sessionService.prepare(
-      l10n: l10n,
-      colorScheme: colorScheme,
       fulfillment: _fulfillment,
       clientSubmittedTotalSom: clientSubmittedTotalSom,
     );

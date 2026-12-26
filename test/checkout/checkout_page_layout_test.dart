@@ -4,10 +4,10 @@ import 'package:qoshni/core/config/app_config.dart';
 import 'package:qoshni/core/config/app_environment.dart';
 import 'package:qoshni/core/localization/generated/app_localizations.dart';
 import 'package:qoshni/di/injection.dart';
-import 'package:qoshni/features/home/presentation/cart/cart_controller.dart';
-import 'package:qoshni/features/home/presentation/data/mock_business_id.dart';
-import 'package:qoshni/features/home/presentation/data/mock_catalog_item_id.dart';
+import 'package:qoshni/features/checkout/application/qoshni_cart_service.dart';
 import 'package:qoshni/features/home/presentation/pages/checkout_page.dart';
+
+import 'cart_fixtures.dart';
 
 void main() {
   testWidgets('on a phone the address is visible once delivery is chosen',
@@ -19,11 +19,7 @@ void main() {
       AppConfig.forEnvironment(AppEnvironment.development),
     );
     addTearDown(getIt.reset);
-    getIt<CartController>().addCatalogItem(
-      l10n: lookupAppLocalizations(const Locale('en')),
-      businessId: MockBusinessId.barakaMarket,
-      catalogItemId: MockCatalogItemId.barakaFreshBread,
-    );
+    getIt<QoshniCartService>().put(bread);
 
     await tester.pumpWidget(
       const MaterialApp(
@@ -38,12 +34,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Where to deliver').hitTestable(), findsOneWidget);
 
-    final order = find.byKey(const ValueKey('checkout-server-order-send'));
+    // Nobody is signed in, so the order button gives way to signing in.
     await tester.scrollUntilVisible(
-      order,
+      find.byKey(const ValueKey('checkout-sign-in')),
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(order, findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('checkout-server-order-send')),
+      findsNothing,
+    );
   });
 }

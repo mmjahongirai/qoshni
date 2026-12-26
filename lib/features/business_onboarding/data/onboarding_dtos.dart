@@ -222,10 +222,11 @@ abstract final class OnboardingServiceCategories {
   static const masters = 'masters';
   static const rent = 'rent';
 
+  /// The ones a new application can choose. Pharmacies wait until the
+  /// platform can check a medicine licence.
   static const all = [
     groceries,
     restaurants,
-    pharmacy,
     shops,
     masters,
     rent,

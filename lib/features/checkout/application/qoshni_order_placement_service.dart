@@ -3,7 +3,6 @@ import 'package:qoshni/core/config/app_config.dart';
 import 'package:qoshni/core/network/api_client.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_controller.dart';
 import 'package:qoshni/features/checkout/data/checkout_quote_dtos.dart';
-import 'package:qoshni/features/checkout/data/demo_catalog_backend_ids.dart';
 import 'package:qoshni/features/checkout/data/order_placement_dtos.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_fulfillment_type.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_session.dart';
@@ -12,7 +11,7 @@ import 'package:qoshni/features/checkout/domain/qoshni_order_placement_result.da
 import 'package:qoshni/features/checkout/domain/qoshni_price_quote.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_server_checkout_quote.dart';
 
-/// Remote server order placement — never falls back to demo orders.
+/// Remote server order placement.
 class QoshniOrderPlacementService {
   QoshniOrderPlacementService({
     required AppConfig appConfig,
@@ -52,7 +51,7 @@ class QoshniOrderPlacementService {
     final lines = pricedCartSnapshot.lines
         .map(
           (line) => PlaceOrderLineRequestDto(
-            businessStableId: backendBusinessStableId(line.businessStableId),
+            businessStableId: line.businessStableId,
             catalogItemStableId: line.catalogItemStableId,
             quantity: line.quantity,
           ),

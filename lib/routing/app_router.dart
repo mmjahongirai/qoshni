@@ -5,24 +5,11 @@ import 'package:qoshni/features/home/presentation/pages/home_page.dart';
 import 'package:qoshni/features/home/presentation/map/qoshni_map_route_intent.dart';
 import 'package:qoshni/features/home/presentation/pages/map_placeholder_page.dart';
 import 'package:qoshni/features/home/presentation/data/service_category_id.dart';
-import 'package:qoshni/features/home/presentation/data/mock_business_id.dart';
-import 'package:qoshni/features/home/presentation/data/mock_catalog_item_id.dart';
 import 'package:qoshni/features/home/presentation/pages/business_detail_page.dart';
-import 'package:qoshni/features/home/presentation/cart/demo_order_snapshot.dart';
 import 'package:qoshni/features/home/presentation/pages/cart_page.dart';
 import 'package:qoshni/features/home/presentation/pages/checkout_page.dart';
-import 'package:qoshni/features/home/presentation/pages/demo_order_confirmation_page.dart';
-import 'package:qoshni/features/home/presentation/pages/demo_order_detail_page.dart';
-import 'package:qoshni/features/home/presentation/pages/demo_orders_page.dart';
 import 'package:qoshni/features/legal/legal_page.dart';
-import 'package:qoshni/features/notifications/presentation/pages/notification_inbox_page.dart';
-import 'package:qoshni/features/notifications/presentation/pages/notification_dispatch_diagnostics_page.dart';
-import 'package:qoshni/features/notifications/presentation/pages/notification_preferences_page.dart';
-import 'package:qoshni/features/notifications/presentation/pages/notification_templates_page.dart';
-import 'package:qoshni/features/system_messages/presentation/pages/system_messages_demo_lifecycle_page.dart';
-import 'package:qoshni/features/conversations/presentation/pages/demo_conversation_detail_page.dart';
-import 'package:qoshni/features/conversations/presentation/pages/demo_conversations_list_page.dart';
-import 'package:qoshni/features/system_messages/presentation/pages/system_messages_feed_page.dart';
+import 'package:qoshni/features/notifications/account/notification_inbox_page.dart';
 import 'package:qoshni/features/platform_governance/presentation/pages/platform_admin_roles_page.dart';
 import 'package:qoshni/features/platform_governance/presentation/pages/platform_business_verification_queue_page.dart';
 import 'package:qoshni/features/platform_governance/presentation/pages/platform_moderation_queue_page.dart';
@@ -125,23 +112,22 @@ class AppRouter {
         path: RoutePaths.businessDetail,
         name: RouteNames.businessDetail,
         builder: (context, state) {
-          final businessId = tryParseMockBusinessId(
-            state.pathParameters['businessId'],
+          final businessId = state.pathParameters['businessId']!;
+          // A link to another shop needs a new page, not the old one's state.
+          return BusinessDetailPage(
+            key: ValueKey(businessId),
+            businessId: businessId,
           );
-          return BusinessDetailPage(businessId: businessId);
         },
         routes: [
           GoRoute(
             path: 'catalog/:catalogItemId',
             name: RouteNames.catalogItemDetail,
             builder: (context, state) {
-              final businessId = tryParseMockBusinessId(
-                state.pathParameters['businessId'],
-              );
-              final catalogItemId = tryParseMockCatalogItemId(
-                state.pathParameters['catalogItemId'],
-              );
+              final businessId = state.pathParameters['businessId']!;
+              final catalogItemId = state.pathParameters['catalogItemId']!;
               return CatalogItemDetailPage(
+                key: ValueKey('$businessId/$catalogItemId'),
                 businessId: businessId,
                 catalogItemId: catalogItemId,
               );
@@ -187,32 +173,6 @@ class AppRouter {
         builder: (context, state) => const CheckoutPage(),
       ),
       GoRoute(
-        path: RoutePaths.demoOrderConfirmation,
-        name: RouteNames.demoOrderConfirmation,
-        builder: (context, state) {
-          final extra = state.extra;
-          return DemoOrderConfirmationPage(
-            snapshot: extra is DemoOrderSnapshot ? extra : null,
-          );
-        },
-      ),
-      GoRoute(
-        path: RoutePaths.demoConversations,
-        name: RouteNames.demoConversations,
-        builder: (context, state) => const DemoConversationsListPage(),
-        routes: [
-          GoRoute(
-            path: ':conversationId',
-            name: RouteNames.demoConversationDetail,
-            builder: (context, state) {
-              return DemoConversationDetailPage(
-                conversationId: state.pathParameters['conversationId'],
-              );
-            },
-          ),
-        ],
-      ),
-      GoRoute(
         path: RoutePaths.platformAdminGovernanceRoles,
         name: RouteNames.platformAdminGovernanceRoles,
         builder: (context, state) => const PlatformAdminRolesPage(),
@@ -255,35 +215,9 @@ class AppRouter {
         builder: (context, state) => const PlatformGovernanceOperationsPage(),
       ),
       GoRoute(
-        path: RoutePaths.systemMessages,
-        name: RouteNames.systemMessages,
-        builder: (context, state) => const SystemMessagesFeedPage(),
-        routes: [
-          GoRoute(
-            path: 'demo-lifecycle',
-            name: RouteNames.systemMessagesDemoLifecycle,
-            builder: (context, state) =>
-                const SystemMessagesDemoLifecyclePage(),
-          ),
-        ],
-      ),
-      GoRoute(
         path: RoutePaths.notificationsInbox,
         name: RouteNames.notificationsInbox,
         builder: (context, state) => const NotificationInboxPage(),
-        routes: [
-          GoRoute(
-            path: 'preferences',
-            name: RouteNames.notificationPreferences,
-            builder: (context, state) => const NotificationPreferencesPage(),
-          ),
-          GoRoute(
-            path: 'dispatch',
-            name: RouteNames.notificationDispatchDiagnostics,
-            builder: (context, state) =>
-                const NotificationDispatchDiagnosticsPage(),
-          ),
-        ],
       ),
       GoRoute(
         path: RoutePaths.myOrders,
@@ -308,22 +242,6 @@ class AppRouter {
         path: RoutePaths.staff,
         name: RouteNames.staff,
         builder: (context, state) => const StaffPage(),
-      ),
-      GoRoute(
-        path: RoutePaths.demoOrders,
-        name: RouteNames.demoOrders,
-        builder: (context, state) => const DemoOrdersPage(),
-        routes: [
-          GoRoute(
-            path: ':referenceId',
-            name: RouteNames.demoOrderDetail,
-            builder: (context, state) {
-              return DemoOrderDetailPage(
-                referenceId: state.pathParameters['referenceId'],
-              );
-            },
-          ),
-        ],
       ),
       GoRoute(
         path: RoutePaths.businessCenter,
@@ -595,11 +513,6 @@ class AppRouter {
             path: 'reputation-events',
             name: RouteNames.businessReputationEvents,
             builder: (context, state) => const BusinessReputationEventsPage(),
-          ),
-          GoRoute(
-            path: 'notification-templates',
-            name: RouteNames.businessNotificationTemplates,
-            builder: (context, state) => const NotificationTemplatesPage(),
           ),
           GoRoute(
             path: 'staff',

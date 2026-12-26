@@ -3,14 +3,13 @@ import 'package:go_router/go_router.dart';
 import 'package:qoshni/core/localization/generated/app_localizations.dart';
 import 'package:qoshni/core/responsive/responsive_layout.dart';
 import 'package:qoshni/di/injection.dart';
-import 'package:qoshni/features/home/presentation/cart/cart_controller.dart';
+import 'package:qoshni/features/checkout/application/qoshni_cart_service.dart';
 import 'package:qoshni/features/home/presentation/cart/cart_currency_format.dart';
+import 'package:qoshni/features/home/presentation/widgets/cart_line_tile.dart';
 import 'package:qoshni/core/theme/app_tokens.dart';
 import 'package:qoshni/core/widgets/app_empty_state.dart';
 import 'package:qoshni/core/widgets/app_price_text.dart';
 import 'package:qoshni/core/widgets/app_surface_card.dart';
-import 'package:qoshni/core/widgets/category_icon_badge.dart';
-import 'package:qoshni/features/home/presentation/widgets/cart_demo_total_footer.dart';
 import 'package:qoshni/routing/route_paths.dart';
 
 class CartPage extends StatelessWidget {
@@ -19,7 +18,7 @@ class CartPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final cartController = getIt<CartController>();
+    final cartService = getIt<QoshniCartService>();
 
     return Scaffold(
       appBar: AppBar(
@@ -27,13 +26,13 @@ class CartPage extends StatelessWidget {
         title: Text(l10n.cartTitle),
         actions: [
           ListenableBuilder(
-            listenable: cartController,
+            listenable: cartService,
             builder: (context, _) {
-              if (cartController.isEmpty) {
+              if (cartService.isEmpty) {
                 return const SizedBox.shrink();
               }
               return TextButton(
-                onPressed: () => _confirmClearCart(context, l10n, cartController),
+                onPressed: () => _confirmClearCart(context, l10n, cartService),
                 child: Text(l10n.cartClearAction),
               );
             },
@@ -42,18 +41,18 @@ class CartPage extends StatelessWidget {
       ),
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: cartController,
+          listenable: cartService,
           builder: (context, _) {
             return ResponsiveLayout(
               phone: _CartBody(
                 maxWidth: 520,
                 l10n: l10n,
-                cartController: cartController,
+                cartService: cartService,
               ),
               tablet: _CartBody(
                 maxWidth: 760,
                 l10n: l10n,
-                cartController: cartController,
+                cartService: cartService,
               ),
             );
           },
@@ -65,7 +64,7 @@ class CartPage extends StatelessWidget {
   Future<void> _confirmClearCart(
     BuildContext context,
     AppLocalizations l10n,
-    CartController cartController,
+    QoshniCartService cartService,
   ) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -87,7 +86,7 @@ class CartPage extends StatelessWidget {
       },
     );
     if (confirmed == true) {
-      cartController.clear();
+      cartService.clear();
     }
   }
 }
@@ -96,28 +95,32 @@ class _CartBody extends StatelessWidget {
   const _CartBody({
     required this.maxWidth,
     required this.l10n,
-    required this.cartController,
+    required this.cartService,
   });
 
   final double maxWidth;
   final AppLocalizations l10n;
-  final CartController cartController;
+  final QoshniCartService cartService;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final lines = cartController.resolveLines(l10n, colorScheme);
+    final lines = cartService.cart.linesInOrder;
 
     if (lines.isEmpty) {
       return _CartEmptyState(l10n: l10n);
     }
 
-    final total = cartController.estimatedTotalUzs(l10n, colorScheme);
-
     return Align(
       alignment: Alignment.topCenter,
       child: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            child: Text(
+              lines.first.product.businessTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
           Expanded(
             child: ListView.separated(
               padding: responsivePagePadding(context),
@@ -125,14 +128,16 @@ class _CartBody extends StatelessWidget {
               separatorBuilder: (context, index) => const SizedBox(height: 10),
               itemBuilder: (context, index) {
                 final line = lines[index];
-                return _CartLineCard(
-                  l10n: l10n,
+                return CartLineTile(
                   line: line,
-                  onIncrement: () =>
-                      cartController.incrementQuantity(line.key),
-                  onDecrement: () =>
-                      cartController.decrementQuantity(line.key),
-                  onRemove: () => cartController.removeLine(line.key),
+                  actions: _QuantityButtons(
+                    quantity: line.quantity,
+                    onIncrement: () =>
+                        cartService.incrementQuantity(line.reference),
+                    onDecrement: () =>
+                        cartService.decrementQuantity(line.reference),
+                    onRemove: () => cartService.removeLine(line.reference),
+                  ),
                 );
               },
             ),
@@ -144,7 +149,24 @@ class _CartBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  CartDemoTotalFooter(l10n: l10n, totalUzs: total),
+                  AppSurfaceCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AppPriceText(
+                          label: l10n.cartEstimatedTotalLabel(
+                            formatSom(l10n, cartService.cart.totalSom),
+                          ),
+                          emphasis: PriceEmphasis.total,
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          l10n.cartTotalNote,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: 12),
                   FilledButton(
                     onPressed: () => context.pushNamed(RouteNames.checkout),
@@ -160,84 +182,47 @@ class _CartBody extends StatelessWidget {
   }
 }
 
-class _CartLineCard extends StatelessWidget {
-  const _CartLineCard({
-    required this.l10n,
-    required this.line,
+class _QuantityButtons extends StatelessWidget {
+  const _QuantityButtons({
+    required this.quantity,
     required this.onIncrement,
     required this.onDecrement,
     required this.onRemove,
   });
 
-  final AppLocalizations l10n;
-  final ResolvedCartLine line;
+  final int quantity;
   final VoidCallback onIncrement;
   final VoidCallback onDecrement;
   final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-    final item = line.catalogItem;
-
-    return AppSurfaceCard(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CategoryIconBadge(
-            icon: item.icon,
-            accent: colorScheme.primary,
-            size: 52,
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      children: [
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          tooltip: l10n.cartQuantityDecrease,
+          onPressed: onDecrement,
+          icon: const Icon(Icons.remove_circle_outline),
+        ),
+        Text('$quantity', style: Theme.of(context).textTheme.titleMedium),
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          tooltip: l10n.cartQuantityIncrease,
+          onPressed: onIncrement,
+          icon: const Icon(Icons.add_circle_outline),
+        ),
+        const Spacer(),
+        IconButton(
+          tooltip: l10n.cartRemoveItem,
+          onPressed: onRemove,
+          icon: Icon(
+            Icons.delete_outline,
+            color: Theme.of(context).colorScheme.error,
           ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(item.name, style: textTheme.titleSmall),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(line.businessName, style: textTheme.bodySmall),
-                const SizedBox(height: AppSpacing.xs),
-                AppPriceText(
-                  label: formatCartDemoMoney(l10n, line.unitPriceUzs),
-                  emphasis: PriceEmphasis.secondary,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Row(
-                  children: [
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: l10n.cartQuantityDecrease,
-                      onPressed: onDecrement,
-                      icon: const Icon(Icons.remove_circle_outline),
-                    ),
-                    Text('${line.quantity}', style: textTheme.titleMedium),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: l10n.cartQuantityIncrease,
-                      onPressed: onIncrement,
-                      icon: const Icon(Icons.add_circle_outline),
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      tooltip: l10n.cartRemoveItem,
-                      onPressed: onRemove,
-                      icon: Icon(Icons.delete_outline, color: colorScheme.error),
-                    ),
-                  ],
-                ),
-                AppPriceText(
-                  label: l10n.cartLineSubtotal(
-                    formatCartDemoMoney(l10n, line.subtotalUzs),
-                  ),
-                  emphasis: PriceEmphasis.primary,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

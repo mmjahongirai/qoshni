@@ -12,7 +12,7 @@ String formatBusinessOfferingPriceLine(
   }
   final unit = offering.pricingUnit.label(l10n);
   return l10n.businessOfferingDemoPriceLine(
-    formatCartDemoMoney(l10n, price),
+    formatSom(l10n, price),
     unit,
   );
 }
@@ -26,6 +26,6 @@ String? formatBusinessOfferingDepositLine(
     return null;
   }
   return l10n.businessOfferingDemoDepositLine(
-    formatCartDemoMoney(l10n, deposit),
+    formatSom(l10n, deposit),
   );
 }

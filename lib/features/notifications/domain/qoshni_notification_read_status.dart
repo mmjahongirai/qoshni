@@ -1,4 +1,0 @@
-enum QoshniNotificationReadStatus {
-  unread,
-  read,
-}

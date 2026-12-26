@@ -1,26 +1,17 @@
 import 'package:flutter/foundation.dart';
-import 'package:qoshni/features/home/presentation/data/mock_business_id.dart';
 
-/// In-memory saved businesses for the MVP (not persisted across restarts).
+/// Shops the buyer marked, by server id. Kept until the app is closed.
 class FavoritesController extends ChangeNotifier {
-  final List<MockBusinessId> _favoriteIds = [];
+  final List<String> _shopIds = [];
 
-  List<MockBusinessId> get favoriteIds => List<MockBusinessId>.unmodifiable(_favoriteIds);
+  List<String> get shopIds => List.unmodifiable(_shopIds);
 
-  bool isFavorite(MockBusinessId id) => _favoriteIds.contains(id);
+  bool isFavorite(String shopId) => _shopIds.contains(shopId);
 
-  void toggleFavorite(MockBusinessId id) {
-    if (_favoriteIds.contains(id)) {
-      _favoriteIds.remove(id);
-    } else {
-      _favoriteIds.add(id);
+  void toggleFavorite(String shopId) {
+    if (!_shopIds.remove(shopId)) {
+      _shopIds.add(shopId);
     }
     notifyListeners();
-  }
-
-  void removeFavorite(MockBusinessId id) {
-    if (_favoriteIds.remove(id)) {
-      notifyListeners();
-    }
   }
 }
