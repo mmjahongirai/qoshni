@@ -5,6 +5,7 @@ App id on both stores: `uz.qoshni.qoshni`. It cannot change after the first uplo
 ## Before the first upload
 
 - [ ] The buyer's home, category, business and message pages still show sample shops. Both stores refuse apps with placeholder content.
+- [ ] The pharmacy category is still in the app and in the category table. The terms and the architecture plan do not allow medicines in the first version, because selling them online needs a licence.
 - [ ] SMS sign-in works for real numbers, and the reviewer gets a phone number and a code that work.
 - [ ] A lawyer approves `assets/legal`. Then remove the draft notes, add the company name and contact, and ask people to accept the terms at sign-in, with the accepted version stored.
 - [ ] Company accounts: Google Play Console ($25 once) and Apple Developer ($99 a year). A company account needs a D-U-N-S number.
