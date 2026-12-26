@@ -14,7 +14,7 @@ void main() {
   ];
 
   test('every document exists in every language with the same parts', () {
-    for (final document in ['privacy', 'terms', 'delete_account']) {
+    for (final document in ['privacy', 'terms', 'business', 'delete_account']) {
       final shapes = {
         for (final language in languages)
           [
@@ -46,6 +46,13 @@ void main() {
     expect(html, contains('<ul>\n<li>one</li>\n<li>&lt;two&gt;</li>\n</ul>\n<p>End</p>'));
     expect(html, contains('<a href="terms_uz.html">'));
     expect(html, isNot(contains('<a href="terms_en.html">')));
+  });
+
+  testWidgets('buyers are not shown the terms for shops', (tester) async {
+    await pumpPage(tester, const Material(child: LegalLinks()));
+    expect(find.text('Terms of use'), findsOneWidget);
+    expect(find.text('Privacy policy'), findsOneWidget);
+    expect(find.text('Terms for shops'), findsNothing);
   });
 
   for (final document in LegalDocument.values) {

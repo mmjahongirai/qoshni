@@ -20,8 +20,8 @@
   "mapNearbyLoadingVerified": "Loading shops…",
   "mapNearbyNoVerifiedBranches": "No shops on the map yet.",
   "mapPlaceholderTitle": "Map",
-  "mapboxConfigRequiredTitle": "Mapbox access token required",
-  "mapboxConfigRequiredBody": "Pass a public pk token at build or run time using --dart-define=MAPBOX_ACCESS_TOKEN=…. Nearby markers and GPS are not part of this preview.",
+  "mapboxConfigRequiredTitle": "Map unavailable",
+  "mapboxConfigRequiredBody": "The map is not turned on in this version yet. Use search to find shops.",
   "mapboxDefaultViewNotYourLocation": "Default map view — not your location",
   "mapLocationMyLocationAction": "My location",
   "mapLocationAcquiring": "Getting your approximate location…",
@@ -58,7 +58,7 @@
   "@searchMapVerifiedBranchFocusLabel": {
     "placeholders": { "title": { "type": "String" } }
   },
-  "mapboxLoadErrorBody": "The map could not load. Check your Mapbox token and network, then try again.",
+  "mapboxLoadErrorBody": "The map could not load. Check your internet connection and try again.",
   "categoryGroceries": "Groceries",
   "categoryRestaurants": "Restaurants",
   "categoryShops": "Shops",
@@ -971,6 +971,7 @@
   "staffSearchHint": "Write the whole phone number, starting with +998. Each phone search is recorded.",
   "legalTerms": "Terms of use",
   "legalPrivacy": "Privacy policy",
+  "legalBusiness": "Terms for shops",
   "shopsTitle": "All shops",
   "shopsEmptyTitle": "No shops yet",
   "shopsEmptyBody": "The first shops will appear here soon.",

@@ -22,6 +22,7 @@ App id on both stores: `uz.qoshni.qoshni`. It cannot change after the first uplo
 |---|---|
 | Privacy policy | https://qoshni-sigma.vercel.app/legal/privacy_uz.html |
 | Terms | https://qoshni-sigma.vercel.app/legal/terms_uz.html |
+| Terms for shops | https://qoshni-sigma.vercel.app/legal/business_uz.html |
 | Account deletion | https://qoshni-sigma.vercel.app/legal/delete_account_uz.html |
 
 `_ru` and `_en` versions exist too. The pages are made from `assets/legal`, which the app also shows.

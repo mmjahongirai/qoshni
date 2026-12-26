@@ -7,6 +7,7 @@ import 'package:qoshni/di/injection.dart';
 import 'package:qoshni/features/business_onboarding/data/onboarding_dtos.dart';
 import 'package:qoshni/features/business_onboarding/presentation/onboarding_controller.dart';
 import 'package:qoshni/features/business_onboarding/presentation/onboarding_messages.dart';
+import 'package:qoshni/features/legal/legal_page.dart';
 
 class OnboardingFormTab extends StatefulWidget {
   const OnboardingFormTab({
@@ -307,6 +308,7 @@ class _OnboardingFormTabState extends State<OnboardingFormTab> {
                     onPressed: busy ? null : _submit,
                     child: Text(l10n.onboardingSubmitAction),
                   ),
+                  const LegalLinks(documents: [LegalDocument.business]),
                 ],
               ],
             ),

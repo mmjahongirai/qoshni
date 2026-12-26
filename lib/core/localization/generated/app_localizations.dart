@@ -187,13 +187,13 @@ abstract class AppLocalizations {
   /// No description provided for @mapboxConfigRequiredTitle.
   ///
   /// In en, this message translates to:
-  /// **'Mapbox access token required'**
+  /// **'Map unavailable'**
   String get mapboxConfigRequiredTitle;
 
   /// No description provided for @mapboxConfigRequiredBody.
   ///
   /// In en, this message translates to:
-  /// **'Pass a public pk token at build or run time using --dart-define=MAPBOX_ACCESS_TOKEN=…. Nearby markers and GPS are not part of this preview.'**
+  /// **'The map is not turned on in this version yet. Use search to find shops.'**
   String get mapboxConfigRequiredBody;
 
   /// No description provided for @mapboxDefaultViewNotYourLocation.
@@ -367,7 +367,7 @@ abstract class AppLocalizations {
   /// No description provided for @mapboxLoadErrorBody.
   ///
   /// In en, this message translates to:
-  /// **'The map could not load. Check your Mapbox token and network, then try again.'**
+  /// **'The map could not load. Check your internet connection and try again.'**
   String get mapboxLoadErrorBody;
 
   /// No description provided for @categoryGroceries.
@@ -4887,6 +4887,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Privacy policy'**
   String get legalPrivacy;
+
+  /// No description provided for @legalBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms for shops'**
+  String get legalBusiness;
 
   /// No description provided for @shopsTitle.
   ///
