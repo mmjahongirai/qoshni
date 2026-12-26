@@ -4,7 +4,7 @@ import 'package:qoshni/features/checkout/domain/qoshni_cart_line_reference.dart'
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_limits.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_universal_cart.dart';
 
-/// The cart, kept in memory. Everything in it is from one shop.
+/// The cart. Everything in it is from one shop.
 class QoshniCartService extends ChangeNotifier {
   QoshniUniversalCart _cart = QoshniUniversalCart.empty();
 
