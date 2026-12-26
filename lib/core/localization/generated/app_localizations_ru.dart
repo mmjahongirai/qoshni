@@ -16,8 +16,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeHeadline => 'Основа готова';
 
   @override
-  String get homeSubtitle =>
-      'Масштабируемая архитектура для локальных сервисов и маркетплейса.';
+  String get homeSubtitle => 'Магазины и услуги рядом с вами.';
 
   @override
   String environmentLabel(String env) {
@@ -7966,4 +7965,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get staffSearchHint =>
       'Номер телефона вводите полностью, с +998. Каждый поиск по телефону записывается.';
+
+  @override
+  String get legalTerms => 'Условия использования';
+
+  @override
+  String get legalPrivacy => 'Политика конфиденциальности';
 }

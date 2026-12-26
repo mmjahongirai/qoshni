@@ -18,6 +18,7 @@ import 'package:qoshni/features/user_profile/data/user_profile_dtos.dart';
 import 'package:qoshni/features/user_profile/presentation/user_profile_controller.dart';
 import 'package:qoshni/features/user_profile/presentation/user_profile_messages.dart';
 import 'package:qoshni/features/conversations/presentation/qoshni_conversation_controller.dart';
+import 'package:qoshni/features/legal/legal_page.dart';
 import 'package:qoshni/features/notifications/presentation/qoshni_notification_controller.dart';
 import 'package:qoshni/routing/route_paths.dart';
 
@@ -580,6 +581,7 @@ class _ProfileBody extends StatelessWidget {
                           height: 1.35,
                         ),
                       ),
+                      const LegalLinks(),
                     ],
                   ),
                 ),

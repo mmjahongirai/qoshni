@@ -7,15 +7,23 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Qoshni</string>
+	<string>QO'SHNI</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>uz</string>
+		<string>ru</string>
+		<string>en</string>
+	</array>
 	<key>CFBundleName</key>
-	<string>qoshni</string>
+	<string>QO'SHNI</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -60,7 +68,9 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Qoshni centers the map on your approximate device location when you tap My location. Location is not collected in the background.</string>
+	<string>Yaqin do'konlarni ko'rsatish uchun, faqat siz so'raganingizda. Ilova yopiq paytda joylashuv olinmaydi.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Mahsulot rasmi yoki biznes hujjatini tanlashingiz uchun.</string>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

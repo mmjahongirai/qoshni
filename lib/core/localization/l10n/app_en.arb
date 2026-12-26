@@ -8,7 +8,7 @@
   "@homeHeadline": {
     "description": "Temporary home headline while features are not implemented"
   },
-  "homeSubtitle": "Scalable architecture for local services and marketplace.",
+  "homeSubtitle": "Shops and services near you.",
   "@homeSubtitle": {
     "description": "Temporary home subtitle"
   },
@@ -2921,5 +2921,7 @@
   "@staffOrderCount": {"placeholders": {"count": {"type": "int"}}},
   "staffShowOrders": "Show orders",
   "staffSearchLabel": "Phone, order number or business name",
-  "staffSearchHint": "Write the whole phone number, starting with +998. Each phone search is recorded."
+  "staffSearchHint": "Write the whole phone number, starting with +998. Each phone search is recorded.",
+  "legalTerms": "Terms of use",
+  "legalPrivacy": "Privacy policy"
 }

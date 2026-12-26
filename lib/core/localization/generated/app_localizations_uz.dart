@@ -16,8 +16,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get homeHeadline => 'Asos tayyor';
 
   @override
-  String get homeSubtitle =>
-      'Mahalliy xizmatlar va marketplace uchun masshtablanadigan arxitektura.';
+  String get homeSubtitle => 'Mahallangizdagi do‘konlar va xizmatlar.';
 
   @override
   String environmentLabel(String env) {
@@ -8014,4 +8013,10 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get staffSearchHint =>
       'Telefonni +998 bilan to‘liq yozing. Telefon bo‘yicha har bir qidiruv jurnalga yoziladi.';
+
+  @override
+  String get legalTerms => 'Foydalanish shartlari';
+
+  @override
+  String get legalPrivacy => 'Maxfiylik siyosati';
 }

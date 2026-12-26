@@ -2,7 +2,7 @@
   "@@locale": "uz",
   "appTitle": "QO'SHNI",
   "homeHeadline": "Asos tayyor",
-  "homeSubtitle": "Mahalliy xizmatlar va marketplace uchun masshtablanadigan arxitektura.",
+  "homeSubtitle": "Mahallangizdagi do‘konlar va xizmatlar.",
   "environmentLabel": "Muhit: {env}",
   "homeMainHeading": "Sizga hozir nima kerak?",
   "homeSearchHint": "Xizmat yoki do‘kon qidiring",
@@ -2360,5 +2360,7 @@
   "staffOrderCount": "buyurtmalar: {count}",
   "staffShowOrders": "Buyurtmalarini ko‘rsatish",
   "staffSearchLabel": "Telefon, buyurtma raqami yoki biznes nomi",
-  "staffSearchHint": "Telefonni +998 bilan to‘liq yozing. Telefon bo‘yicha har bir qidiruv jurnalga yoziladi."
+  "staffSearchHint": "Telefonni +998 bilan to‘liq yozing. Telefon bo‘yicha har bir qidiruv jurnalga yoziladi.",
+  "legalTerms": "Foydalanish shartlari",
+  "legalPrivacy": "Maxfiylik siyosati"
 }

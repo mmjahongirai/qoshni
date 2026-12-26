@@ -16,8 +16,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeHeadline => 'Foundation ready';
 
   @override
-  String get homeSubtitle =>
-      'Scalable architecture for local services and marketplace.';
+  String get homeSubtitle => 'Shops and services near you.';
 
   @override
   String environmentLabel(String env) {
@@ -8042,4 +8041,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get staffSearchHint =>
       'Write the whole phone number, starting with +998. Each phone search is recorded.';
+
+  @override
+  String get legalTerms => 'Terms of use';
+
+  @override
+  String get legalPrivacy => 'Privacy policy';
 }

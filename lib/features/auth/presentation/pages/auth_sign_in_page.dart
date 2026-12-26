@@ -10,6 +10,7 @@ import 'package:qoshni/di/injection.dart';
 import 'package:qoshni/features/auth/domain/auth_failure.dart';
 import 'package:qoshni/features/auth/presentation/auth_controller.dart';
 import 'package:qoshni/features/auth/presentation/phone_e164.dart';
+import 'package:qoshni/features/legal/legal_page.dart';
 
 class AuthSignInPage extends StatefulWidget {
   const AuthSignInPage({super.key});
@@ -157,6 +158,7 @@ class _AuthSignInPageState extends State<AuthSignInPage> {
                           onPressed: () => context.pop(),
                           child: Text(l10n.authContinueAsGuest),
                         ),
+                        const LegalLinks(),
                       ],
                     ),
                   ),
