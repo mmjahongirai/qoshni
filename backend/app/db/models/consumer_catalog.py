@@ -25,6 +25,7 @@ from app.domain.consumer_catalog import (
     CATALOG_INITIAL_PRICING_REVISION,
     CATALOG_ITEM_MAX_UNIT_PRICE_MINOR,
     CATALOG_ITEM_STABLE_ID_MAX_LENGTH,
+    CATALOG_ITEM_DESCRIPTION_MAX_LENGTH,
     CATALOG_ITEM_TITLE_MAX_LENGTH,
     ConsumerCatalogInventoryEventKind,
     ConsumerCatalogItemStatus,
@@ -247,6 +248,9 @@ class ConsumerCatalogItem(Base):
         Uuid, ForeignKey("catalog_categories.id", ondelete="SET NULL"), nullable=True, index=True
     )
     title: Mapped[str] = mapped_column(String(CATALOG_ITEM_TITLE_MAX_LENGTH), nullable=False)
+    description: Mapped[str] = mapped_column(
+        String(CATALOG_ITEM_DESCRIPTION_MAX_LENGTH), nullable=False, default="", server_default=""
+    )
     unit_price_minor: Mapped[int] = mapped_column(Integer, nullable=False)
     currency_code: Mapped[str] = mapped_column(
         String(8),

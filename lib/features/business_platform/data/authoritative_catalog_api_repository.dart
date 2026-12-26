@@ -154,6 +154,24 @@ class AuthoritativeCatalogApiRepository
   }
 
   @override
+  Future<AuthoritativeCatalogItem> updateText({
+    required String accessToken,
+    required String applicationId,
+    required String catalogItemId,
+    required String title,
+    required String description,
+  }) async {
+    final data = await _send(
+      accessToken: accessToken,
+      applicationId: applicationId,
+      method: 'PATCH',
+      path: '${_item(applicationId, catalogItemId)}/text',
+      body: {'title': title, 'description': description},
+    );
+    return _parse(data);
+  }
+
+  @override
   Future<AuthoritativeCatalogItem> updatePrice({
     required String accessToken,
     required String applicationId,

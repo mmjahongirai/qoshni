@@ -46,6 +46,7 @@ Map<String, dynamic> _itemJson(String id, String title, {int? stock = 5}) => {
       'offering_kind': 'product',
       'category_id': null,
       'title': title,
+      'description': 'About $title',
       'unit_price_minor': 8000,
       'currency_code': 'UZS',
       'pricing_revision': 1,
@@ -157,6 +158,7 @@ void main() {
     await tap(tester, find.text('Bakery'));
     expect(find.text('Sold out'), findsOneWidget);
     await tap(tester, find.text('Bread'));
+    expect(find.text('About Bread'), findsOneWidget);
     await tap(tester, find.byKey(const ValueKey('add-to-cart')));
 
     final line = getIt<QoshniCartService>().cart.linesInOrder.single;

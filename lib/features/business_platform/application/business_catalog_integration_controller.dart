@@ -297,6 +297,22 @@ class BusinessCatalogIntegrationController extends ChangeNotifier {
     });
   }
 
+  Future<AuthoritativeCatalogItem?> updateText({
+    required String catalogItemId,
+    required String title,
+    required String description,
+  }) {
+    return _live((token, applicationId) {
+      return catalog.updateText(
+        accessToken: token,
+        applicationId: applicationId,
+        catalogItemId: catalogItemId,
+        title: title,
+        description: description,
+      );
+    });
+  }
+
   Future<AuthoritativeCatalogItem?> updatePrice({
     required String catalogItemId,
     required int unitPriceMinor,

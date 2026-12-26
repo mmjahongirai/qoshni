@@ -844,5 +844,11 @@
   "cartTotalNote": "Chegirma va yetkazib berish narxi keyingi sahifada hisoblanadi.",
   "checkoutSignInAction": "Kirish",
   "notificationsSignInTitle": "Hisobingizga kiring",
-  "notificationsSignInBody": "Buyurtma xabarlarini ko‘rish uchun kiring."
+  "notificationsSignInBody": "Buyurtma xabarlarini ko‘rish uchun kiring.",
+  "businessLiveCatalogEditText": "Nom va tavsifni o‘zgartirish",
+  "businessLiveCatalogFieldDescription": "Tavsif",
+  "businessLiveCatalogDescriptionHint": "Xaridorlar uni mahsulot sahifasida ko‘radi. Bo‘sh qoldirsa ham bo‘ladi.",
+  "pageNotFoundTitle": "Bunday sahifa yo‘q",
+  "pageNotFoundBody": "Havola eskirgan yoki noto‘g‘ri yozilgan bo‘lishi mumkin.",
+  "pageNotFoundAction": "Bosh sahifa"
 }

@@ -4995,6 +4995,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in to see updates about your orders.'**
   String get notificationsSignInBody;
+
+  /// No description provided for @businessLiveCatalogEditText.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit name and description'**
+  String get businessLiveCatalogEditText;
+
+  /// No description provided for @businessLiveCatalogFieldDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get businessLiveCatalogFieldDescription;
+
+  /// No description provided for @businessLiveCatalogDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyers see it on the item page. It can be left empty.'**
+  String get businessLiveCatalogDescriptionHint;
+
+  /// No description provided for @pageNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This page does not exist'**
+  String get pageNotFoundTitle;
+
+  /// No description provided for @pageNotFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The link may be old or mistyped.'**
+  String get pageNotFoundBody;
+
+  /// No description provided for @pageNotFoundAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the home page'**
+  String get pageNotFoundAction;
 }
 
 class _AppLocalizationsDelegate

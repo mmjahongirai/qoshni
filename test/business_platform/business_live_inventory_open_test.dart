@@ -173,6 +173,16 @@ class _Api implements AuthoritativeCatalogRepository {
   }) => throw StateError('catalog create is outside this test');
 
   @override
+  Future<AuthoritativeCatalogItem> updateText({
+    required String accessToken,
+    required String applicationId,
+    required String catalogItemId,
+    required String title,
+    required String description,
+  }) =>
+      throw StateError('catalog text is outside this test');
+
+  @override
   Future<AuthoritativeCatalogItem> updatePrice({
     required String accessToken,
     required String applicationId,

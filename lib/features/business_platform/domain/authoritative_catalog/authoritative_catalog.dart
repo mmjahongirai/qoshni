@@ -170,6 +170,7 @@ class AuthoritativeCatalogItem {
     required this.status,
     required this.createdAt,
     required this.updatedAt,
+    this.description = '',
     this.categoryId,
     this.images = const [],
   });
@@ -179,6 +180,7 @@ class AuthoritativeCatalogItem {
   final String catalogItemStableId;
   final AuthoritativeOfferingKind offeringKind;
   final String title;
+  final String description;
   final int unitPriceMinor;
   final String currencyCode;
   final int pricingRevision;
@@ -205,6 +207,8 @@ class AuthoritativeCatalogItem {
         _string(json, 'offering_kind'),
       ),
       title: _string(json, 'title'),
+      // A server without descriptions does not send the field.
+      description: json['description'] as String? ?? '',
       unitPriceMinor: _int(json, 'unit_price_minor'),
       currencyCode: _string(json, 'currency_code'),
       pricingRevision: _int(json, 'pricing_revision'),

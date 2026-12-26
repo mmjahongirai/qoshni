@@ -844,5 +844,11 @@
   "cartTotalNote": "Скидка и доставка рассчитываются на следующей странице.",
   "checkoutSignInAction": "Войти",
   "notificationsSignInTitle": "Войдите в аккаунт",
-  "notificationsSignInBody": "Войдите, чтобы видеть новости о заказах."
+  "notificationsSignInBody": "Войдите, чтобы видеть новости о заказах.",
+  "businessLiveCatalogEditText": "Изменить название и описание",
+  "businessLiveCatalogFieldDescription": "Описание",
+  "businessLiveCatalogDescriptionHint": "Покупатели видят его на странице товара. Можно оставить пустым.",
+  "pageNotFoundTitle": "Такой страницы нет",
+  "pageNotFoundBody": "Возможно, ссылка устарела или написана с ошибкой.",
+  "pageNotFoundAction": "На главную"
 }

@@ -25,6 +25,7 @@ import 'package:qoshni/features/wallet/presentation/pages/wallet_page.dart';
 import 'package:qoshni/features/orders/presentation/my_orders_page.dart';
 import 'package:qoshni/features/platform_admin/staff_page.dart';
 import 'package:qoshni/features/support/help_page.dart';
+import 'package:qoshni/routing/page_not_found.dart';
 import 'package:qoshni/routing/route_paths.dart';
 
 /// Application router. Add feature routes here as modules are introduced.
@@ -37,6 +38,7 @@ class AppRouter {
     initialLocation: RoutePaths.home,
     debugLogDiagnostics: true,
     observers: [_LoggingNavigatorObserver(_logger)],
+    errorBuilder: (context, state) => const PageNotFound(),
     routes: [
       GoRoute(
         path: RoutePaths.home,
