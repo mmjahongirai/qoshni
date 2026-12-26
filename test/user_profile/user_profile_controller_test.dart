@@ -176,6 +176,27 @@ Future<({AuthController auth, UserProfileController profile, _MockUserProfileRep
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('signing in keeps the language of the device', () async {
+    final harness = await _signedInHarness();
+    final locale = LocaleController()..setLocale(const Locale('uz'));
+    final controller = UserProfileController(
+      repository: harness.repo,
+      authController: harness.auth,
+      localeController: locale,
+      config: _configured,
+    );
+    await controller.refresh();
+
+    expect(locale.locale, const Locale('uz'));
+    expect(harness.repo.lastLanguage, PreferredLanguageCode.uz);
+    expect(controller.confirmedPreferredLanguage, PreferredLanguageCode.uz);
+    expect(controller.preferencesSaveSucceeded, isFalse);
+    controller.dispose();
+    harness.profile.dispose();
+  });
+
   test('guest mode does not call protected profile APIs', () async {
     final repo = _MockUserProfileRepository();
     final auth = AuthController(
@@ -237,7 +258,7 @@ void main() {
     harness.profile.dispose();
   });
 
-  test('failed preference save reverts locale to confirmed server value', () async {
+  test('failed preference save brings the previous language back', () async {
     final harness = await _signedInHarness();
     final locale = LocaleController();
     final repo = harness.repo..updateFailure = const UserProfileFailure(
@@ -250,13 +271,13 @@ void main() {
       localeController: locale,
       config: _configured,
     );
-    await controller.refresh();
     locale.setLocale(const Locale('uz'));
+    await controller.refresh();
 
     await controller.updatePreferredLanguage(PreferredLanguageCode.ru);
 
     expect(controller.preferencesSaveFailure?.code, UserProfileErrorCode.network);
-    expect(locale.locale, const Locale('en'));
+    expect(locale.locale, const Locale('uz'));
     expect(controller.preferencesSaveSucceeded, isFalse);
 
     controller.dispose();
