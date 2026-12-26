@@ -43,8 +43,6 @@ abstract final class RoutePaths {
       '/business-center/business-profile/edit';
   static const String businessBranches = '/business-center/branches';
   static const String businessStaff = '/business-center/staff';
-  static const String businessBranchPermissions =
-      '/business-center/branch-permissions';
   static const String businessCatalog = '/business-center/catalog';
   static const String businessCatalogCategories =
       '/business-center/catalog/categories';
@@ -137,11 +135,7 @@ abstract final class RoutePaths {
 
   static const String businessReviews = '/business-center/reviews';
 
-  static const String businessComplaintsDisputes =
-      '/business-center/complaints-disputes';
 
-  static const String businessReputationEvents =
-      '/business-center/reputation-events';
 
   static const String platformAdminGovernanceRoles =
       '/admin/governance/roles';
@@ -195,7 +189,6 @@ abstract final class RouteNames {
   static const String businessOwnerProfileEdit = 'businessOwnerProfileEdit';
   static const String businessBranches = 'businessBranches';
   static const String businessStaff = 'businessStaff';
-  static const String businessBranchPermissions = 'businessBranchPermissions';
   static const String businessCatalog = 'businessCatalog';
   static const String businessCatalogCategories = 'businessCatalogCategories';
   static const String businessCatalogCategoryCreate =
@@ -236,8 +229,6 @@ abstract final class RouteNames {
   static const String businessFulfillment = 'businessFulfillment';
   static const String businessDeliveryTasks = 'businessDeliveryTasks';
   static const String businessReviews = 'businessReviews';
-  static const String businessComplaintsDisputes = 'businessComplaintsDisputes';
-  static const String businessReputationEvents = 'businessReputationEvents';
   static const String platformAdminGovernanceRoles =
       'platformAdminGovernanceRoles';
   static const String platformAdminBusinessVerification =
