@@ -5031,6 +5031,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go to the home page'**
   String get pageNotFoundAction;
+
+  /// No description provided for @consentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Please read our terms'**
+  String get consentTitle;
+
+  /// No description provided for @consentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To keep using your account, agree to the terms of use and the privacy policy.'**
+  String get consentBody;
+
+  /// No description provided for @consentAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree'**
+  String get consentAccept;
+
+  /// No description provided for @consentDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'I do not agree, sign out'**
+  String get consentDecline;
+
+  /// No description provided for @consentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved. Check your connection and try again.'**
+  String get consentFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -4,6 +4,7 @@ import 'package:qoshni/core/localization/locale_controller.dart';
 import 'package:qoshni/core/theme/app_theme.dart';
 import 'package:qoshni/core/theme/theme_controller.dart';
 import 'package:qoshni/di/injection.dart';
+import 'package:qoshni/features/legal/consent.dart';
 import 'package:qoshni/routing/app_router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +18,7 @@ class QoshniApp extends StatelessWidget {
     final themeController = getIt<ThemeController>();
     final localeController = getIt<LocaleController>();
     final router = getIt<AppRouter>().router;
+    final consent = getIt<ConsentController>();
 
     return ListenableBuilder(
       listenable: Listenable.merge([themeController, localeController]),
@@ -46,7 +48,13 @@ class QoshniApp extends StatelessWidget {
                         maxScaleFactor: 1.3,
                       ),
                 ),
-                child: child ?? const SizedBox.shrink(),
+                child: consent.enabled
+                    ? ConsentGate(
+                        controller: consent,
+                        backButton: router.backButtonDispatcher,
+                        child: child ?? const SizedBox.shrink(),
+                      )
+                    : child ?? const SizedBox.shrink(),
               ),
             );
           },

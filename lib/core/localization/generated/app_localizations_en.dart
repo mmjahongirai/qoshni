@@ -2804,4 +2804,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pageNotFoundAction => 'Go to the home page';
+
+  @override
+  String get consentTitle => 'Please read our terms';
+
+  @override
+  String get consentBody =>
+      'To keep using your account, agree to the terms of use and the privacy policy.';
+
+  @override
+  String get consentAccept => 'I agree';
+
+  @override
+  String get consentDecline => 'I do not agree, sign out';
+
+  @override
+  String get consentFailed => 'Not saved. Check your connection and try again.';
 }

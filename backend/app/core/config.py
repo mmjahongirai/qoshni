@@ -10,6 +10,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic_core import PydanticCustomError
 from sqlalchemy.engine import make_url
 
+from app.domain.legal import LEGAL_VERSION_PATTERN
 from app.domain.payment_merchants import PaymentMerchant, parse_merchants
 
 
@@ -191,6 +192,14 @@ class Settings(BaseSettings):
     )
     click_checkout_url: str = Field(
         default="https://my.click.uz/services/pay/", pattern=r"^https://[^\s?]+$"
+    )
+    legal_version: str = Field(
+        default="",
+        pattern=rf"^({LEGAL_VERSION_PATTERN})?$",
+        description=(
+            "Date of the approved terms and privacy policy, the same as in the app. "
+            "Signed-in people must agree to it. Empty asks nobody."
+        ),
     )
     cors_allowed_origins: str = Field(
         default="",

@@ -8,7 +8,7 @@ Hisobingizni ilovada yoki saytda o'zingiz o'chirasiz:
 
 ## Nima o'chiriladi
 
-Telefon raqami, ism, sozlamalar, saqlangan manzillar, bildirishnomalar, yordam xizmatiga yozganlaringiz hamda sharh va shikoyatlaringiz matni darhol o'chiriladi. Barcha qurilmalardan chiqiladi. Do'kon javobini kutayotgan buyurtmalar bekor bo'ladi.
+Telefon raqami, ism, sozlamalar, saqlangan manzillar, bildirishnomalar, yordam xizmatiga yozganlaringiz, shartlarga rozilik qaydi hamda sharh va shikoyatlaringiz matni darhol o'chiriladi. Barcha qurilmalardan chiqiladi. Do'kon javobini kutayotgan buyurtmalar bekor bo'ladi.
 
 ## Nima qoladi
 

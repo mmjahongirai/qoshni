@@ -27,6 +27,18 @@ void main() {
     }
   });
 
+  // Nobody may be asked to agree to a draft, and approved texts need a date.
+  test('the version is set once the texts are no longer drafts', () {
+    final texts = [
+      for (final document in LegalDocument.values)
+        for (final language in languages)
+          File(document.asset(language)).readAsStringSync(),
+    ];
+    final drafts = texts.where((text) => text.contains('\n> '));
+    expect(drafts, legalTextVersion.isEmpty ? hasLength(texts.length) : isEmpty);
+    expect(legalTextVersion, matches(RegExp(r'^(\d{4}-\d{2}-\d{2})?$')));
+  });
+
   test('the web page escapes text and closes its lists', () {
     final html = legalHtml('terms_en', '# A & B\n\n> Draft\n\n- one\n- <two>\n\nEnd');
     expect(html, contains('<title>A &amp; B — QO\'SHNI</title>'));

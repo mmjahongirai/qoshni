@@ -850,5 +850,10 @@
   "businessLiveCatalogDescriptionHint": "Xaridorlar uni mahsulot sahifasida ko‘radi. Bo‘sh qoldirsa ham bo‘ladi.",
   "pageNotFoundTitle": "Bunday sahifa yo‘q",
   "pageNotFoundBody": "Havola eskirgan yoki noto‘g‘ri yozilgan bo‘lishi mumkin.",
-  "pageNotFoundAction": "Bosh sahifa"
+  "pageNotFoundAction": "Bosh sahifa",
+  "consentTitle": "Shartlarimiz bilan tanishing",
+  "consentBody": "Hisobingizdan foydalanishda davom etish uchun foydalanish shartlari va maxfiylik siyosatiga rozilik bering.",
+  "consentAccept": "Roziman",
+  "consentDecline": "Rozi emasman, hisobdan chiqish",
+  "consentFailed": "Saqlanmadi. Internetni tekshirib, qayta urinib ko‘ring."
 }

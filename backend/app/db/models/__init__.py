@@ -18,6 +18,7 @@ from app.db.models.business_profile import (
 from app.db.models.identity import AuthAuditEvent, AuthSession, OtpChallenge, User
 from app.db.models.platform_roles import UserPlatformRoleAssignment
 from app.db.models.profile import UserPreferences, UserProfile
+from app.db.models.legal import UserConsent
 from app.db.models.saved_places import UserSavedPlace
 from app.db.models.consumer_catalog import (
     CatalogCategory,
@@ -66,6 +67,7 @@ __all__ = [
     "BranchOpeningHours",
     "BranchHourException",
     "User",
+    "UserConsent",
     "UserPlatformRoleAssignment",
     "UserPreferences",
     "UserProfile",

@@ -2822,4 +2822,21 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get pageNotFoundAction => 'Bosh sahifa';
+
+  @override
+  String get consentTitle => 'Shartlarimiz bilan tanishing';
+
+  @override
+  String get consentBody =>
+      'Hisobingizdan foydalanishda davom etish uchun foydalanish shartlari va maxfiylik siyosatiga rozilik bering.';
+
+  @override
+  String get consentAccept => 'Roziman';
+
+  @override
+  String get consentDecline => 'Rozi emasman, hisobdan chiqish';
+
+  @override
+  String get consentFailed =>
+      'Saqlanmadi. Internetni tekshirib, qayta urinib ko‘ring.';
 }

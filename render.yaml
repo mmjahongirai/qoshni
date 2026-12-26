@@ -41,6 +41,9 @@ services:
       # Entered in the dashboard. Without it no crash reports are sent.
       - key: QOSHNI_SENTRY_DSN
         sync: false
+      # Date of the approved legal texts. Without it nobody is asked to agree.
+      - key: QOSHNI_LEGAL_VERSION
+        sync: false
       # Secret: entered in the dashboard, never stored here.
       - key: QOSHNI_DATABASE_URL
         sync: false

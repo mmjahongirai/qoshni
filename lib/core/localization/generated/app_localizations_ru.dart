@@ -2799,4 +2799,21 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pageNotFoundAction => 'На главную';
+
+  @override
+  String get consentTitle => 'Ознакомьтесь с условиями';
+
+  @override
+  String get consentBody =>
+      'Чтобы и дальше пользоваться аккаунтом, примите условия использования и политику конфиденциальности.';
+
+  @override
+  String get consentAccept => 'Принимаю';
+
+  @override
+  String get consentDecline => 'Не принимаю, выйти из аккаунта';
+
+  @override
+  String get consentFailed =>
+      'Не сохранилось. Проверьте интернет и попробуйте ещё раз.';
 }

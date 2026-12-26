@@ -13,6 +13,7 @@ QO'SHNI — mahalladagi do'konlar va xizmatlarni topish hamda ularga buyurtma be
 - Buyurtmalar: nima, qayerdan, qancha va qanday to'langani.
 - Sharhlar, shikoyatlar va yordam xizmatiga yozganlaringiz.
 - Qurilma: turi, nomi va hisobga kirilgan vaqt. Buni «Seanslar» bo'limida ko'rasiz.
+- Rozilik: shartlarning qaysi versiyasiga, qachon va qaysi tilda rozi bo'lganingiz.
 - Biznes ochsangiz: biznes nomi, ro'yxat va soliq raqami, elektron pochta va yuborgan hujjatlaringiz.
 
 Karta raqamini olmaymiz va saqlamaymiz. Onlayn to'lov bo'lsa, u to'lov tizimining o'z sahifasida qilinadi.
