@@ -12,17 +12,24 @@ from app.services.authorization.errors import AuthorizationDenied
 from app.api.router import api_router
 from app.api.routes.health import router as health_router
 from app.core.config import get_settings
-from app.core.database import dispose_engine
+from app.core.database import dispose_engine, get_session_factory
 from app.core.error_reports import finish_error_reports, start_error_reports
 from app.core.rate_limit import RateLimitMiddleware
 from app.core.request_log import RequestLogMiddleware
+from app.services.notifications.fcm import FcmSender
+from app.services.notifications.push_dispatch import PushDispatcher
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     """Application lifespan hooks."""
 
+    account = get_settings().push_account
+    factory = get_session_factory() if account else None
+    pushes = PushDispatcher(factory, FcmSender(account)) if account and factory else None
     yield
+    if pushes:
+        pushes.close()
     dispose_engine()
     finish_error_reports()
 

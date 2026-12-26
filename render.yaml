@@ -41,6 +41,10 @@ services:
       # Entered in the dashboard. Without it no crash reports are sent.
       - key: QOSHNI_SENTRY_DSN
         sync: false
+      # Whole service account JSON from Firebase, entered in the dashboard.
+      # Without it no push notifications are sent.
+      - key: QOSHNI_FIREBASE_SERVICE_ACCOUNT
+        sync: false
       # Date of the approved legal texts. Without it nobody is asked to agree.
       - key: QOSHNI_LEGAL_VERSION
         sync: false

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:qoshni/core/config/app_config.dart';
+import 'package:qoshni/core/localization/generated/app_localizations.dart';
 import 'package:qoshni/core/localization/locale_controller.dart';
 import 'package:qoshni/features/auth/domain/auth_failure.dart';
 import 'package:qoshni/features/auth/presentation/auth_controller.dart';
@@ -105,7 +106,8 @@ class UserProfileController extends ChangeNotifier {
       ]);
       profile = results[0] as UserProfileViewDto;
       preferences = results[1] as UserPreferencesViewDto;
-      _applyConfirmedPreferences(preferences!);
+      _confirmedPreferredLanguage = preferences!.preferredLanguage;
+      await _sendDeviceLanguage(token);
     } on UserProfileFailure catch (failure) {
       loadFailure = failure;
       await _handleFailure(failure);
@@ -115,9 +117,28 @@ class UserProfileController extends ChangeNotifier {
     }
   }
 
-  void _applyConfirmedPreferences(UserPreferencesViewDto prefs) {
-    _confirmedPreferredLanguage = prefs.preferredLanguage;
-    _localeController.setLocale(_localeForCode(prefs.preferredLanguage));
+  /// The language on this device wins: the server starts every account with
+  /// English, and it needs the language only to write notifications.
+  Future<void> _sendDeviceLanguage(String token) async {
+    final shown = _localeController.locale ??
+        basicLocaleListResolution(
+          WidgetsBinding.instance.platformDispatcher.locales,
+          AppLocalizations.supportedLocales,
+        );
+    final language =
+        PreferredLanguageCode.values.asNameMap()[shown.languageCode];
+    if (language == null || language == _confirmedPreferredLanguage) {
+      return;
+    }
+    try {
+      preferences = await _repository.updatePreferences(
+        accessToken: token,
+        request: UserPreferencesUpdateRequestDto(preferredLanguage: language),
+      );
+      _confirmedPreferredLanguage = preferences!.preferredLanguage;
+    } on UserProfileFailure {
+      // Nobody asked for this; the next load tries again.
+    }
   }
 
   Future<void> updateDisplayName(String rawName) async {
@@ -168,18 +189,10 @@ class UserProfileController extends ChangeNotifier {
       return;
     }
     final previousLocale = _localeController.locale;
-    final previousConfirmed = _confirmedPreferredLanguage;
     _localeController.setLocale(_localeForCode(language));
     await _savePreferences(
       UserPreferencesUpdateRequestDto(preferredLanguage: language),
-      onFailure: () {
-        _confirmedPreferredLanguage = previousConfirmed;
-        if (previousConfirmed != null) {
-          _localeController.setLocale(_localeForCode(previousConfirmed));
-        } else {
-          _localeController.setLocale(previousLocale);
-        }
-      },
+      onFailure: () => _localeController.setLocale(previousLocale),
     );
   }
 

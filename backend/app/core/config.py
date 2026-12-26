@@ -12,6 +12,7 @@ from sqlalchemy.engine import make_url
 
 from app.domain.legal import LEGAL_VERSION_PATTERN
 from app.domain.payment_merchants import PaymentMerchant, parse_merchants
+from app.domain.push_account import ServiceAccount, parse_service_account
 
 
 _ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
@@ -94,6 +95,10 @@ class Settings(BaseSettings):
     )
     sentry_dsn: SecretStr | None = Field(
         default=None, description="Sentry project address for crash reports. Empty sends none."
+    )
+    firebase_service_account: SecretStr | None = Field(
+        default=None,
+        description="The service account JSON from Firebase. Empty sends no push notifications.",
     )
     auth_secret_digest_key: SecretStr | None = Field(
         default=None,
@@ -334,6 +339,18 @@ class Settings(BaseSettings):
             raise ValueError("QOSHNI_OTP_SMS_TEMPLATE must contain {code} exactly once.")
         if not self.eskiz_base_url.startswith("https://"):
             raise ValueError("QOSHNI_ESKIZ_BASE_URL must use https://.")
+        return self
+
+    @property
+    def push_account(self) -> ServiceAccount | None:
+        raw = self.firebase_service_account
+        if raw is None or not raw.get_secret_value().strip():
+            return None
+        return parse_service_account(raw.get_secret_value())
+
+    @model_validator(mode="after")
+    def validate_push_account(self) -> "Settings":
+        _ = self.push_account
         return self
 
     @property
