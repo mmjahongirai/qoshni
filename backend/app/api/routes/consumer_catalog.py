@@ -244,6 +244,7 @@ def list_business_offerings(
                 offering_kind=item.offering_kind,
                 category_id=item.category_id,
                 title=item.title,
+                description=item.description,
                 unit_price_minor=item.unit_price_minor,
                 currency_code=item.currency_code,
                 pricing_revision=item.pricing_revision,

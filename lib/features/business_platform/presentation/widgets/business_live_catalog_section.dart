@@ -300,15 +300,33 @@ class _CatalogItemCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              key: Key('live-catalog-price-${item.catalogItemId}'),
-              onPressed: catalog.saving
-                  ? null
-                  : () => _showPriceDialog(context, catalog, item),
-              child: Text(l10n.businessLiveCatalogChangePrice),
+          if (item.description.isNotEmpty)
+            Text(
+              item.description,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
+          Wrap(
+            children: [
+              TextButton(
+                key: Key('live-catalog-text-${item.catalogItemId}'),
+                onPressed: catalog.saving
+                    ? null
+                    : () => showDialog<void>(
+                          context: context,
+                          builder: (_) =>
+                              _TextDialog(catalog: catalog, item: item),
+                        ),
+                child: Text(l10n.businessLiveCatalogEditText),
+              ),
+              TextButton(
+                key: Key('live-catalog-price-${item.catalogItemId}'),
+                onPressed: catalog.saving
+                    ? null
+                    : () => _showPriceDialog(context, catalog, item),
+                child: Text(l10n.businessLiveCatalogChangePrice),
+              ),
+            ],
           ),
           BusinessLiveInventoryPanel(
             integration: catalog.integration,
@@ -662,6 +680,113 @@ class _CreateCatalogItemDialogState extends State<_CreateCatalogItemDialog> {
                   _error!,
                   style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(color: Theme.of(context).colorScheme.error),
+                ),
+              ],
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.businessLiveCatalogCancel),
+          ),
+          FilledButton(
+            key: const Key('live-catalog-save'),
+            onPressed: widget.catalog.saving ? null : _save,
+            child: Text(l10n.businessLiveCatalogSave),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TextDialog extends StatefulWidget {
+  const _TextDialog({required this.catalog, required this.item});
+
+  final BusinessLiveCatalogController catalog;
+  final AuthoritativeCatalogItem item;
+
+  @override
+  State<_TextDialog> createState() => _TextDialogState();
+}
+
+class _TextDialogState extends State<_TextDialog> {
+  late final _title = TextEditingController(text: widget.item.title);
+  late final _description =
+      TextEditingController(text: widget.item.description);
+  String? _error;
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _description.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final l10n = AppLocalizations.of(context);
+    if (_title.text.trim().isEmpty) {
+      setState(() => _error = l10n.businessLiveCatalogFieldRequired);
+      return;
+    }
+    final saved = await widget.catalog.updateText(
+      catalogItemId: widget.item.catalogItemId,
+      title: _title.text,
+      description: _description.text,
+    );
+    if (!mounted) {
+      return;
+    }
+    if (saved) {
+      Navigator.of(context).pop();
+      return;
+    }
+    setState(() => _error = _failureMessage(l10n, widget.catalog.failure));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return ListenableBuilder(
+      listenable: widget.catalog,
+      builder: (context, _) => AlertDialog(
+        title: Text(l10n.businessLiveCatalogEditText),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                key: const Key('live-catalog-text-title'),
+                controller: _title,
+                decoration: InputDecoration(
+                  labelText: l10n.businessLiveCatalogFieldTitle,
+                ),
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(liveCatalogTitleMaxLength),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              TextField(
+                key: const Key('live-catalog-text-description'),
+                controller: _description,
+                minLines: 3,
+                maxLines: 8,
+                maxLength: liveCatalogDescriptionMaxLength,
+                decoration: InputDecoration(
+                  labelText: l10n.businessLiveCatalogFieldDescription,
+                  helperText: l10n.businessLiveCatalogDescriptionHint,
+                  helperMaxLines: 3,
+                ),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  _error!,
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: theme.colorScheme.error),
                 ),
               ],
             ],

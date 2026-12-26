@@ -107,6 +107,7 @@ class ShopItem {
     required this.title,
     required this.kind,
     required this.priceSom,
+    this.description = '',
     this.availableQuantity,
     this.photos = const [],
   });
@@ -118,6 +119,8 @@ class ShopItem {
       ShopItem(
         stableId: json['catalog_item_stable_id'] as String,
         title: json['title'] as String,
+        // A server without descriptions does not send the field.
+        description: json['description'] as String? ?? '',
         kind: json['offering_kind'] == 'service'
             ? ShopItemKind.service
             : ShopItemKind.product,
@@ -131,6 +134,7 @@ class ShopItem {
 
   final String stableId;
   final String title;
+  final String description;
   final ShopItemKind kind;
   final int priceSom;
 

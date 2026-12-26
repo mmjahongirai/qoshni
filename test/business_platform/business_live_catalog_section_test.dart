@@ -53,6 +53,8 @@ class _Catalog implements AuthoritativeCatalogRepository {
   AuthoritativeCatalogItem? categorized;
   int inventoryCalls = 0;
   final photoCalls = <String>[];
+  final textCalls = <(String, String)>[];
+  AuthoritativeCatalogItem? renamed;
   AuthoritativeCatalogItem? photographed;
   String? photoRefusal;
 
@@ -168,6 +170,18 @@ class _Catalog implements AuthoritativeCatalogRepository {
   }
 
   @override
+  Future<AuthoritativeCatalogItem> updateText({
+    required String accessToken,
+    required String applicationId,
+    required String catalogItemId,
+    required String title,
+    required String description,
+  }) async {
+    textCalls.add((title, description));
+    return renamed!;
+  }
+
+  @override
   Future<AuthoritativeCatalogItem> updatePrice({
     required String accessToken,
     required String applicationId,
@@ -275,6 +289,7 @@ class _Catalog implements AuthoritativeCatalogRepository {
 
 AuthoritativeCatalogItem _item({
   String title = 'Server bread',
+  String description = '',
   int price = 8000,
   int revision = 1,
   AuthoritativeCatalogItemStatus status = AuthoritativeCatalogItemStatus.active,
@@ -288,6 +303,7 @@ AuthoritativeCatalogItem _item({
     catalogItemStableId: stableId,
     offeringKind: AuthoritativeOfferingKind.product,
     title: title,
+    description: description,
     unitPriceMinor: price,
     currencyCode: 'UZS',
     pricingRevision: revision,
@@ -467,6 +483,35 @@ void main() {
     expect(find.textContaining('8 000'), findsNothing);
     expect(find.textContaining('Pricing revision 7'), findsOneWidget);
     expect(find.textContaining('Pricing revision 2'), findsNothing);
+  });
+
+  testWidgets('name and description are changed together', (tester) async {
+    final repository = _Catalog()
+      ..listResult = [_item(description: 'Old words')]
+      ..renamed = _item(title: 'Warm bread', description: 'Baked daily');
+    await _pump(tester, _controller(repository));
+    expect(find.text('Old words'), findsOneWidget);
+
+    await tester.tap(find.byKey(Key('live-catalog-text-$_itemId')));
+    await tester.pumpAndSettle();
+    final title = find.byKey(const Key('live-catalog-text-title'));
+    final description = find.byKey(const Key('live-catalog-text-description'));
+    expect(tester.widget<TextField>(title).controller!.text, 'Server bread');
+    expect(tester.widget<TextField>(description).controller!.text, 'Old words');
+
+    await tester.enterText(title, '  ');
+    await tester.tap(find.byKey(const Key('live-catalog-save')));
+    await tester.pumpAndSettle();
+    expect(repository.textCalls, isEmpty);
+
+    await tester.enterText(title, ' Warm bread ');
+    await tester.enterText(description, 'Baked daily ');
+    await tester.tap(find.byKey(const Key('live-catalog-save')));
+    await tester.pumpAndSettle();
+    expect(repository.textCalls, [('Warm bread', 'Baked daily')]);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('Warm bread'), findsOneWidget);
+    expect(find.text('Baked daily'), findsOneWidget);
   });
 
   testWidgets('status update uses the server item', (tester) async {

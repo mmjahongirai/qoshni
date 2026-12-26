@@ -9,6 +9,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.schemas.consumer_catalog import CatalogImageView
 from app.domain.consumer_catalog import (
+    CATALOG_ITEM_DESCRIPTION_MAX_LENGTH,
+    CATALOG_ITEM_TITLE_MAX_LENGTH,
     INVENTORY_EVENT_REASON_MAX_LENGTH,
     ConsumerCatalogInventoryEventKind,
     ConsumerCatalogItemStatus,
@@ -32,6 +34,12 @@ class CatalogItemPriceRequest(_Strict):
     unit_price_minor: int = Field(ge=0, le=1_000_000_000)
 
 
+class CatalogItemTextRequest(_Strict):
+    title: str = Field(min_length=1, max_length=CATALOG_ITEM_TITLE_MAX_LENGTH)
+    # Empty takes the description away.
+    description: str = Field(max_length=CATALOG_ITEM_DESCRIPTION_MAX_LENGTH)
+
+
 class CatalogItemStatusRequest(_Strict):
     status: ConsumerCatalogItemStatus
 
@@ -48,6 +56,7 @@ class CatalogItemView(BaseModel):
     offering_kind: ConsumerCatalogOfferingKind
     category_id: uuid.UUID | None
     title: str
+    description: str
     unit_price_minor: int
     currency_code: str
     pricing_revision: int

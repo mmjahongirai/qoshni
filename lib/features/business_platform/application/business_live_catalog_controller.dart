@@ -8,6 +8,7 @@ const int liveCatalogMaxUnitPriceMinor = 1000000000;
 const int liveCatalogStableIdMaxLength = 128;
 
 const int liveCatalogTitleMaxLength = 256;
+const int liveCatalogDescriptionMaxLength = 2000;
 
 /// Limits of the photo upload API.
 const int liveCatalogMaxImages = 5;
@@ -103,6 +104,24 @@ class BusinessLiveCatalogController extends ChangeNotifier {
         title: trimmedTitle,
         unitPriceMinor: unitPriceMinor,
         categoryId: categoryId,
+      );
+    });
+  }
+
+  Future<bool> updateText({
+    required String catalogItemId,
+    required String title,
+    required String description,
+  }) {
+    final trimmedTitle = title.trim();
+    if (trimmedTitle.isEmpty) {
+      return _rejectInput();
+    }
+    return _write(() {
+      return integration.updateText(
+        catalogItemId: catalogItemId,
+        title: trimmedTitle,
+        description: description.trim(),
       );
     });
   }

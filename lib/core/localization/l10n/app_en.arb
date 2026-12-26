@@ -991,5 +991,11 @@
   "cartTotalNote": "Discounts and delivery are worked out on the next page.",
   "checkoutSignInAction": "Sign in",
   "notificationsSignInTitle": "Sign in to your account",
-  "notificationsSignInBody": "Sign in to see updates about your orders."
+  "notificationsSignInBody": "Sign in to see updates about your orders.",
+  "businessLiveCatalogEditText": "Edit name and description",
+  "businessLiveCatalogFieldDescription": "Description",
+  "businessLiveCatalogDescriptionHint": "Buyers see it on the item page. It can be left empty.",
+  "pageNotFoundTitle": "This page does not exist",
+  "pageNotFoundBody": "The link may be old or mistyped.",
+  "pageNotFoundAction": "Go to the home page"
 }

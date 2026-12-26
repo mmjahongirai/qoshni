@@ -39,6 +39,7 @@ class ConsumerCatalogItemView(BaseModel):
     offering_kind: ConsumerCatalogOfferingKind
     category_id: uuid.UUID | None
     title: str
+    description: str
     unit_price_minor: int
     currency_code: str
     pricing_revision: int

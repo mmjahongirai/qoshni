@@ -2785,4 +2785,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notificationsSignInBody =>
       'Sign in to see updates about your orders.';
+
+  @override
+  String get businessLiveCatalogEditText => 'Edit name and description';
+
+  @override
+  String get businessLiveCatalogFieldDescription => 'Description';
+
+  @override
+  String get businessLiveCatalogDescriptionHint =>
+      'Buyers see it on the item page. It can be left empty.';
+
+  @override
+  String get pageNotFoundTitle => 'This page does not exist';
+
+  @override
+  String get pageNotFoundBody => 'The link may be old or mistyped.';
+
+  @override
+  String get pageNotFoundAction => 'Go to the home page';
 }

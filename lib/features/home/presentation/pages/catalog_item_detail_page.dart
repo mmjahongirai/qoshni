@@ -213,6 +213,10 @@ class _CatalogItemDetailPageState extends State<CatalogItemDetailPage> {
                   label: formatSom(l10n, item.priceSom),
                   emphasis: PriceEmphasis.total,
                 ),
+                if (item.description.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Text(item.description, style: textTheme.bodyMedium),
+                ],
               ],
             ),
           ),

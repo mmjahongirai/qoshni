@@ -2779,4 +2779,24 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get notificationsSignInBody =>
       'Войдите, чтобы видеть новости о заказах.';
+
+  @override
+  String get businessLiveCatalogEditText => 'Изменить название и описание';
+
+  @override
+  String get businessLiveCatalogFieldDescription => 'Описание';
+
+  @override
+  String get businessLiveCatalogDescriptionHint =>
+      'Покупатели видят его на странице товара. Можно оставить пустым.';
+
+  @override
+  String get pageNotFoundTitle => 'Такой страницы нет';
+
+  @override
+  String get pageNotFoundBody =>
+      'Возможно, ссылка устарела или написана с ошибкой.';
+
+  @override
+  String get pageNotFoundAction => 'На главную';
 }

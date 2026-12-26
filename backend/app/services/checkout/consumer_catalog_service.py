@@ -22,6 +22,7 @@ from app.domain.consumer_catalog import (
     CATALOG_INITIAL_PRICING_REVISION,
     CATALOG_ITEM_MAX_UNIT_PRICE_MINOR,
     CATALOG_ITEM_STABLE_ID_MAX_LENGTH,
+    CATALOG_ITEM_DESCRIPTION_MAX_LENGTH,
     CATALOG_ITEM_TITLE_MAX_LENGTH,
     ConsumerCatalogItemStatus,
     ConsumerCatalogOfferingKind,
@@ -297,6 +298,40 @@ def get_catalog_offering(
         business_application_id=business_application_id,
         catalog_item_id=catalog_item_id,
     )
+
+
+def set_catalog_offering_text(
+    session: Session,
+    *,
+    owner_user_id: uuid.UUID,
+    business_application_id: uuid.UUID,
+    catalog_item_id: uuid.UUID,
+    title: str,
+    description: str,
+) -> ConsumerCatalogItem | ConsumerCatalogWriteError:
+    """Placed orders keep the title they were made with."""
+    item = _owned_item(
+        session,
+        owner_user_id=owner_user_id,
+        business_application_id=business_application_id,
+        catalog_item_id=catalog_item_id,
+    )
+    if isinstance(item, ConsumerCatalogWriteError):
+        return item
+    clean_title, clean_description = title.strip(), description.strip()
+    if (
+        not clean_title
+        or len(clean_title) > CATALOG_ITEM_TITLE_MAX_LENGTH
+        or len(clean_description) > CATALOG_ITEM_DESCRIPTION_MAX_LENGTH
+    ):
+        return ConsumerCatalogWriteError(
+            code=ConsumerCatalogWriteErrorCode.VALIDATION_FAILED,
+            message="Catalog item title or description is invalid.",
+        )
+    item.title = clean_title
+    item.description = clean_description
+    session.flush()
+    return item
 
 
 def set_catalog_offering_price(

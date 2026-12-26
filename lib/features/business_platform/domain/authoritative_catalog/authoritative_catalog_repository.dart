@@ -52,6 +52,14 @@ abstract class AuthoritativeCatalogRepository {
     String? categoryId,
   });
 
+  Future<AuthoritativeCatalogItem> updateText({
+    required String accessToken,
+    required String applicationId,
+    required String catalogItemId,
+    required String title,
+    required String description,
+  });
+
   Future<AuthoritativeCatalogItem> updatePrice({
     required String accessToken,
     required String applicationId,

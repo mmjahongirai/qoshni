@@ -235,6 +235,20 @@ void main() {
     expect(priced.pricingRevision, 2);
 
     requests.clear();
+    final described = await repository.updateText(
+      accessToken: 'session-token',
+      applicationId: _applicationId,
+      catalogItemId: _itemId,
+      title: 'Bread',
+      description: 'Fresh',
+    );
+    expect(requests.single.method, 'PATCH');
+    expect(requests.single.path, endsWith('/text'));
+    expect(requests.single.data, {'title': 'Bread', 'description': 'Fresh'});
+    // The answer above has no description, like a server not yet updated.
+    expect(described.description, '');
+
+    requests.clear();
     await repository.updateStatus(
       accessToken: 'session-token',
       applicationId: _applicationId,
@@ -601,6 +615,16 @@ class _FailingCatalog implements AuthoritativeCatalogRepository {
     required String catalogItemId,
     required int quantity,
     required String reason,
+  }) =>
+      throw failure;
+
+  @override
+  Future<AuthoritativeCatalogItem> updateText({
+    required String accessToken,
+    required String applicationId,
+    required String catalogItemId,
+    required String title,
+    required String description,
   }) =>
       throw failure;
 

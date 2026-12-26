@@ -2802,4 +2802,24 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get notificationsSignInBody =>
       'Buyurtma xabarlarini ko‘rish uchun kiring.';
+
+  @override
+  String get businessLiveCatalogEditText => 'Nom va tavsifni o‘zgartirish';
+
+  @override
+  String get businessLiveCatalogFieldDescription => 'Tavsif';
+
+  @override
+  String get businessLiveCatalogDescriptionHint =>
+      'Xaridorlar uni mahsulot sahifasida ko‘radi. Bo‘sh qoldirsa ham bo‘ladi.';
+
+  @override
+  String get pageNotFoundTitle => 'Bunday sahifa yo‘q';
+
+  @override
+  String get pageNotFoundBody =>
+      'Havola eskirgan yoki noto‘g‘ri yozilgan bo‘lishi mumkin.';
+
+  @override
+  String get pageNotFoundAction => 'Bosh sahifa';
 }

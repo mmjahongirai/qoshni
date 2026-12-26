@@ -20,6 +20,7 @@ from app.api.schemas.business_catalog import (
     CatalogItemListResponse,
     CatalogItemPriceRequest,
     CatalogItemStatusRequest,
+    CatalogItemTextRequest,
     CatalogItemView,
     InventoryBalanceView,
     InventoryCountRequest,
@@ -59,6 +60,7 @@ from app.services.checkout.consumer_catalog_service import (
     set_catalog_offering_category,
     set_catalog_offering_price,
     set_catalog_offering_status,
+    set_catalog_offering_text,
 )
 from app.services.checkout.reservation_maintenance import sweep_stale_reservations
 from app.services.object_storage.port import StoragePort
@@ -102,6 +104,7 @@ def _item_view(item: ConsumerCatalogItem) -> CatalogItemView:
         offering_kind=ConsumerCatalogOfferingKind(item.offering_kind),
         category_id=item.category_id,
         title=item.title,
+        description=item.description,
         unit_price_minor=item.unit_price_minor,
         currency_code=item.currency_code,
         pricing_revision=item.pricing_revision,
@@ -207,6 +210,28 @@ def patch_catalog_item_price(
         business_application_id=application_id,
         catalog_item_id=catalog_item_id,
         unit_price_minor=body.unit_price_minor,
+    )
+    if isinstance(result, ConsumerCatalogWriteError):
+        _fail(result)
+    session.commit()
+    return _item_view(result)
+
+
+@router.patch("/items/{catalog_item_id}/text", response_model=CatalogItemView)
+def patch_catalog_item_text(
+    application_id: uuid.UUID,
+    catalog_item_id: uuid.UUID,
+    body: CatalogItemTextRequest,
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    session: Session = Depends(get_db),
+) -> CatalogItemView:
+    result = set_catalog_offering_text(
+        session,
+        owner_user_id=principal.user_id,
+        business_application_id=application_id,
+        catalog_item_id=catalog_item_id,
+        title=body.title,
+        description=body.description,
     )
     if isinstance(result, ConsumerCatalogWriteError):
         _fail(result)
