@@ -19,8 +19,6 @@ const _configured = AppConfig(
   appName: 'test',
   apiBaseUrl: 'https://api.example.test',
   enableLogging: false,
-  enableBusinessProfileSamples: false,
-  enableBusinessOfferingSamples: false,
 );
 
 const _wallet = WalletBalance(

@@ -16,8 +16,6 @@ const _configured = AppConfig(
   appName: 'test',
   apiBaseUrl: 'https://api.example.test',
   enableLogging: false,
-  enableBusinessProfileSamples: false,
-  enableBusinessOfferingSamples: false,
 );
 
 const _unconfigured = AppConfig(
@@ -25,8 +23,6 @@ const _unconfigured = AppConfig(
   appName: 'test',
   apiBaseUrl: '',
   enableLogging: false,
-  enableBusinessProfileSamples: false,
-  enableBusinessOfferingSamples: false,
 );
 
 OwnerApplicationViewDto _application({String status = 'draft'}) {

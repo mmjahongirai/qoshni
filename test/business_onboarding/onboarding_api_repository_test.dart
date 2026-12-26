@@ -13,8 +13,6 @@ const _config = AppConfig(
   appName: 'test',
   apiBaseUrl: 'https://api.example.test',
   enableLogging: false,
-  enableBusinessProfileSamples: false,
-  enableBusinessOfferingSamples: false,
 );
 
 const _applicationJson = {

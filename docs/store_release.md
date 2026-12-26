@@ -6,7 +6,7 @@ App id on both stores: `uz.qoshni.qoshni`. It cannot change after the first uplo
 
 - [ ] Verified shops with real items are on sale. The app lists only what the server has, so the seeded sample shops must be removed from the production database first.
 - [ ] The pharmacy category row is still in the production category table. The app and the server already hide it, because selling medicines online needs a licence.
-- [ ] The Business Center still opens the older preview pages, which keep made-up data on the device only: the preview catalog (products, services, stock, prices, promo codes), delivery tasks, the owner profile and draft profiles. The live catalog, orders, branches, staff and reviews are real. Both stores refuse placeholder content.
+- [ ] The live catalog has no item description, and an item's name cannot be changed after it is added. Real shops need both. Variants and promo codes do not exist yet.
 - [ ] SMS sign-in works for real numbers, and the reviewer gets a phone number and a code that work.
 - [ ] A lawyer approves `assets/legal`. Then remove the draft notes, add the company name and contact, and ask people to accept the terms at sign-in, with the accepted version stored.
 - [ ] Company accounts: Google Play Console ($25 once) and Apple Developer ($99 a year). A company account needs a D-U-N-S number.

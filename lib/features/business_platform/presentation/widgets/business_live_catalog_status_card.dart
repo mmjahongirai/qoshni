@@ -6,8 +6,7 @@ import 'package:qoshni/di/injection.dart';
 import 'package:qoshni/features/business_platform/application/business_catalog_integration_controller.dart';
 import 'package:qoshni/features/business_platform/application/business_live_catalog_controller.dart';
 
-/// States whether the live owner catalog is linked. Sample profiles stay on
-/// the rest of the page and are not described as that catalog.
+/// States whether the live owner catalog is linked.
 class BusinessLiveCatalogStatusCard extends StatefulWidget {
   const BusinessLiveCatalogStatusCard({super.key});
 

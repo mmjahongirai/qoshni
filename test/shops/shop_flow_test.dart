@@ -19,8 +19,6 @@ const _config = AppConfig(
   appName: 'test',
   apiBaseUrl: 'https://api.example.test',
   enableLogging: false,
-  enableBusinessProfileSamples: false,
-  enableBusinessOfferingSamples: false,
 );
 
 Map<String, dynamic> _shopJson(String id, String title, {bool open = true}) => {

@@ -18,8 +18,6 @@ const _configured = AppConfig(
   appName: 'test',
   apiBaseUrl: 'https://api.example.test',
   enableLogging: false,
-  enableBusinessProfileSamples: false,
-  enableBusinessOfferingSamples: false,
 );
 
 class _MockUserProfileRepository implements UserProfileRepository {
