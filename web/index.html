@@ -79,8 +79,14 @@
       var slow = setTimeout(function () {
         text.textContent = "Internet sekin ko'rinadi. Birinchi ochilish biroz vaqt oladi.";
       }, 12000);
+      // A download can hang without an error when the connection drops.
+      var stuck = setTimeout(function () {
+        text.textContent = "Hali yuklanmadi. Kutib turing yoki qayta urinib ko'ring.";
+        splash.querySelector('button').hidden = false;
+      }, 40000);
       function failed() {
         clearTimeout(slow);
+        clearTimeout(stuck);
         text.textContent = "Ilova yuklanmadi. Internetni tekshirib, qayta urinib ko'ring.";
         splash.querySelector('i').hidden = true;
         splash.querySelector('button').hidden = false;
@@ -92,6 +98,7 @@
       window.addEventListener('error', onError, true);
       window.addEventListener('flutter-first-frame', function () {
         clearTimeout(slow);
+        clearTimeout(stuck);
         window.removeEventListener('error', onError, true);
         splash.remove();
       }, { once: true });
