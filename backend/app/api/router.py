@@ -9,6 +9,7 @@ from app.api.routes.business_onboarding_documents import (
 )
 from app.api.routes.business_onboarding_review import router as business_onboarding_review_router
 from app.api.routes.health import router as health_router
+from app.api.routes.consents import router as consents_router
 from app.api.routes.me import router as me_router
 from app.api.routes.notifications import router as notifications_router
 from app.api.routes.saved_places import router as saved_places_router
@@ -35,6 +36,7 @@ api_router = APIRouter()
 api_router.include_router(health_router)
 api_router.include_router(auth_router)
 api_router.include_router(me_router)
+api_router.include_router(consents_router)
 api_router.include_router(business_onboarding_router)
 api_router.include_router(business_onboarding_documents_router)
 api_router.include_router(business_onboarding_review_router)

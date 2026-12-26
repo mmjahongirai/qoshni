@@ -997,5 +997,10 @@
   "businessLiveCatalogDescriptionHint": "Buyers see it on the item page. It can be left empty.",
   "pageNotFoundTitle": "This page does not exist",
   "pageNotFoundBody": "The link may be old or mistyped.",
-  "pageNotFoundAction": "Go to the home page"
+  "pageNotFoundAction": "Go to the home page",
+  "consentTitle": "Please read our terms",
+  "consentBody": "To keep using your account, agree to the terms of use and the privacy policy.",
+  "consentAccept": "I agree",
+  "consentDecline": "I do not agree, sign out",
+  "consentFailed": "Not saved. Check your connection and try again."
 }

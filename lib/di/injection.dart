@@ -6,6 +6,7 @@ import 'package:qoshni/core/logging/app_logger.dart';
 import 'package:qoshni/core/network/api_client.dart';
 import 'package:qoshni/core/network/json_api.dart';
 import 'package:qoshni/features/platform_admin/staff_api.dart';
+import 'package:qoshni/features/legal/consent.dart';
 import 'package:qoshni/features/support/support_ticket.dart';
 import 'package:qoshni/features/notifications/account/account_notification.dart';
 import 'package:qoshni/features/notifications/account/account_notification_api_repository.dart';
@@ -161,6 +162,12 @@ Future<void> configureDependencies(AppConfig config) async {
     )
     ..registerLazySingleton<SupportRepository>(
       () => SupportRepository(getIt<JsonApi>()),
+    )
+    ..registerLazySingleton<ConsentController>(
+      () => ConsentController(
+        api: getIt<JsonApi>(),
+        auth: getIt<AuthController>(),
+      ),
     )
     ..registerLazySingleton<StaffApi>(() => StaffApi(getIt<JsonApi>()))
     ..registerLazySingleton<ReviewRepository>(

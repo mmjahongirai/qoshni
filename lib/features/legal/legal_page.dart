@@ -6,6 +6,12 @@ import 'package:qoshni/core/responsive/responsive_layout.dart';
 import 'package:qoshni/core/theme/app_tokens.dart';
 import 'package:qoshni/routing/route_paths.dart';
 
+/// When a lawyer approves the texts: their date, such as `2027-01-15`.
+///
+/// People are asked to agree only while the server names the same date in
+/// `QOSHNI_LEGAL_VERSION`. Empty while the texts are drafts.
+const String legalTextVersion = '';
+
 /// The texts in `assets/legal`, one file per language.
 ///
 /// `tool/legal_html.dart` makes the public web pages from the same files.
@@ -45,8 +51,10 @@ class _LegalPageState extends State<LegalPage> {
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(
-          onPressed: () =>
-              context.canPop() ? context.pop() : context.go(RoutePaths.home),
+          // The consent page opens this one outside the router.
+          onPressed: () => Navigator.canPop(context)
+              ? Navigator.pop(context)
+              : context.go(RoutePaths.home),
         ),
         title: Text(widget.document.title(AppLocalizations.of(context))),
       ),
@@ -125,7 +133,10 @@ class _LegalPageState extends State<LegalPage> {
 
 /// Links to every document, for the profile and sign-in pages.
 class LegalLinks extends StatelessWidget {
-  const LegalLinks({super.key});
+  const LegalLinks({this.onOpen, super.key});
+
+  /// Opens a document; the router does it when null.
+  final ValueChanged<LegalDocument>? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -135,10 +146,12 @@ class LegalLinks extends StatelessWidget {
       children: [
         for (final document in LegalDocument.values)
           TextButton(
-            onPressed: () => context.pushNamed(
-              RouteNames.legal,
-              pathParameters: {'document': document.name},
-            ),
+            onPressed: () => onOpen != null
+                ? onOpen!(document)
+                : context.pushNamed(
+                    RouteNames.legal,
+                    pathParameters: {'document': document.name},
+                  ),
             child: Text(document.title(l10n)),
           ),
       ],

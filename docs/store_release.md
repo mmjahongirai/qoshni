@@ -8,7 +8,10 @@ App id on both stores: `uz.qoshni.qoshni`. It cannot change after the first uplo
 - [ ] The pharmacy category row is still in the production category table. The app and the server already hide it, because selling medicines online needs a licence.
 - [ ] The live catalog has no variants (size, colour) and no promo codes yet.
 - [ ] SMS sign-in works for real numbers, and the reviewer gets a phone number and a code that work.
-- [ ] A lawyer approves `assets/legal`. Then remove the draft notes, add the company name and contact, and ask people to accept the terms at sign-in, with the accepted version stored.
+- [ ] A lawyer approves `assets/legal`. Then, in this order:
+  1. Remove the draft notes, add the company name and contact, set `legalTextVersion` in `lib/features/legal/legal_page.dart` to the date of the texts, and release the site and the apps.
+  2. Set `QOSHNI_LEGAL_VERSION` on the server to the same date. From then on everyone signed in is asked to agree once. An app with older texts does not ask.
+  Repeat both steps when the texts change. Ask the lawyer whether the record of consent may be deleted with the account, as it is now.
 - [ ] Company accounts: Google Play Console ($25 once) and Apple Developer ($99 a year). A company account needs a D-U-N-S number.
 - [ ] A support email and phone number for the listings.
 - [ ] A Mapbox token limited to the app ids, not the website's token.

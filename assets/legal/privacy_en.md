@@ -13,6 +13,7 @@ QO'SHNI is an app for finding local shops and services and ordering from them. T
 - Orders: what, where, how much and how it was paid.
 - Reviews, reports and messages to support.
 - Device: its type, name and when you signed in. You can see this under Your sessions.
+- Consent: which version of the terms you agreed to, when and in which language.
 - If you open a business: its name, registration and tax numbers, email and the documents you send.
 
 We do not receive or store card numbers. Online payments happen on the payment provider's own page.

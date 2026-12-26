@@ -8,7 +8,7 @@ You can delete your QO'SHNI account yourself, in the app or on the website:
 
 ## What is deleted
 
-Your phone number, name, settings, saved addresses, notifications, messages to support and the text of your reviews and reports are deleted at once. You are signed out on every device. Orders the shop has not answered are cancelled.
+Your phone number, name, settings, saved addresses, notifications, messages to support, the record of your consent and the text of your reviews and reports are deleted at once. You are signed out on every device. Orders the shop has not answered are cancelled.
 
 ## What stays
 
