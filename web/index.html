@@ -32,6 +32,11 @@
   <title>QO'SHNI</title>
   <link rel="manifest" href="manifest.json">
   <link rel="preload" href="main.dart.js" as="script">
+  <!-- Flutter asks for these only after main.dart.js has run, one after another. -->
+  <link rel="preload" href="assets/FontManifest.json" as="fetch" crossorigin>
+  <link rel="preload" href="assets/fonts/MaterialIcons-Regular.otf" as="fetch" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
   <style>
     /* Shown until the app draws its first frame; colours follow app_colors.dart. */
