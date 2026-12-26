@@ -29,22 +29,6 @@ abstract final class RoutePaths {
 
   static const String businessReviews = '/business-center/reviews';
 
-  static const String platformAdminGovernanceRoles =
-      '/admin/governance/roles';
-  static const String platformAdminBusinessVerification =
-      '/admin/governance/business-verification';
-  static const String platformAdminModeration =
-      '/admin/governance/moderation';
-  static const String platformAdminSupportCases =
-      '/admin/governance/support-cases';
-  static const String platformAdminGovernanceAudit =
-      '/admin/governance/audit';
-  static const String platformAdminGovernanceConfiguration =
-      '/admin/governance/configuration';
-  static const String platformAdminGovernanceApprovals =
-      '/admin/governance/approvals';
-  static const String platformAdminGovernanceOperations =
-      '/admin/governance/operations';
 }
 
 abstract final class RouteNames {
@@ -73,18 +57,4 @@ abstract final class RouteNames {
   static const String businessBranches = 'businessBranches';
   static const String businessStaff = 'businessStaff';
   static const String businessReviews = 'businessReviews';
-  static const String platformAdminGovernanceRoles =
-      'platformAdminGovernanceRoles';
-  static const String platformAdminBusinessVerification =
-      'platformAdminBusinessVerification';
-  static const String platformAdminModeration = 'platformAdminModeration';
-  static const String platformAdminSupportCases = 'platformAdminSupportCases';
-  static const String platformAdminGovernanceAudit =
-      'platformAdminGovernanceAudit';
-  static const String platformAdminGovernanceConfiguration =
-      'platformAdminGovernanceConfiguration';
-  static const String platformAdminGovernanceApprovals =
-      'platformAdminGovernanceApprovals';
-  static const String platformAdminGovernanceOperations =
-      'platformAdminGovernanceOperations';
 }

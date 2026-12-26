@@ -59,31 +59,6 @@ import 'package:qoshni/features/home/presentation/favorites/favorites_controller
 import 'package:qoshni/features/orders/application/buyer_order_controller.dart';
 import 'package:qoshni/features/orders/data/buyer_order_api_repository.dart';
 import 'package:qoshni/features/orders/domain/buyer_order.dart';
-import 'package:qoshni/features/platform_governance/application/qoshni_platform_governance_audit_service.dart';
-import 'package:qoshni/features/platform_governance/application/qoshni_platform_governance_authorizer.dart';
-import 'package:qoshni/features/platform_governance/application/qoshni_platform_governance_operations_summary_service.dart';
-import 'package:qoshni/features/platform_governance/data/in_memory_qoshni_platform_approval_repository.dart';
-import 'package:qoshni/features/platform_governance/data/in_memory_qoshni_platform_business_verification_queue_repository.dart';
-import 'package:qoshni/features/platform_governance/data/in_memory_qoshni_platform_configuration_repository.dart';
-import 'package:qoshni/features/platform_governance/data/in_memory_qoshni_platform_governance_audit_repository.dart';
-import 'package:qoshni/features/platform_governance/data/in_memory_qoshni_platform_governance_repository.dart';
-import 'package:qoshni/features/platform_governance/data/in_memory_qoshni_platform_moderation_queue_repository.dart';
-import 'package:qoshni/features/platform_governance/data/in_memory_qoshni_platform_support_case_repository.dart';
-import 'package:qoshni/features/platform_governance/domain/repositories/qoshni_platform_approval_repository.dart';
-import 'package:qoshni/features/platform_governance/domain/repositories/qoshni_platform_business_verification_queue_repository.dart';
-import 'package:qoshni/features/platform_governance/domain/repositories/qoshni_platform_configuration_repository.dart';
-import 'package:qoshni/features/platform_governance/domain/repositories/qoshni_platform_governance_audit_repository.dart';
-import 'package:qoshni/features/platform_governance/domain/repositories/qoshni_platform_governance_repository.dart';
-import 'package:qoshni/features/platform_governance/domain/repositories/qoshni_platform_moderation_queue_repository.dart';
-import 'package:qoshni/features/platform_governance/domain/repositories/qoshni_platform_support_case_repository.dart';
-import 'package:qoshni/features/platform_governance/presentation/qoshni_platform_approval_controller.dart';
-import 'package:qoshni/features/platform_governance/presentation/qoshni_platform_business_verification_queue_controller.dart';
-import 'package:qoshni/features/platform_governance/presentation/qoshni_platform_configuration_controller.dart';
-import 'package:qoshni/features/platform_governance/presentation/qoshni_platform_governance_audit_trail_controller.dart';
-import 'package:qoshni/features/platform_governance/presentation/qoshni_platform_governance_controller.dart';
-import 'package:qoshni/features/platform_governance/presentation/qoshni_platform_governance_operations_controller.dart';
-import 'package:qoshni/features/platform_governance/presentation/qoshni_platform_moderation_queue_controller.dart';
-import 'package:qoshni/features/platform_governance/presentation/qoshni_platform_support_case_controller.dart';
 import 'package:qoshni/features/shops/shop_api.dart';
 import 'package:qoshni/features/user_profile/data/user_profile_api_repository.dart';
 import 'package:qoshni/features/user_profile/domain/user_profile_repository.dart';
@@ -204,106 +179,6 @@ Future<void> configureDependencies(AppConfig config) async {
       () => AccountNotificationController(
         repository: getIt<AccountNotificationRepository>(),
         accessToken: () => getIt<AuthController>().accessToken,
-      ),
-    )
-    ..registerLazySingleton<QoshniPlatformGovernanceRepository>(
-      InMemoryQoshniPlatformGovernanceRepository.new,
-    )
-    ..registerLazySingleton<QoshniPlatformGovernanceController>(
-      () => QoshniPlatformGovernanceController(
-        getIt<QoshniPlatformGovernanceRepository>(),
-      ),
-    )
-    ..registerLazySingleton<QoshniPlatformGovernanceAuthorizer>(
-      () => QoshniPlatformGovernanceAuthorizer(
-        getIt<QoshniPlatformGovernanceRepository>(),
-      ),
-    )
-    ..registerLazySingleton<QoshniPlatformGovernanceAuditRepository>(
-      InMemoryQoshniPlatformGovernanceAuditRepository.new,
-    )
-    ..registerLazySingleton<QoshniPlatformGovernanceAuditService>(
-      () => QoshniPlatformGovernanceAuditService(
-        auditRepository: getIt<QoshniPlatformGovernanceAuditRepository>(),
-        governanceRepository: getIt<QoshniPlatformGovernanceRepository>(),
-      ),
-    )
-    ..registerLazySingleton<QoshniPlatformConfigurationRepository>(
-      InMemoryQoshniPlatformConfigurationRepository.new,
-    )
-    ..registerLazySingleton<QoshniPlatformApprovalRepository>(
-      InMemoryQoshniPlatformApprovalRepository.new,
-    )
-    ..registerLazySingleton<QoshniPlatformBusinessVerificationQueueRepository>(
-      InMemoryQoshniPlatformBusinessVerificationQueueRepository.new,
-    )
-    ..registerLazySingleton<QoshniPlatformModerationQueueRepository>(
-      InMemoryQoshniPlatformModerationQueueRepository.new,
-    )
-    ..registerLazySingleton<QoshniPlatformSupportCaseRepository>(
-      InMemoryQoshniPlatformSupportCaseRepository.new,
-    )
-    ..registerLazySingleton<QoshniPlatformGovernanceOperationsSummaryService>(
-      () => QoshniPlatformGovernanceOperationsSummaryService(
-        verificationRepository:
-            getIt<QoshniPlatformBusinessVerificationQueueRepository>(),
-        moderationRepository: getIt<QoshniPlatformModerationQueueRepository>(),
-        supportRepository: getIt<QoshniPlatformSupportCaseRepository>(),
-        auditRepository: getIt<QoshniPlatformGovernanceAuditRepository>(),
-        approvalRepository: getIt<QoshniPlatformApprovalRepository>(),
-        configurationRepository: getIt<QoshniPlatformConfigurationRepository>(),
-      ),
-    )
-    ..registerLazySingleton<QoshniPlatformBusinessVerificationQueueController>(
-      () => QoshniPlatformBusinessVerificationQueueController(
-        repository: getIt<QoshniPlatformBusinessVerificationQueueRepository>(),
-        governanceRepository: getIt<QoshniPlatformGovernanceRepository>(),
-        authorizer: getIt<QoshniPlatformGovernanceAuthorizer>(),
-        auditService: getIt<QoshniPlatformGovernanceAuditService>(),
-      ),
-    )
-    ..registerLazySingleton<QoshniPlatformModerationQueueController>(
-      () => QoshniPlatformModerationQueueController(
-        repository: getIt<QoshniPlatformModerationQueueRepository>(),
-        governanceRepository: getIt<QoshniPlatformGovernanceRepository>(),
-        authorizer: getIt<QoshniPlatformGovernanceAuthorizer>(),
-        auditService: getIt<QoshniPlatformGovernanceAuditService>(),
-      ),
-    )
-    ..registerLazySingleton<QoshniPlatformSupportCaseController>(
-      () => QoshniPlatformSupportCaseController(
-        repository: getIt<QoshniPlatformSupportCaseRepository>(),
-        governanceRepository: getIt<QoshniPlatformGovernanceRepository>(),
-        authorizer: getIt<QoshniPlatformGovernanceAuthorizer>(),
-        auditService: getIt<QoshniPlatformGovernanceAuditService>(),
-      ),
-    )
-    ..registerLazySingleton<QoshniPlatformGovernanceAuditTrailController>(
-      () => QoshniPlatformGovernanceAuditTrailController(
-        auditRepository: getIt<QoshniPlatformGovernanceAuditRepository>(),
-        authorizer: getIt<QoshniPlatformGovernanceAuthorizer>(),
-      ),
-    )
-    ..registerLazySingleton<QoshniPlatformConfigurationController>(
-      () => QoshniPlatformConfigurationController(
-        repository: getIt<QoshniPlatformConfigurationRepository>(),
-        governanceRepository: getIt<QoshniPlatformGovernanceRepository>(),
-        authorizer: getIt<QoshniPlatformGovernanceAuthorizer>(),
-        auditService: getIt<QoshniPlatformGovernanceAuditService>(),
-      ),
-    )
-    ..registerLazySingleton<QoshniPlatformApprovalController>(
-      () => QoshniPlatformApprovalController(
-        repository: getIt<QoshniPlatformApprovalRepository>(),
-        governanceRepository: getIt<QoshniPlatformGovernanceRepository>(),
-        authorizer: getIt<QoshniPlatformGovernanceAuthorizer>(),
-        auditService: getIt<QoshniPlatformGovernanceAuditService>(),
-      ),
-    )
-    ..registerLazySingleton<QoshniPlatformGovernanceOperationsController>(
-      () => QoshniPlatformGovernanceOperationsController(
-        summaryService: getIt<QoshniPlatformGovernanceOperationsSummaryService>(),
-        authorizer: getIt<QoshniPlatformGovernanceAuthorizer>(),
       ),
     )
     ..registerLazySingleton<NetworkInfo>(UnimplementedNetworkInfo.new)
