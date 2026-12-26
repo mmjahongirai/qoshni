@@ -3,10 +3,8 @@ import 'package:qoshni/features/checkout/domain/qoshni_cart_item.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_cart_line_reference.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_limits.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_universal_cart.dart';
-import 'package:qoshni/features/home/presentation/data/mock_business_id.dart';
-import 'package:qoshni/features/home/presentation/data/mock_catalog_item_id.dart';
 
-/// In-memory universal cart for the consumer demo plane.
+/// The cart, kept in memory. Everything in it is from one shop.
 class QoshniCartService extends ChangeNotifier {
   QoshniUniversalCart _cart = QoshniUniversalCart.empty();
 
@@ -22,14 +20,14 @@ class QoshniCartService extends ChangeNotifier {
       _cart.itemsByReference[reference]?.quantity ?? 0;
 
   QoshniCartMutationResult addLine({
-    required MockBusinessId businessId,
-    required MockCatalogItemId catalogItemId,
+    required QoshniCartLineReference reference,
+    required QoshniCartProduct product,
     int quantityDelta = 1,
   }) {
-    final reference = QoshniCartLineReference(
-      businessId: businessId,
-      catalogItemId: catalogItemId,
-    );
+    if (!_cart.isEmpty &&
+        _cart.businessStableId != reference.businessStableId) {
+      return QoshniCartMutationResult.otherBusiness;
+    }
     final current = _cart.itemsByReference[reference]?.quantity ?? 0;
     final nextQuantity = current + quantityDelta;
     final validation = validateQuantity(nextQuantity);
@@ -50,6 +48,7 @@ class QoshniCartService extends ChangeNotifier {
     }
     nextItems[reference] = QoshniCartItem(
       reference: reference,
+      product: product,
       quantity: nextQuantity,
     );
     _cart = _cart.withNextRevision(
@@ -64,7 +63,8 @@ class QoshniCartService extends ChangeNotifier {
     QoshniCartLineReference reference,
     int quantity,
   ) {
-    if (!_cart.itemsByReference.containsKey(reference)) {
+    final item = _cart.itemsByReference[reference];
+    if (item == null) {
       return QoshniCartMutationResult.catalogUnavailable;
     }
     final validation = validateQuantity(quantity);
@@ -74,10 +74,7 @@ class QoshniCartService extends ChangeNotifier {
     final nextItems = Map<QoshniCartLineReference, QoshniCartItem>.from(
       _cart.itemsByReference,
     );
-    nextItems[reference] = QoshniCartItem(
-      reference: reference,
-      quantity: quantity,
-    );
+    nextItems[reference] = item.copyWith(quantity: quantity);
     _cart = _cart.withNextRevision(
       lineOrder: _cart.lineOrder,
       itemsByReference: nextItems,
@@ -123,25 +120,6 @@ class QoshniCartService extends ChangeNotifier {
       return;
     }
     _cart = QoshniUniversalCart.empty(cartId: _cart.cartId);
-    notifyListeners();
-  }
-
-  void purgeInvalidReferences(Set<QoshniCartLineReference> stale) {
-    if (stale.isEmpty) {
-      return;
-    }
-    final nextItems = Map<QoshniCartLineReference, QoshniCartItem>.from(
-      _cart.itemsByReference,
-    )..removeWhere((key, _) => stale.contains(key));
-    final nextOrder = List<QoshniCartLineReference>.from(_cart.lineOrder)
-      ..removeWhere(stale.contains);
-    if (nextItems.length == _cart.itemsByReference.length) {
-      return;
-    }
-    _cart = _cart.withNextRevision(
-      lineOrder: nextOrder,
-      itemsByReference: nextItems,
-    );
     notifyListeners();
   }
 }

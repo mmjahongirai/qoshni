@@ -14,16 +14,30 @@ String? checkoutBranchStatusLabel(
   if (branch.acceptsOrders) {
     return branch.isOpenNow == true ? l10n.checkoutBranchOpen : null;
   }
-  final day = branch.nextOpenDay;
-  final time = branch.nextOpenTime;
-  if (day == null || time == null) {
+  return nextOpeningLabel(
+    l10n,
+    time: branch.nextOpenTime,
+    inDays: branch.nextOpenInDays,
+    day: branch.nextOpenDay,
+  );
+}
+
+/// When a closed branch opens. Without [day] it is counted from today.
+String nextOpeningLabel(
+  AppLocalizations l10n, {
+  required String? time,
+  required int? inDays,
+  DateTime? day,
+}) {
+  if (time == null || inDays == null) {
     return l10n.checkoutBranchPaused;
   }
-  return switch (branch.nextOpenInDays) {
+  return switch (inDays) {
     0 => l10n.checkoutBranchOpensToday(time),
     1 => l10n.checkoutBranchOpensTomorrow(time),
     _ => l10n.checkoutBranchOpensOn(
-        DateFormat.MMMd(l10n.localeName).format(day),
+        DateFormat.MMMd(l10n.localeName)
+            .format(day ?? DateTime.now().add(Duration(days: inDays))),
         time,
       ),
   };

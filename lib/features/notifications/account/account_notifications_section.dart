@@ -7,7 +7,7 @@ import 'package:qoshni/di/injection.dart';
 import 'package:qoshni/features/notifications/account/account_notification.dart';
 import 'package:qoshni/features/notifications/account/account_notification_controller.dart';
 
-/// Real order updates from the server, shown above the demo inbox.
+/// Order updates from the server.
 ///
 /// Hidden when nobody is signed in. Tapping an unread row marks it read.
 class AccountNotificationsSection extends StatefulWidget {

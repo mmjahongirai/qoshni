@@ -3,7 +3,6 @@ import 'package:qoshni/core/config/app_config.dart';
 import 'package:qoshni/core/network/api_client.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_controller.dart';
 import 'package:qoshni/features/checkout/data/checkout_quote_dtos.dart';
-import 'package:qoshni/features/checkout/data/demo_catalog_backend_ids.dart';
 import 'package:qoshni/features/checkout/data/order_placement_dtos.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_fulfillment_type.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_session.dart';
@@ -38,7 +37,7 @@ class QoshniServerQuoteIssueResult {
   final QoshniDeliveryProblem? deliveryProblem;
 }
 
-/// Issues authoritative server checkout quotes — separate from demo pricing.
+/// Issues authoritative server checkout quotes.
 class QoshniCheckoutQuoteService {
   QoshniCheckoutQuoteService({
     required AppConfig appConfig,
@@ -57,7 +56,7 @@ class QoshniCheckoutQuoteService {
   Future<QoshniServerQuoteIssueResult> tryIssueServerQuote({
     required QoshniCheckoutController checkoutController,
     required QoshniCheckoutSession session,
-    required QoshniPriceQuote demoPricedSnapshot,
+    required QoshniPriceQuote pricedCart,
     QoshniDeliveryTarget target = const QoshniDeliveryTarget(),
   }) async {
     if (!isRemoteConfigured) {
@@ -73,10 +72,10 @@ class QoshniCheckoutQuoteService {
       );
     }
 
-    final lines = demoPricedSnapshot.lines
+    final lines = pricedCart.lines
         .map(
           (line) => PlaceOrderLineRequestDto(
-            businessStableId: backendBusinessStableId(line.businessStableId),
+            businessStableId: line.businessStableId,
             catalogItemStableId: line.catalogItemStableId,
             quantity: line.quantity,
           ),

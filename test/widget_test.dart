@@ -33,9 +33,10 @@ void main() {
     expect(find.text("QO'SHNI"), findsWidgets);
     expect(find.text('What do you need right now?'), findsOneWidget);
     expect(find.text('Groceries'), findsOneWidget);
-    expect(find.text('Near you'), findsOneWidget);
+    expect(find.text('All shops'), findsOneWidget);
     expect(find.text('Open map'), findsOneWidget);
-    expect(find.text('Nearby chains & essentials'), findsOneWidget);
+    // Without a server there is nothing to list, and the page says so.
+    expect(find.text('Could not load the shops'), findsOneWidget);
     expect(
       find.text(
         'Mapbox map preview — add MAPBOX_ACCESS_TOKEN to enable the live map.',

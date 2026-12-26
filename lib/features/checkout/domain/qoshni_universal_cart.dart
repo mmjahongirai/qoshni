@@ -31,6 +31,12 @@ class QoshniUniversalCart {
 
   bool get isEmpty => itemsByReference.isEmpty;
 
+  /// The shop everything in the cart is from; null when empty.
+  String? get businessStableId => lineOrder.firstOrNull?.businessStableId;
+
+  int get totalSom =>
+      itemsByReference.values.fold(0, (sum, item) => sum + item.subtotalSom);
+
   int get totalUnitCount {
     var total = 0;
     for (final item in itemsByReference.values) {
@@ -80,6 +86,9 @@ class QoshniUniversalCart {
 enum QoshniCartMutationResult {
   success,
   catalogUnavailable,
+
+  /// One order is served by one shop, and the cart holds another shop's items.
+  otherBusiness,
   invalidQuantity,
   cartCapacityExceeded,
 }

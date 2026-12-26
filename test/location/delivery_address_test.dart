@@ -23,7 +23,6 @@ const _config = AppConfig(
   enableLogging: false,
   enableBusinessProfileSamples: false,
   enableBusinessOfferingSamples: false,
-  enableRemoteSearchDiscovery: false,
 );
 
 class _Auth extends ChangeNotifier implements AuthController {

@@ -54,45 +54,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Approximate device location shown on the map — not a saved address.';
 
   @override
-  String get mapNearbyLoadingVerified => 'Loading verified nearby branches…';
+  String get mapNearbyLoadingVerified => 'Loading shops…';
 
   @override
-  String get mapNearbyNoVerifiedBranches =>
-      'No verified branch coordinates nearby from search. Demo catalog pins are not shown on the map.';
-
-  @override
-  String get homeNearbyChainsTitle => 'Nearby chains & essentials';
-
-  @override
-  String get homeNearbyChainsSubtitle =>
-      'Find branches and everyday places quickly.';
-
-  @override
-  String get homeEssentialSupermarkets => 'Supermarkets';
-
-  @override
-  String get homeEssentialPharmacies => 'Pharmacies';
-
-  @override
-  String get homeEssentialHospitals => 'Hospitals & clinics';
-
-  @override
-  String get homeEssentialRestaurants => 'Cafes & restaurants';
-
-  @override
-  String get homeEssentialPlaceTypeHint => 'Demo category shortcut';
-
-  @override
-  String get homeMapLegendMarkets => 'Markets';
-
-  @override
-  String get homeMapLegendPharmacy => 'Pharmacy';
-
-  @override
-  String get homeMapLegendHealth => 'Health';
-
-  @override
-  String get homeMapLegendFood => 'Food';
+  String get mapNearbyNoVerifiedBranches => 'No shops on the map yet.';
 
   @override
   String get mapPlaceholderTitle => 'Map';
@@ -199,9 +164,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchNearbySavedPlaceLabel => 'Saved place';
 
   @override
-  String get searchNearbyRadiusPrefix => 'Radius:';
-
-  @override
   String get searchNearbyUseDeviceAction => 'Use device location';
 
   @override
@@ -227,9 +189,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryRestaurants => 'Restaurants';
 
   @override
-  String get categoryPharmacy => 'Pharmacy';
-
-  @override
   String get categoryShops => 'Shops';
 
   @override
@@ -239,161 +198,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryRent => 'Rent';
 
   @override
-  String get nearbyMock1Name => 'Baraka Market';
-
-  @override
-  String get nearbyMock1Distance => '0.8 km';
-
-  @override
-  String get nearbyMock1Description =>
-      'Fictional neighborhood grocery with fresh produce and everyday essentials (demo listing).';
-
-  @override
-  String get nearbyMock1Address => 'Sample District, Demo Street 12';
-
-  @override
-  String get nearbyMock1Hours => 'Daily, 8:00–22:00';
-
-  @override
-  String get nearbyMock2Name => 'Samarkand Cafe';
-
-  @override
-  String get nearbyMock2Distance => '1.2 km';
-
-  @override
-  String get nearbyMock2Description =>
-      'Fictional cafe serving local-style dishes and drinks for this MVP preview.';
-
-  @override
-  String get nearbyMock2Address => 'Sample District, Demo Avenue 5';
-
-  @override
-  String get nearbyMock2Hours => 'Mon–Sun, 9:00–23:00';
-
-  @override
-  String get nearbyMock3Name => 'Shifo Plus';
-
-  @override
-  String get nearbyMock3Distance => '1.5 km';
-
-  @override
-  String get nearbyMock3Description =>
-      'Fictional pharmacy mock entry for over-the-counter items in the demo catalog.';
-
-  @override
-  String get nearbyMock3Address => 'Sample District, Health Lane 3';
-
-  @override
-  String get nearbyMock3Hours => 'Daily, 8:00–20:00';
-
-  @override
-  String get listingMockShop1Name => 'Sample — Tech Corner';
-
-  @override
-  String get listingMockShop1Distance => '1.0 km';
-
-  @override
-  String get listingMockShop1Description =>
-      'Fictional electronics shop used to preview category listings.';
-
-  @override
-  String get listingMockShop1Address => 'Demo Mall, Level 1, Unit 7';
-
-  @override
-  String get listingMockShop1Hours => 'Daily, 10:00–21:00';
-
-  @override
-  String get listingMockShop2Name => 'Sample — Style Shop';
-
-  @override
-  String get listingMockShop2Distance => '1.8 km';
-
-  @override
-  String get listingMockShop2Description =>
-      'Fictional clothing boutique mock for the shops category.';
-
-  @override
-  String get listingMockShop2Address => 'Demo Bazaar, Row B, Shop 14';
-
-  @override
-  String get listingMockShop2Hours => 'Tue–Sun, 10:00–19:00';
-
-  @override
-  String get listingMockMaster1Name => 'Sample — Pipe Fix';
-
-  @override
-  String get listingMockMaster1Distance => '2.1 km';
-
-  @override
-  String get listingMockMaster1Description =>
-      'Fictional plumbing service mock for home repairs preview.';
-
-  @override
-  String get listingMockMaster1Address => 'On-call — demo service area only';
-
-  @override
-  String get listingMockMaster1Hours => 'Mon–Sat, 9:00–18:00';
-
-  @override
-  String get listingMockMaster2Name => 'Sample — Electric Help';
-
-  @override
-  String get listingMockMaster2Distance => '2.6 km';
-
-  @override
-  String get listingMockMaster2Description =>
-      'Fictional electrician mock entry for the masters category.';
-
-  @override
-  String get listingMockMaster2Address => 'On-call — demo service area only';
-
-  @override
-  String get listingMockMaster2Hours => 'Mon–Fri, 8:00–17:00';
-
-  @override
-  String get listingMockRent1Name => 'Sample — Apartment Hub';
-
-  @override
-  String get listingMockRent1Distance => '3.0 km';
-
-  @override
-  String get listingMockRent1Description =>
-      'Fictional short-term apartment rental mock for the rent category.';
-
-  @override
-  String get listingMockRent1Address => 'Sample District, Demo Residence Block';
-
-  @override
-  String get listingMockRent1Hours => 'Office hours: Mon–Fri, 9:00–18:00';
-
-  @override
-  String get listingMockRent2Name => 'Sample — Car Rent';
-
-  @override
-  String get listingMockRent2Distance => '3.4 km';
-
-  @override
-  String get listingMockRent2Description =>
-      'Fictional car rental mock entry for local mobility preview.';
-
-  @override
-  String get listingMockRent2Address => 'Demo Airport Road, Parking Lot C';
-
-  @override
-  String get listingMockRent2Hours => 'Daily, 7:00–22:00';
-
-  @override
-  String get businessDetailSectionAbout => 'About';
-
-  @override
   String get businessDetailSectionLocation => 'Location';
-
-  @override
-  String get businessDetailSectionHours => 'Hours';
-
-  @override
-  String get businessDetailInfoNotAvailable =>
-      'Not provided in this demo listing.';
 
   @override
   String get businessDetailNotFoundTitle => 'Business not found';
@@ -438,7 +243,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchInitialTitle => 'What are you looking for?';
 
   @override
-  String get searchInitialBody => 'Type a service, store, or category name.';
+  String get searchInitialBody =>
+      'Type the name of a shop, product or service.';
 
   @override
   String get searchEmptyTitle => 'No results found';
@@ -447,34 +253,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchEmptyBody => 'Try a different search term.';
 
   @override
-  String get searchSpellingSuggestionLabel => 'Did you mean';
-
-  @override
   String get searchLoadMore => 'Load more results';
 
   @override
-  String get searchSponsoredLabel => 'Sponsored';
-
-  @override
-  String get searchRemoteUnauthorizedTitle => 'Sign in to search';
-
-  @override
-  String get searchRemoteUnauthorizedBody =>
-      'Remote search needs an active session. Sign in and try again.';
-
-  @override
-  String get searchRemoteUnavailableTitle =>
-      'Search is temporarily unavailable';
-
-  @override
-  String get searchRemoteUnavailableBody =>
-      'We could not reach the search service. Check your connection and try again.';
-
-  @override
   String get searchRemoteRetry => 'Try again';
-
-  @override
-  String get searchCategoryEntrySubtitle => 'Category';
 
   @override
   String get favoritesTitle => 'Favorites';
@@ -506,7 +288,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileGuestBody =>
-      'You are using QO‘SHNI without signing in. Account features will arrive in a later release.';
+      'You can browse shops without signing in. To order, sign in with your phone number.';
 
   @override
   String get profileSectionShortcuts => 'Shortcuts';
@@ -554,11 +336,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get businessDetailSectionCatalog => 'Products & services';
 
   @override
-  String get businessDetailCatalogEmptyTitle => 'No demo offerings yet';
-
-  @override
-  String get businessDetailCatalogEmptyBody =>
-      'Sample products and services for this business will appear here in future updates.';
+  String get businessDetailCatalogEmptyTitle => 'No products or services yet';
 
   @override
   String get catalogItemTypeProduct => 'Product';
@@ -567,119 +345,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catalogItemTypeService => 'Service';
 
   @override
-  String catalogSamplePriceDemo(int amount) {
-    return 'Demo price: $amount so\'m';
-  }
-
-  @override
-  String get catalogItemDetailSectionDescription => 'Description';
-
-  @override
-  String get catalogItemDetailParentBusiness => 'Business';
-
-  @override
   String get catalogItemDetailNotFoundTitle => 'Offering not found';
 
   @override
   String get catalogItemDetailNotFoundBody =>
-      'This demo item does not exist or does not belong to the selected business.';
-
-  @override
-  String get catalogBarakaFreshBreadName => 'Sample — village bread';
-
-  @override
-  String get catalogBarakaFreshBreadDesc =>
-      'Fictional daily bread listing for the demo grocery.';
-
-  @override
-  String get catalogBarakaDailyBasketName => 'Sample — essentials basket';
-
-  @override
-  String get catalogBarakaDailyBasketDesc =>
-      'Fictional bundle of pantry staples (demo only).';
-
-  @override
-  String get catalogSamarkandPlovName => 'Sample — house plov';
-
-  @override
-  String get catalogSamarkandPlovDesc =>
-      'Fictional single-portion plov for menu preview.';
-
-  @override
-  String get catalogSamarkandGreenTeaName => 'Sample — green tea';
-
-  @override
-  String get catalogSamarkandGreenTeaDesc =>
-      'Fictional teapot serving for the demo cafe.';
-
-  @override
-  String get catalogShifoVitaminCName => 'Sample — vitamin C tablets';
-
-  @override
-  String get catalogShifoVitaminCDesc =>
-      'Fictional OTC item; not a real pharmacy product.';
-
-  @override
-  String get catalogShifoFirstAidKitName => 'Sample — first aid kit';
-
-  @override
-  String get catalogShifoFirstAidKitDesc =>
-      'Fictional basic kit for demonstration.';
-
-  @override
-  String get catalogTechUsbHubName => 'Sample — USB hub';
-
-  @override
-  String get catalogTechUsbHubDesc =>
-      'Fictional accessory for the demo electronics shop.';
-
-  @override
-  String get catalogTechPhoneCaseName => 'Sample — phone case';
-
-  @override
-  String get catalogTechPhoneCaseDesc => 'Fictional universal case listing.';
-
-  @override
-  String get catalogStyleCottonTeeName => 'Sample — cotton T-shirt';
-
-  @override
-  String get catalogStyleCottonTeeDesc =>
-      'Fictional apparel item for the demo boutique.';
-
-  @override
-  String get catalogPipeLeakVisitName => 'Sample — leak inspection';
-
-  @override
-  String get catalogPipeLeakVisitDesc =>
-      'Fictional call-out plumbing service (demo).';
-
-  @override
-  String get catalogPipeTapInstallName => 'Sample — tap installation';
-
-  @override
-  String get catalogPipeTapInstallDesc =>
-      'Fictional installation service with demo pricing.';
-
-  @override
-  String get catalogElectricSocketCheckName => 'Sample — socket safety check';
-
-  @override
-  String get catalogElectricSocketCheckDesc =>
-      'Fictional electrician visit for the demo catalog.';
-
-  @override
-  String get catalogRentStudioNightName => 'Sample — studio (1 night)';
-
-  @override
-  String get catalogRentStudioNightDesc =>
-      'Fictional short-stay listing; not a real rental.';
-
-  @override
-  String get catalogRentSedanDayName => 'Sample — sedan (1 day)';
-
-  @override
-  String get catalogRentSedanDayDesc =>
-      'Fictional car hire listing for demo purposes.';
+      'This product or service is no longer on sale.';
 
   @override
   String get cartTitle => 'Cart';
@@ -692,19 +362,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String cartAddedSnackBar(String itemName) {
-    return '$itemName added to cart (demo)';
+    return '$itemName added to the cart';
   }
-
-  @override
-  String get cartCannotAddNoPrice =>
-      'This demo item has no sample price and cannot be added to the cart total.';
 
   @override
   String get cartEmptyTitle => 'Your cart is empty';
 
   @override
   String get cartEmptyBody =>
-      'Browse businesses and add demo products or services from an offering page.';
+      'Open a shop and add the product or service you need.';
 
   @override
   String get cartBrowseHome => 'Back to Home';
@@ -725,7 +391,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cartClearConfirmTitle => 'Clear cart?';
 
   @override
-  String get cartClearConfirmBody => 'Remove all demo items from your cart?';
+  String get cartClearConfirmBody =>
+      'Everything will be removed from the cart.';
 
   @override
   String get cartClearConfirmYes => 'Clear cart';
@@ -734,23 +401,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cartClearConfirmCancel => 'Cancel';
 
   @override
-  String cartDemoAmountUzs(String amount) {
-    return '$amount so\'m (demo sample price)';
-  }
-
-  @override
   String cartLineSubtotal(String amount) {
-    return 'Line subtotal (demo): $amount';
+    return 'Total: $amount';
   }
 
   @override
   String cartEstimatedTotalLabel(String amount) {
-    return 'Estimated demo total: $amount';
+    return 'Total: $amount';
   }
-
-  @override
-  String get cartDemoEstimateDisclaimer =>
-      'This is a local demo estimate only — not a quote, invoice, or payment.';
 
   @override
   String get cartProceedCheckout => 'Proceed to checkout';
@@ -763,9 +421,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Review your demo cart. No payment or personal details are collected in this preview.';
 
   @override
-  String get checkoutConfirmDemoOrder => 'Confirm demo order';
-
-  @override
   String checkoutQuantityLabel(int quantity) {
     return 'Qty: $quantity';
   }
@@ -774,12 +429,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutEmptyTitle => 'Nothing to check out';
 
   @override
-  String get checkoutEmptyBody =>
-      'Your cart is empty. Add demo items before checkout.';
-
-  @override
-  String get checkoutPreparationNotice =>
-      'Checkout preparation only — prices come from the demo catalog calculator. No order is placed until you explicitly confirm the separate demo step.';
+  String get checkoutEmptyBody => 'The cart is empty. Add something first.';
 
   @override
   String get checkoutFulfillmentLabel => 'Fulfillment';
@@ -801,14 +451,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkoutQuoteStaleBody =>
-      'Your cart changed after this quote. Update the quote before confirming the demo order.';
+      'The cart has changed. Update the total before ordering.';
 
   @override
   String get checkoutPricingErrorTitle => 'Pricing unavailable';
 
   @override
   String get checkoutPricingErrorBody =>
-      'We could not price one or more cart lines from the demo catalog.';
+      'The order could not be worked out. Check the cart and try again.';
 
   @override
   String get checkoutUnsupportedFulfillmentTitle => 'Fulfillment not supported';
@@ -818,122 +468,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'This fulfillment choice is not supported for the items in your cart.';
 
   @override
-  String get checkoutMultiBusinessNotice =>
-      'Items from multiple demo businesses are grouped separately. One parent checkout may create multiple business orders in a future release.';
-
-  @override
-  String get checkoutServerOrderSectionTitle => 'Server order';
-
-  @override
-  String get checkoutServerOrderUnavailableBody =>
-      'Price and stock come from the server catalog. Only “Namuna” sample businesses exist for now; online payment is not connected yet.';
-
-  @override
-  String get checkoutServerOrderTryAction => 'Place order on server';
+  String get checkoutServerOrderTryAction => 'Place the order';
 
   @override
   String get checkoutServerOrderCatalogUnavailable =>
-      'The server catalog is not available right now. Try again later.';
+      'Shops are not taking orders right now. Try again later.';
 
   @override
   String checkoutServerOrderSuccess(String orderId) {
-    return 'Server accepted placement (order $orderId). Payment and fulfilment are still separate.';
+    return 'Order number: $orderId';
   }
 
   @override
   String get checkoutServerOrderNotConfigured =>
-      'API base URL is not configured for server placement.';
+      'The server cannot be reached.';
 
   @override
   String get checkoutServerOrderSignInRequired =>
-      'Sign in to check server placement.';
-
-  @override
-  String get checkoutDemoOrderSeparateNotice =>
-      'Demo order confirmation below is local only and is not a server-confirmed purchase.';
-
-  @override
-  String checkoutSessionCorrelationLabel(String reference) {
-    return 'Checkout reference: $reference';
-  }
-
-  @override
-  String get demoOrderConfirmationTitle => 'Demo confirmation';
-
-  @override
-  String get demoOrderPreparedHeading => 'Demo order prepared';
-
-  @override
-  String demoOrderReferenceLabel(String referenceId) {
-    return 'Demo reference: $referenceId';
-  }
-
-  @override
-  String get demoOrderNoRealSubmissionNotice =>
-      'No real order was sent to any business. No payment was taken and no delivery or booking was scheduled.';
-
-  @override
-  String get demoOrderReturnHome => 'Return to Home';
-
-  @override
-  String get demoOrderInvalidTitle => 'Confirmation unavailable';
-
-  @override
-  String get demoOrderInvalidBody =>
-      'This demo confirmation is missing or expired. Start again from the cart.';
-
-  @override
-  String get demoOrdersTitle => 'Orders';
-
-  @override
-  String get demoOrdersEmptyTitle => 'No demo orders yet';
-
-  @override
-  String get demoOrdersEmptyBody =>
-      'Confirm a demo checkout to see a local order preview here. Nothing is sent to businesses.';
-
-  @override
-  String demoOrdersListSummary(int lineCount, int unitCount) {
-    String _temp0 = intl.Intl.pluralLogic(
-      lineCount,
-      locale: localeName,
-      other: '$lineCount lines · $unitCount units',
-      one: '1 line · $unitCount unit',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get demoOrderDetailTitle => 'Demo order';
-
-  @override
-  String get demoOrderDetailNotFoundTitle => 'Order not found';
-
-  @override
-  String get demoOrderDetailNotFoundBody =>
-      'This demo order is not in your current session history. Confirm a new demo order or return home.';
-
-  @override
-  String get demoOrderStatusPreparedNotSent => 'Demo prepared — not sent';
-
-  @override
-  String get demoOrderStatusLocalOnlyNote =>
-      'Status is stored only on this device for the demo. There is no business acceptance, payment, delivery, or booking progress.';
-
-  @override
-  String get demoOrderViewHistory => 'View order history';
-
-  @override
-  String profileDemoOrdersSavedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count demo orders this session',
-      one: '1 demo order this session',
-      zero: 'No demo orders this session',
-    );
-    return '$_temp0';
-  }
+      'Sign in with your phone number to order.';
 
   @override
   String get businessCenterTitle => 'Business Center';
@@ -5531,685 +5083,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationInboxTitle => 'Notifications';
 
   @override
-  String get notificationInboxDemoDisclaimer =>
-      'Demo notifications only — in-memory data; no real push, SMS or email is sent.';
-
-  @override
-  String notificationInboxUnreadCount(int count) {
-    return '$count unread';
-  }
-
-  @override
   String get notificationInboxOpenTooltip => 'Open notifications';
-
-  @override
-  String get notificationFilterAll => 'All';
-
-  @override
-  String get notificationFilterUnread => 'Unread';
-
-  @override
-  String get notificationCategoryFilter => 'Category';
-
-  @override
-  String get notificationCategoryAll => 'All categories';
-
-  @override
-  String get notificationClearFilters => 'Clear filters';
-
-  @override
-  String get notificationCategoryOrders => 'Orders';
-
-  @override
-  String get notificationCategoryBookings => 'Bookings';
-
-  @override
-  String get notificationCategoryDelivery => 'Delivery';
-
-  @override
-  String get notificationCategoryWalletPayments => 'Wallet & payments';
-
-  @override
-  String get notificationCategoryAiAlerts => 'AI alerts';
-
-  @override
-  String get notificationCategoryLocation => 'Location';
-
-  @override
-  String get notificationCategoryBusiness => 'Business';
-
-  @override
-  String get notificationCategoryTrustReviews => 'Trust & reviews';
-
-  @override
-  String get notificationCategorySecurity => 'Security';
-
-  @override
-  String get notificationCategoryPromotions => 'Promotions';
-
-  @override
-  String get notificationChannelInApp => 'In-app';
-
-  @override
-  String get notificationChannelPushPreview => 'Push (preview)';
-
-  @override
-  String get notificationChannelSmsPreview => 'SMS (preview)';
-
-  @override
-  String get notificationChannelEmailPreview => 'Email (preview)';
-
-  @override
-  String get notificationPriorityLow => 'Low';
-
-  @override
-  String get notificationPriorityNormal => 'Normal';
-
-  @override
-  String get notificationPriorityHigh => 'High';
-
-  @override
-  String get notificationPriorityUrgent => 'Urgent';
-
-  @override
-  String get notificationInboxEmptyBody =>
-      'No notifications match your filters.';
-
-  @override
-  String get notificationMarkReadAction => 'Mark as read';
-
-  @override
-  String get notificationMarkAllReadAction => 'Mark all read';
-
-  @override
-  String get notificationMarkReadSuccess => 'Notification marked as read.';
-
-  @override
-  String get notificationMarkReadAlready => 'Notification was already read.';
-
-  @override
-  String get notificationMarkReadNotFound => 'Notification not found.';
-
-  @override
-  String get notificationMarkReadInvalid => 'Invalid notification identifier.';
-
-  @override
-  String get notificationMarkReadFailure =>
-      'Could not mark notification as read.';
-
-  @override
-  String get notificationMarkAllReadSuccess =>
-      'All notifications marked as read.';
-
-  @override
-  String get notificationMarkAllReadFailure =>
-      'Could not mark all notifications as read.';
-
-  @override
-  String get notificationStatusUnread => 'Unread';
-
-  @override
-  String get notificationStatusRead => 'Read';
-
-  @override
-  String notificationCardMetaLine(
-    String category,
-    String timestamp,
-    String status,
-  ) {
-    return '$category · $timestamp · $status';
-  }
-
-  @override
-  String get notificationSyntheticBadge =>
-      'Synthetic demo notification — not a real message.';
-
-  @override
-  String get notificationOpenLinkedRouteAction =>
-      'Tap to open linked in-app screen';
 
   @override
   String get profileNotificationsTitle => 'Notifications';
 
   @override
   String profileNotificationsUnreadCount(int count) {
-    return '$count unread in demo inbox';
-  }
-
-  @override
-  String get notificationPreferencesTitle => 'Notification preferences';
-
-  @override
-  String get notificationPreferencesOpenTooltip => 'Notification preferences';
-
-  @override
-  String get notificationPreferencesDemoDisclaimer =>
-      'Demo notification preferences only — settings are in memory; no real push, SMS or email delivery occurs.';
-
-  @override
-  String get notificationPreferencesInMemoryNote =>
-      'Changes apply to this session only and are not synced to a backend.';
-
-  @override
-  String get notificationPreferencesCategoriesSection => 'Categories';
-
-  @override
-  String get notificationPreferencesChannelsSection => 'Channels';
-
-  @override
-  String get notificationChannelPreviewNote =>
-      'Preview channel — not connected to a real provider.';
-
-  @override
-  String get notificationPromotionalConsentTitle =>
-      'Marketing & promotions consent';
-
-  @override
-  String get notificationPromotionalConsentBody =>
-      'Separate consent required for promotional notifications in addition to the promotions category toggle.';
-
-  @override
-  String get notificationQuietHoursSection => 'Quiet hours';
-
-  @override
-  String get notificationQuietHoursEnabled => 'Enable quiet hours';
-
-  @override
-  String get notificationQuietHoursLocalTimeNote =>
-      'Uses local device time for this demo evaluator only.';
-
-  @override
-  String get notificationQuietHoursStart => 'Quiet hours start';
-
-  @override
-  String get notificationQuietHoursEnd => 'Quiet hours end';
-
-  @override
-  String get notificationPreferencesRestoreDefaults => 'Restore demo defaults';
-
-  @override
-  String get notificationPreferenceSaveSuccess => 'Preferences updated.';
-
-  @override
-  String get notificationPreferenceSaveInvalid =>
-      'Could not save — invalid preference values.';
-
-  @override
-  String get notificationPreferenceSaveFailure =>
-      'Could not save preferences. Try again.';
-
-  @override
-  String get notificationPreferenceRestoreSuccess =>
-      'Demo preferences restored.';
-
-  @override
-  String get notificationEligibilityPreviewSection =>
-      'Hypothetical delivery preview';
-
-  @override
-  String get notificationPreferencesPreviewChannel => 'Preview channel';
-
-  @override
-  String get notificationPreferencesPreviewPriority => 'Preview priority';
-
-  @override
-  String get notificationEligibilityPreviewTime => 'Evaluate at local time';
-
-  @override
-  String get notificationEligibilityPreviewAction => 'Evaluate eligibility';
-
-  @override
-  String get notificationEligibilityPreviewEligible =>
-      'Eligible (hypothetical)';
-
-  @override
-  String get notificationEligibilityPreviewSuppressed =>
-      'Suppressed (hypothetical)';
-
-  @override
-  String get notificationEligibilityReasonEligible =>
-      'All configured rules allow delivery.';
-
-  @override
-  String get notificationEligibilityReasonCategoryDisabled =>
-      'Category is disabled in preferences.';
-
-  @override
-  String get notificationEligibilityReasonChannelDisabled =>
-      'Channel is disabled in preferences.';
-
-  @override
-  String get notificationEligibilityReasonPromoConsentDisabled =>
-      'Promotional marketing consent is off.';
-
-  @override
-  String get notificationEligibilityReasonQuietHours =>
-      'Blocked by quiet hours for non-critical notifications.';
-
-  @override
-  String get notificationEligibilityReasonInvalid =>
-      'Invalid preview scenario.';
-
-  @override
-  String get notificationDispatchDiagnosticsTitle => 'Dispatch diagnostics';
-
-  @override
-  String get notificationDispatchDiagnosticsOpenTooltip =>
-      'Open dispatch diagnostics';
-
-  @override
-  String get notificationDispatchDemoDisclaimer =>
-      'Demo dispatch only — channel results are simulated; no real Push, SMS or email is sent.';
-
-  @override
-  String get notificationDispatchScenariosSection =>
-      'Synthetic dispatch scenarios';
-
-  @override
-  String get notificationDispatchScenarioOrderMidday =>
-      'Order (midday, in-app)';
-
-  @override
-  String get notificationDispatchScenarioOrderQuiet => 'Order (quiet hours)';
-
-  @override
-  String get notificationDispatchScenarioPromotion =>
-      'Promotion (consent check)';
-
-  @override
-  String get notificationDispatchScenarioSecurityQuiet =>
-      'Security (quiet hours bypass)';
-
-  @override
-  String get notificationDispatchLastResultTitle => 'Latest dispatch result';
-
-  @override
-  String get notificationDispatchOutcomeFilter => 'Outcome';
-
-  @override
-  String get notificationDispatchFilterAll => 'All';
-
-  @override
-  String get notificationDispatchAuditSection => 'Delivery audit trail';
-
-  @override
-  String get notificationDispatchAuditEmpty => 'No dispatch audit records yet.';
-
-  @override
-  String notificationDispatchAuditMetaLine(
-    String outcome,
-    String category,
-    String channel,
-    String timestamp,
-  ) {
-    return '$outcome · $category · $channel · $timestamp';
-  }
-
-  @override
-  String notificationDispatchInboxLinkLine(String notificationId) {
-    return 'Inbox notification: $notificationId';
-  }
-
-  @override
-  String get notificationDispatchOutcomeDeliveredInbox =>
-      'Delivered to in-app inbox';
-
-  @override
-  String get notificationDispatchOutcomeSimulatedChannel =>
-      'Simulated channel delivery';
-
-  @override
-  String get notificationDispatchOutcomeSuppressed => 'Suppressed by policy';
-
-  @override
-  String get notificationDispatchOutcomeDuplicate =>
-      'Duplicate idempotency reference';
-
-  @override
-  String get notificationDispatchOutcomeValidationFailed => 'Validation failed';
-
-  @override
-  String get notificationDispatchOutcomeChannelFailure =>
-      'Simulated channel failure';
-
-  @override
-  String get notificationDispatchOutcomeInboxFailure => 'Inbox persist failed';
-
-  @override
-  String get notificationDispatchOutcomeCoordinatorFailure =>
-      'Dispatch coordinator failure';
-
-  @override
-  String get notificationDispatchSourceDiagnostics => 'Diagnostics';
-
-  @override
-  String get notificationDispatchSourceOrderScenario => 'Order scenario';
-
-  @override
-  String get notificationDispatchSourcePromotionScenario =>
-      'Promotion scenario';
-
-  @override
-  String get notificationDispatchSourceSecurityScenario => 'Security scenario';
-
-  @override
-  String get notificationDispatchSourceTemplatePreview => 'Template preview';
-
-  @override
-  String get notificationDispatchTemplatesSection =>
-      'Template-driven dispatch (demo)';
-
-  @override
-  String get notificationDispatchTemplateSimulateAction =>
-      'Simulate dispatch with rendered template';
-
-  @override
-  String get notificationDispatchTemplateRenderFailed =>
-      'Template render failed — dispatch was not run.';
-
-  @override
-  String get notificationTemplatesTitle => 'Notification templates';
-
-  @override
-  String get notificationTemplatesDemoDisclaimer =>
-      'Demo notification templates only — previews are synthetic; no real messages are sent.';
-
-  @override
-  String get notificationTemplatesFiltersSection => 'Filters';
-
-  @override
-  String get notificationTemplatesClearFilters => 'Clear filters';
-
-  @override
-  String get notificationTemplatesLocaleSection => 'Preview locale';
-
-  @override
-  String notificationTemplatesLocaleFallbackLine(
-    String requested,
-    String resolved,
-  ) {
-    return 'Requested $requested — using fallback $resolved.';
-  }
-
-  @override
-  String notificationTemplatesLocaleExactLine(String locale) {
-    return 'Using locale $locale (no fallback).';
-  }
-
-  @override
-  String get notificationTemplatesCatalogSection =>
-      'Synthetic template catalog';
-
-  @override
-  String get notificationTemplatesEmpty =>
-      'No templates match the current filters.';
-
-  @override
-  String get notificationTemplatesPreviewSection =>
-      'Rendered preview (demo variables)';
-
-  @override
-  String notificationTemplatesMetaLine(
-    String category,
-    String channel,
-    String status,
-    String locale,
-  ) {
-    return '$category · $channel · $status · $locale';
-  }
-
-  @override
-  String get notificationTemplateStatusFilter => 'Template status';
-
-  @override
-  String get notificationTemplateStatusDraft => 'Draft';
-
-  @override
-  String get notificationTemplateStatusActive => 'Active';
-
-  @override
-  String get notificationTemplateStatusArchived => 'Archived';
-
-  @override
-  String get notificationTemplateLocaleEnglish => 'English';
-
-  @override
-  String get notificationTemplateLocaleRussian => 'Russian';
-
-  @override
-  String get notificationTemplateLocaleUzbek => 'Uzbek';
-
-  @override
-  String get notificationTemplateErrorInactive =>
-      'Template is not active — preview and dispatch are blocked.';
-
-  @override
-  String notificationTemplateErrorMissingVariables(String names) {
-    return 'Missing required variables: $names.';
-  }
-
-  @override
-  String get notificationTemplateErrorUndeclaredPlaceholder =>
-      'Template contains undeclared placeholders.';
-
-  @override
-  String get notificationTemplateErrorMalformedPlaceholder =>
-      'Malformed placeholder syntax.';
-
-  @override
-  String get notificationTemplateErrorSensitiveValue =>
-      'Variable value looks sensitive and was rejected for preview.';
-
-  @override
-  String get notificationTemplateErrorUnresolvedPlaceholder =>
-      'Rendered text still contains unresolved placeholders.';
-
-  @override
-  String get notificationTemplateErrorIncompatibleChannel =>
-      'Category and channel combination is not allowed for this template.';
-
-  @override
-  String get notificationTemplateErrorGeneric => 'Template render failed.';
-
-  @override
-  String get businessCenterNotificationTemplatesTitle =>
-      'Notification templates';
-
-  @override
-  String get businessCenterNotificationTemplatesBody =>
-      'Preview localized synthetic message templates (demo).';
-
-  @override
-  String get systemMessagesFeedTitle => 'System messages';
-
-  @override
-  String get systemMessagesDemoDisclaimer =>
-      'Demo system messages only — synthetic announcements; not official or live service notices.';
-
-  @override
-  String get systemMessagesOpenTooltip => 'Open system messages';
-
-  @override
-  String get systemMessagesFeedEmpty =>
-      'No published announcements are visible right now.';
-
-  @override
-  String systemMessageUnreadCount(int count) {
     return '$count unread';
   }
-
-  @override
-  String get systemMessageCategoryFilter => 'Message category';
-
-  @override
-  String get systemMessageCategoryGeneral => 'General announcement';
-
-  @override
-  String get systemMessageCategoryMaintenance => 'Maintenance notice';
-
-  @override
-  String get systemMessageCategoryServiceUpdate => 'Service update';
-
-  @override
-  String get systemMessageCategoryPolicy => 'Policy information';
-
-  @override
-  String get systemMessageLifecycleDraft => 'Draft';
-
-  @override
-  String get systemMessageLifecyclePublished => 'Published';
-
-  @override
-  String get systemMessageLifecycleWithdrawn => 'Withdrawn';
-
-  @override
-  String get systemMessageLifecycleArchived => 'Archived';
-
-  @override
-  String get systemMessageMarkReadAction => 'Mark as read';
-
-  @override
-  String get systemMessageMarkAllReadAction => 'Mark all as read';
-
-  @override
-  String get systemMessageMarkReadSuccess => 'Message marked as read.';
-
-  @override
-  String get systemMessageMarkReadAlready => 'Message was already read.';
-
-  @override
-  String get systemMessageMarkAllReadSuccess =>
-      'All visible messages marked as read.';
-
-  @override
-  String get systemMessageOpenAction => 'Open linked screen';
-
-  @override
-  String get systemMessageSimulateNotificationAction =>
-      'Simulate in-app notification (demo)';
-
-  @override
-  String systemMessageMetaLine(String category, String publishedAt) {
-    return '$category · $publishedAt';
-  }
-
-  @override
-  String get systemMessageContentUnavailable =>
-      'Localized content is unavailable for this message.';
-
-  @override
-  String get systemMessagesDemoLifecycleTitle =>
-      'System message lifecycle (demo)';
-
-  @override
-  String get systemMessagesDemoLifecycleTooltip => 'Demo lifecycle controls';
-
-  @override
-  String get systemMessagesDemoLifecycleDisclaimer =>
-      'Demo-only publish/withdraw/archive controls — in-memory and not durable.';
-
-  @override
-  String get systemMessagePublishAction => 'Publish';
-
-  @override
-  String get systemMessageWithdrawAction => 'Withdraw';
-
-  @override
-  String get systemMessageArchiveAction => 'Archive';
-
-  @override
-  String get systemMessageMutationSuccess => 'OK';
-
-  @override
-  String get systemMessageMutationInvalidTransition =>
-      'Lifecycle transition is not allowed.';
-
-  @override
-  String get systemMessageMutationValidationFailed =>
-      'Validation failed — no changes were saved.';
-
-  @override
-  String get systemMessageMutationNotFound => 'Message not found.';
-
-  @override
-  String get demoConversationsListTitle => 'Messages';
-
-  @override
-  String get demoConversationsDisclaimer =>
-      'Demo conversations only — messages are stored in memory; no real customer or support communication occurs.';
-
-  @override
-  String get demoConversationsEmpty =>
-      'No demo conversations for this participant.';
-
-  @override
-  String get demoConversationDetailTitle => 'Conversation';
-
-  @override
-  String get demoConversationNotFound =>
-      'Conversation not found or not accessible.';
-
-  @override
-  String demoConversationListMetaLine(String state, String preview) {
-    return '$state · $preview';
-  }
-
-  @override
-  String get demoConversationTypeCustomerBusiness =>
-      'Customer ↔ business (demo)';
-
-  @override
-  String get demoConversationTypeSupportDemo => 'Support demo';
-
-  @override
-  String get demoConversationStateOpen => 'Open';
-
-  @override
-  String get demoConversationStateClosed => 'Closed';
-
-  @override
-  String get demoConversationStateArchived => 'Archived';
-
-  @override
-  String get demoConversationRoleCustomer => 'Demo customer';
-
-  @override
-  String get demoConversationRoleBusinessAgent => 'Demo business agent';
-
-  @override
-  String get demoConversationRoleSupportAgent => 'Demo support agent';
-
-  @override
-  String get demoConversationComposerHint => 'Plain-text message';
-
-  @override
-  String get demoConversationComposerDisabledClosed =>
-      'Conversation is closed or archived — sending is disabled.';
-
-  @override
-  String get demoConversationSendAction => 'Send';
-
-  @override
-  String get demoConversationSendValidationError =>
-      'Enter a valid plain-text message.';
-
-  @override
-  String get demoConversationSendNotOpen =>
-      'Cannot send while the conversation is not open.';
-
-  @override
-  String get demoConversationSendUnsafeContent =>
-      'Message content was rejected for safety.';
-
-  @override
-  String get demoConversationSendFailure => 'Message was not sent.';
-
-  @override
-  String get profileDemoConversationsTitle => 'Demo messages';
-
-  @override
-  String get profileDemoConversationsSubtitle =>
-      'In-memory conversations (demo boundary)';
 
   @override
   String get platformAdminRolesTitle => 'Platform admin roles';
@@ -6307,13 +5189,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get platformScopeKindBranch => 'Assigned branch';
-
-  @override
-  String get profilePlatformAdminGovernanceTitle => 'Demo platform admin';
-
-  @override
-  String get profilePlatformAdminGovernanceSubtitle =>
-      'Roles, permissions and policy preview (in memory)';
 
   @override
   String get platformRoleViewerName => 'Platform Viewer';
@@ -8047,4 +6922,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacy => 'Privacy policy';
+
+  @override
+  String get shopsTitle => 'All shops';
+
+  @override
+  String get shopsEmptyTitle => 'No shops yet';
+
+  @override
+  String get shopsEmptyBody => 'The first shops will appear here soon.';
+
+  @override
+  String get shopsLoadFailedTitle => 'Could not load the shops';
+
+  @override
+  String get shopsLoadFailedBody =>
+      'Check your internet connection and try again.';
+
+  @override
+  String shopDistanceMeters(String meters) {
+    return '$meters m';
+  }
+
+  @override
+  String shopDistanceKm(String km) {
+    return '$km km';
+  }
+
+  @override
+  String get shopNoAddress => 'The shop has not added an address yet.';
+
+  @override
+  String get shopItemSoldOut => 'Sold out';
+
+  @override
+  String get shopItemNotOrderable => 'Cannot be ordered yet';
+
+  @override
+  String get cartOtherShopTitle => 'Replace the cart?';
+
+  @override
+  String cartOtherShopBody(String shop) {
+    return 'Your cart has items from “$shop”. One order can only be from one shop. If you continue, the old cart is cleared.';
+  }
+
+  @override
+  String get cartOtherShopConfirm => 'Replace';
+
+  @override
+  String get cartLimitReached => 'You cannot add more to the cart.';
+
+  @override
+  String get cartTotalNote =>
+      'Discounts and delivery are worked out on the next page.';
+
+  @override
+  String get checkoutSignInAction => 'Sign in';
+
+  @override
+  String get notificationsSignInTitle => 'Sign in to your account';
+
+  @override
+  String get notificationsSignInBody =>
+      'Sign in to see updates about your orders.';
 }

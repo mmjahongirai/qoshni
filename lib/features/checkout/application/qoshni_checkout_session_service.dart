@@ -1,11 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:qoshni/core/localization/generated/app_localizations.dart';
 import 'package:qoshni/features/checkout/application/qoshni_cart_service.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_fulfillment_validator.dart';
 import 'package:qoshni/features/checkout/application/qoshni_checkout_pricing_service.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_fulfillment_type.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_session.dart';
-import 'package:qoshni/features/checkout/domain/qoshni_universal_cart.dart';
 
 /// Prepares priced checkout sessions; does not place orders or capture payment.
 class QoshniCheckoutSessionService {
@@ -44,8 +41,6 @@ class QoshniCheckoutSessionService {
   }
 
   QoshniCheckoutSession prepare({
-    required AppLocalizations l10n,
-    required ColorScheme colorScheme,
     required QoshniCheckoutFulfillmentType fulfillment,
     int? clientSubmittedTotalSom,
   }) {
@@ -69,14 +64,9 @@ class QoshniCheckoutSessionService {
       return _activeSession!;
     }
 
-    final kinds = catalogKindsForCartItems(
-      cart.linesInOrder,
-      l10n,
-      colorScheme,
-    );
     final fulfillmentValidation = validateCheckoutFulfillment(
       fulfillment: fulfillment,
-      catalogItemKinds: kinds,
+      items: cart.linesInOrder,
     );
     if (fulfillmentValidation != QoshniCheckoutFulfillmentValidation.supported) {
       _activeSession = QoshniCheckoutSession(
@@ -93,8 +83,6 @@ class QoshniCheckoutSessionService {
     }
 
     final pricing = _pricingService.quoteCart(
-      l10n: l10n,
-      colorScheme: colorScheme,
       cart: cart,
       clientSubmittedTotalSom: clientSubmittedTotalSom,
     );

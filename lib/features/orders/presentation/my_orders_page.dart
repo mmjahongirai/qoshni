@@ -10,7 +10,7 @@ import 'package:qoshni/core/widgets/app_message_banner.dart';
 import 'package:qoshni/core/widgets/app_surface_card.dart';
 import 'package:qoshni/di/injection.dart';
 import 'package:qoshni/features/home/presentation/cart/cart_currency_format.dart';
-import 'package:qoshni/features/home/presentation/orders/demo_order_date_format.dart';
+import 'package:qoshni/features/orders/presentation/order_date_format.dart';
 import 'package:qoshni/features/orders/application/buyer_order_controller.dart';
 import 'package:qoshni/features/orders/domain/buyer_order.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_fulfillment_type.dart';
@@ -366,7 +366,7 @@ class _OrderCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xxs),
           Text(
             '${l10n.myOrdersReference(order.shortReference)} · '
-            '${formatDemoOrderDateTime(context, order.createdAt)}',
+            '${formatOrderDateTime(context, order.createdAt)}',
             style: textTheme.bodySmall,
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -382,7 +382,7 @@ class _OrderCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    formatCartDemoMoney(l10n, line.lineSubtotalMinor),
+                    formatSom(l10n, line.lineSubtotalMinor),
                     style: textTheme.bodyMedium,
                   ),
                 ],

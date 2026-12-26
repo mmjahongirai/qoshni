@@ -20,7 +20,6 @@ const _configured = AppConfig(
   enableLogging: false,
   enableBusinessProfileSamples: true,
   enableBusinessOfferingSamples: true,
-  enableRemoteSearchDiscovery: false,
 );
 
 PaymentRecord _record() {

@@ -1,4 +1,4 @@
-import 'package:qoshni/features/notifications/domain/qoshni_notification_provenance.dart';
+import 'package:qoshni/features/platform_governance/domain/qoshni_governance_provenance.dart';
 import 'package:qoshni/features/platform_governance/domain/qoshni_platform_configuration_scope_kind.dart';
 import 'package:qoshni/features/platform_governance/domain/qoshni_platform_configuration_value_type.dart';
 
@@ -35,8 +35,8 @@ class QoshniPlatformConfigurationSetting {
   final int? maxInt;
   final bool isHighRiskRestricted;
 
-  QoshniNotificationProvenance get provenance =>
-      QoshniNotificationProvenance.syntheticDemo;
+  QoshniGovernanceProvenance get provenance =>
+      QoshniGovernanceProvenance.syntheticDemo;
 
   bool get isPlatformWide =>
       scopeKind == QoshniPlatformConfigurationScopeKind.platformWide;

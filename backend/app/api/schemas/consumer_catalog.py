@@ -55,6 +55,34 @@ class ConsumerCatalogResponse(BaseModel):
     items: list[ConsumerCatalogItemView]
 
 
+class ShopView(BaseModel):
+    business_stable_id: str
+    title: str
+    service_category: str | None
+    item_count: int
+    # A few of the items that match the search words.
+    matched_items: list[str]
+    cover: CatalogImageView | None
+    review_count: int
+    average_rating: float | None
+    accepts_orders: bool
+    # Set only when no branch takes orders now and the next opening is known.
+    next_open_time: str | None
+    next_open_in_days: int | None
+    branch_count: int
+    # The nearest branch when a place was given, else the first one.
+    city: str | None
+    address_text: str | None
+    latitude: float | None
+    longitude: float | None
+    distance_m: int | None
+
+
+class ShopListResponse(BaseModel):
+    businesses: list[ShopView]
+    has_more: bool
+
+
 class BuyerBranchView(BaseModel):
     branch_id: uuid.UUID
     name: str

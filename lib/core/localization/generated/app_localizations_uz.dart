@@ -54,46 +54,11 @@ class AppLocalizationsUz extends AppLocalizations {
       'Xaritada taxminiy qurilma joyi — saqlangan manzil emas.';
 
   @override
-  String get mapNearbyLoadingVerified =>
-      'Tasdiqlangan yaqin filiallar yuklanmoqda…';
+  String get mapNearbyLoadingVerified => 'Do‘konlar yuklanmoqda…';
 
   @override
   String get mapNearbyNoVerifiedBranches =>
-      'Qidiruvdan yaqin atrofda tasdiqlangan filial koordinatalari topilmadi. Demo katalog belgilari xaritada ko‘rsatilmaydi.';
-
-  @override
-  String get homeNearbyChainsTitle => 'Yaqin atrofdagi tarmoqlar';
-
-  @override
-  String get homeNearbyChainsSubtitle =>
-      'Filiallar va kerakli joylarni tez toping.';
-
-  @override
-  String get homeEssentialSupermarkets => 'Supermarketlar';
-
-  @override
-  String get homeEssentialPharmacies => 'Dorixonalar';
-
-  @override
-  String get homeEssentialHospitals => 'Shifoxonalar va klinikalar';
-
-  @override
-  String get homeEssentialRestaurants => 'Kafelar va restoranlar';
-
-  @override
-  String get homeEssentialPlaceTypeHint => 'Demo kategoriya yorliği';
-
-  @override
-  String get homeMapLegendMarkets => 'Bozorlar';
-
-  @override
-  String get homeMapLegendPharmacy => 'Dorixona';
-
-  @override
-  String get homeMapLegendHealth => 'Sog‘liq';
-
-  @override
-  String get homeMapLegendFood => 'Ovqat';
+      'Xaritaga qo‘yilgan do‘kon hali yo‘q.';
 
   @override
   String get mapPlaceholderTitle => 'Xarita';
@@ -200,9 +165,6 @@ class AppLocalizationsUz extends AppLocalizations {
   String get searchNearbySavedPlaceLabel => 'Saqlangan joy';
 
   @override
-  String get searchNearbyRadiusPrefix => 'Radius:';
-
-  @override
   String get searchNearbyUseDeviceAction => 'Qurilma joyidan foydalanish';
 
   @override
@@ -228,9 +190,6 @@ class AppLocalizationsUz extends AppLocalizations {
   String get categoryRestaurants => 'Restoranlar';
 
   @override
-  String get categoryPharmacy => 'Dorixona';
-
-  @override
   String get categoryShops => 'Do‘konlar';
 
   @override
@@ -240,163 +199,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get categoryRent => 'Ijara';
 
   @override
-  String get nearbyMock1Name => 'Baraka Market';
-
-  @override
-  String get nearbyMock1Distance => '0.8 km';
-
-  @override
-  String get nearbyMock1Description =>
-      'Mahalla oziq-ovqat do‘koni namunasi — yangi mahsulot va kundalik ehtiyojlar (demo).';
-
-  @override
-  String get nearbyMock1Address => 'Namuna tumani, Demo ko‘cha 12';
-
-  @override
-  String get nearbyMock1Hours => 'Har kuni, 8:00–22:00';
-
-  @override
-  String get nearbyMock2Name => 'Samarkand Cafe';
-
-  @override
-  String get nearbyMock2Distance => '1.2 km';
-
-  @override
-  String get nearbyMock2Description =>
-      'Mahalliy taom va ichimliklar uchun namuna kafe (MVP ko‘rinishi).';
-
-  @override
-  String get nearbyMock2Address => 'Namuna tumani, Demo prospekt 5';
-
-  @override
-  String get nearbyMock2Hours => 'Du–Ya, 9:00–23:00';
-
-  @override
-  String get nearbyMock3Name => 'Shifo Plus';
-
-  @override
-  String get nearbyMock3Distance => '1.5 km';
-
-  @override
-  String get nearbyMock3Description =>
-      'Dori-darmonlar uchun namuna dorixona yozuvi (demo katalog).';
-
-  @override
-  String get nearbyMock3Address => 'Namuna tumani, Sog‘liq ko‘chasi 3';
-
-  @override
-  String get nearbyMock3Hours => 'Har kuni, 8:00–20:00';
-
-  @override
-  String get listingMockShop1Name => 'Namuna — Texnika do‘koni';
-
-  @override
-  String get listingMockShop1Distance => '1.0 km';
-
-  @override
-  String get listingMockShop1Description =>
-      'Kategoriya ro‘yxatini ko‘rsatish uchun namuna elektronika do‘koni.';
-
-  @override
-  String get listingMockShop1Address => 'Demo savdo markazi, 1-qavat, 7-uy';
-
-  @override
-  String get listingMockShop1Hours => 'Har kuni, 10:00–21:00';
-
-  @override
-  String get listingMockShop2Name => 'Namuna — Kiyim do‘koni';
-
-  @override
-  String get listingMockShop2Distance => '1.8 km';
-
-  @override
-  String get listingMockShop2Description =>
-      'Do‘konlar kategoriyasi uchun namuna kiyim butikasi.';
-
-  @override
-  String get listingMockShop2Address => 'Demo bozor, B qator, 14-do‘kon';
-
-  @override
-  String get listingMockShop2Hours => 'Se–Ya, 10:00–19:00';
-
-  @override
-  String get listingMockMaster1Name => 'Namuna — Santexnika';
-
-  @override
-  String get listingMockMaster1Distance => '2.1 km';
-
-  @override
-  String get listingMockMaster1Description =>
-      'Uy ta’miri uchun namuna santexnika xizmati.';
-
-  @override
-  String get listingMockMaster1Address =>
-      'Chaqiruv bo‘yicha — faqat demo hudud';
-
-  @override
-  String get listingMockMaster1Hours => 'Du–Sh, 9:00–18:00';
-
-  @override
-  String get listingMockMaster2Name => 'Namuna — Elektrik xizmati';
-
-  @override
-  String get listingMockMaster2Distance => '2.6 km';
-
-  @override
-  String get listingMockMaster2Description =>
-      'Ustalar kategoriyasi uchun namuna elektrik xizmati.';
-
-  @override
-  String get listingMockMaster2Address =>
-      'Chaqiruv bo‘yicha — faqat demo hudud';
-
-  @override
-  String get listingMockMaster2Hours => 'Du–Ju, 8:00–17:00';
-
-  @override
-  String get listingMockRent1Name => 'Namuna — Uy-joy ijarasi';
-
-  @override
-  String get listingMockRent1Distance => '3.0 km';
-
-  @override
-  String get listingMockRent1Description =>
-      'Ijara kategoriyasi uchun qisqa muddatli uy-joy namunasi.';
-
-  @override
-  String get listingMockRent1Address => 'Namuna tumani, Demo turar-joy bloki';
-
-  @override
-  String get listingMockRent1Hours => 'Ofis: Du–Ju, 9:00–18:00';
-
-  @override
-  String get listingMockRent2Name => 'Namuna — Avto ijarasi';
-
-  @override
-  String get listingMockRent2Distance => '3.4 km';
-
-  @override
-  String get listingMockRent2Description =>
-      'Mahalliy mobil uchun namuna avto ijarasi.';
-
-  @override
-  String get listingMockRent2Address => 'Demo aeroport yo‘li, C avtoturargoh';
-
-  @override
-  String get listingMockRent2Hours => 'Har kuni, 7:00–22:00';
-
-  @override
-  String get businessDetailSectionAbout => 'Haqida';
-
-  @override
   String get businessDetailSectionLocation => 'Manzil';
-
-  @override
-  String get businessDetailSectionHours => 'Ish vaqti';
-
-  @override
-  String get businessDetailInfoNotAvailable =>
-      'Bu demo ro‘yxatda ko‘rsatilmagan.';
 
   @override
   String get businessDetailNotFoundTitle => 'Biznes topilmadi';
@@ -441,8 +244,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get searchInitialTitle => 'Nima qidiryapsiz?';
 
   @override
-  String get searchInitialBody =>
-      'Xizmat, do‘kon yoki kategoriya nomini yozing.';
+  String get searchInitialBody => 'Do‘kon, mahsulot yoki xizmat nomini yozing.';
 
   @override
   String get searchEmptyTitle => 'Natija topilmadi';
@@ -451,33 +253,10 @@ class AppLocalizationsUz extends AppLocalizations {
   String get searchEmptyBody => 'Boshqa so‘z bilan qidirib ko‘ring.';
 
   @override
-  String get searchSpellingSuggestionLabel => 'Balki siz nazarda tutgandirsiz';
-
-  @override
   String get searchLoadMore => 'Yana ko‘rsatish';
 
   @override
-  String get searchSponsoredLabel => 'Reklama';
-
-  @override
-  String get searchRemoteUnauthorizedTitle => 'Qidirish uchun kiring';
-
-  @override
-  String get searchRemoteUnauthorizedBody =>
-      'Masofaviy qidiruv faol seansni talab qiladi. Tizimga kiring va qayta urinib ko‘ring.';
-
-  @override
-  String get searchRemoteUnavailableTitle => 'Qidiruv vaqtincha ishlamayapti';
-
-  @override
-  String get searchRemoteUnavailableBody =>
-      'Qidiruv xizmatiga ulanib bo‘lmadi. Internetni tekshiring va qayta urinib ko‘ring.';
-
-  @override
   String get searchRemoteRetry => 'Qayta urinish';
-
-  @override
-  String get searchCategoryEntrySubtitle => 'Kategoriya';
 
   @override
   String get favoritesTitle => 'Sevimlilar';
@@ -509,7 +288,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get profileGuestBody =>
-      'Siz QO‘SHNI ilovasidan hisob ochmasdan foydalanyapsiz. Hisob funksiyalari keyingi bosqichda qo‘shiladi.';
+      'Do‘konlarni kirmasdan ko‘rishingiz mumkin. Buyurtma berish uchun telefon raqamingiz bilan kiring.';
 
   @override
   String get profileSectionShortcuts => 'Tezkor havolalar';
@@ -558,11 +337,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get businessDetailCatalogEmptyTitle =>
-      'Hozircha namuna takliflar yo‘q';
-
-  @override
-  String get businessDetailCatalogEmptyBody =>
-      'Bu biznes uchun demo mahsulot va xizmatlar keyinroq shu yerda ko‘rsatiladi.';
+      'Hozircha mahsulot yoki xizmat yo‘q';
 
   @override
   String get catalogItemTypeProduct => 'Mahsulot';
@@ -571,116 +346,11 @@ class AppLocalizationsUz extends AppLocalizations {
   String get catalogItemTypeService => 'Xizmat';
 
   @override
-  String catalogSamplePriceDemo(int amount) {
-    return 'Namuna narxi: $amount so‘m';
-  }
-
-  @override
-  String get catalogItemDetailSectionDescription => 'Tavsif';
-
-  @override
-  String get catalogItemDetailParentBusiness => 'Biznes';
-
-  @override
   String get catalogItemDetailNotFoundTitle => 'Taklif topilmadi';
 
   @override
   String get catalogItemDetailNotFoundBody =>
-      'Bu demo element mavjud emas yoki tanlangan biznesga tegishli emas.';
-
-  @override
-  String get catalogBarakaFreshBreadName => 'Namuna — qishloq noni';
-
-  @override
-  String get catalogBarakaFreshBreadDesc =>
-      'Demo do‘kon uchun o‘ylashma non pozitsiyasi.';
-
-  @override
-  String get catalogBarakaDailyBasketName => 'Namuna — kundalik savat';
-
-  @override
-  String get catalogBarakaDailyBasketDesc =>
-      'Asosiy oziq-ovqat to‘plami (faqat demo).';
-
-  @override
-  String get catalogSamarkandPlovName => 'Namuna — uy palovi';
-
-  @override
-  String get catalogSamarkandPlovDesc =>
-      'Demo kafe uchun o‘ylashma bir porsiya palov.';
-
-  @override
-  String get catalogSamarkandGreenTeaName => 'Namuna — yashil choy';
-
-  @override
-  String get catalogSamarkandGreenTeaDesc =>
-      'Demo kafe uchun o‘ylashma choynak.';
-
-  @override
-  String get catalogShifoVitaminCName => 'Namuna — C vitamini';
-
-  @override
-  String get catalogShifoVitaminCDesc =>
-      'O‘ylashma dorixona mahsuloti; haqiqiy dori emas.';
-
-  @override
-  String get catalogShifoFirstAidKitName => 'Namuna — dori qutisi';
-
-  @override
-  String get catalogShifoFirstAidKitDesc =>
-      'Ko‘rsatish uchun o‘ylashma to‘plam.';
-
-  @override
-  String get catalogTechUsbHubName => 'Namuna — USB hub';
-
-  @override
-  String get catalogTechUsbHubDesc => 'Demo elektronika do‘koni aksessuari.';
-
-  @override
-  String get catalogTechPhoneCaseName => 'Namuna — telefon g\'ilofi';
-
-  @override
-  String get catalogTechPhoneCaseDesc => 'O‘ylashma universal g\'ilof.';
-
-  @override
-  String get catalogStyleCottonTeeName => 'Namuna — paxta futbolka';
-
-  @override
-  String get catalogStyleCottonTeeDesc => 'Demo butik uchun o‘ylashma kiyim.';
-
-  @override
-  String get catalogPipeLeakVisitName => 'Namuna — oqish tekshiruvi';
-
-  @override
-  String get catalogPipeLeakVisitDesc => 'Demo chaqiruv santexnika xizmati.';
-
-  @override
-  String get catalogPipeTapInstallName => 'Namuna — krani o‘rnatish';
-
-  @override
-  String get catalogPipeTapInstallDesc =>
-      'Demo narx bilan o‘ylashma o‘rnatish xizmati.';
-
-  @override
-  String get catalogElectricSocketCheckName => 'Namuna — rozetka tekshiruvi';
-
-  @override
-  String get catalogElectricSocketCheckDesc =>
-      'Demo katalog uchun o‘ylashma elektrik tashrifi.';
-
-  @override
-  String get catalogRentStudioNightName => 'Namuna — studiya (1 tun)';
-
-  @override
-  String get catalogRentStudioNightDesc =>
-      'O‘ylashma qisqa muddatli ijara; haqiqiy emas.';
-
-  @override
-  String get catalogRentSedanDayName => 'Namuna — sedan (1 kun)';
-
-  @override
-  String get catalogRentSedanDayDesc =>
-      'Demo avto ijarasi uchun o‘ylashma e’lon.';
+      'Bu mahsulot yoki xizmat endi sotuvda yo‘q.';
 
   @override
   String get cartTitle => 'Savat';
@@ -693,19 +363,15 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String cartAddedSnackBar(String itemName) {
-    return '$itemName savatga qo‘shildi (demo)';
+    return '$itemName savatga qo‘shildi';
   }
-
-  @override
-  String get cartCannotAddNoPrice =>
-      'Bu demo elementda namuna narx yo‘q — jami hisobga qo‘shib bo‘lmaydi.';
 
   @override
   String get cartEmptyTitle => 'Savat bo‘sh';
 
   @override
   String get cartEmptyBody =>
-      'Bizneslarni ko‘ring va taklif sahifasidan demo mahsulot yoki xizmat qo‘shing.';
+      'Do‘konni oching va kerakli mahsulot yoki xizmatni savatga qo‘shing.';
 
   @override
   String get cartBrowseHome => 'Bosh sahifaga qaytish';
@@ -726,8 +392,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get cartClearConfirmTitle => 'Savat tozalansinmi?';
 
   @override
-  String get cartClearConfirmBody =>
-      'Barcha demo mahsulotlar savatdan olib tashlansinmi?';
+  String get cartClearConfirmBody => 'Hamma mahsulot savatdan olib tashlanadi.';
 
   @override
   String get cartClearConfirmYes => 'Savatni tozalash';
@@ -736,23 +401,14 @@ class AppLocalizationsUz extends AppLocalizations {
   String get cartClearConfirmCancel => 'Bekor qilish';
 
   @override
-  String cartDemoAmountUzs(String amount) {
-    return '$amount so‘m (namuna demo narx)';
-  }
-
-  @override
   String cartLineSubtotal(String amount) {
-    return 'Qator bo‘yicha (demo): $amount';
+    return 'Jami: $amount';
   }
 
   @override
   String cartEstimatedTotalLabel(String amount) {
-    return 'Taxminiy demo jami: $amount';
+    return 'Jami: $amount';
   }
-
-  @override
-  String get cartDemoEstimateDisclaimer =>
-      'Bu faqat mahalliy demo taxmin — haqiqiy hisob-faktura yoki to‘lov emas.';
 
   @override
   String get cartProceedCheckout => 'Buyurtmani rasmiylashtirish';
@@ -765,9 +421,6 @@ class AppLocalizationsUz extends AppLocalizations {
       'Demo savatingizni tekshiring. Ushbu ko‘rinishda to‘lov yoki shaxsiy ma’lumot so‘ralmaydi.';
 
   @override
-  String get checkoutConfirmDemoOrder => 'Demo buyurtmani tasdiqlash';
-
-  @override
   String checkoutQuantityLabel(int quantity) {
     return 'Miqdor: $quantity';
   }
@@ -776,11 +429,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get checkoutEmptyTitle => 'Buyurtma uchun hech narsa yo‘q';
 
   @override
-  String get checkoutEmptyBody => 'Savat bo‘sh. Avval demo mahsulot qo‘shing.';
-
-  @override
-  String get checkoutPreparationNotice =>
-      'Faqat checkout tayyorgarligi — narxlar demo katalog kalkulyatoridan. Alohida demo bosqichini tasdiqlamaguncha buyurtma yaratilmaydi.';
+  String get checkoutEmptyBody => 'Savat bo‘sh. Avval mahsulot qo‘shing.';
 
   @override
   String get checkoutFulfillmentLabel => 'Yetkazib berish usuli';
@@ -802,14 +451,14 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get checkoutQuoteStaleBody =>
-      'Hisobdan keyin savat o‘zgardi. Demo buyurtmani tasdiqlashdan oldin hisobni yangilang.';
+      'Savat o‘zgardi. Buyurtma berishdan oldin hisobni yangilang.';
 
   @override
   String get checkoutPricingErrorTitle => 'Narx hisoblanmadi';
 
   @override
   String get checkoutPricingErrorBody =>
-      'Demo katalogdagi bir yoki bir nechta pozitsiya uchun narx topilmadi.';
+      'Buyurtmani hisoblab bo‘lmadi. Savatni tekshirib, qayta urinib ko‘ring.';
 
   @override
   String get checkoutUnsupportedFulfillmentTitle =>
@@ -820,121 +469,23 @@ class AppLocalizationsUz extends AppLocalizations {
       'Savatdagi mahsulotlar uchun bu yetkazish usuli qo‘llab-quvvatlanmaydi.';
 
   @override
-  String get checkoutMultiBusinessNotice =>
-      'Turli demo bizneslar alohida guruhlangan. Kelajakda bitta checkout bir nechta buyurtma yaratishi mumkin.';
-
-  @override
-  String get checkoutServerOrderSectionTitle => 'Serverga buyurtma';
-
-  @override
-  String get checkoutServerOrderUnavailableBody =>
-      'Narx va qoldiq server katalogidan olinadi. Hozircha faqat “Namuna” bizneslar bor; onlayn to‘lov hali ulanmagan.';
-
-  @override
-  String get checkoutServerOrderTryAction => 'Serverga buyurtma berish';
+  String get checkoutServerOrderTryAction => 'Buyurtma berish';
 
   @override
   String get checkoutServerOrderCatalogUnavailable =>
-      'Server katalogi hozir mavjud emas. Keyinroq urinib ko‘ring.';
+      'Do‘konlar hozir buyurtma qabul qilmayapti. Keyinroq urinib ko‘ring.';
 
   @override
   String checkoutServerOrderSuccess(String orderId) {
-    return 'Server qabul qildi (buyurtma $orderId). To‘lov va yetkazish alohida.';
+    return 'Buyurtma raqami: $orderId';
   }
 
   @override
-  String get checkoutServerOrderNotConfigured => 'API manzili sozlanmagan.';
+  String get checkoutServerOrderNotConfigured => 'Server bilan aloqa yo‘q.';
 
   @override
   String get checkoutServerOrderSignInRequired =>
-      'Server tekshiruvi uchun tizimga kiring.';
-
-  @override
-  String get checkoutDemoOrderSeparateNotice =>
-      'Quyidagi demo tasdiq faqat mahalliy — server tasdiqlangan xarid emas.';
-
-  @override
-  String checkoutSessionCorrelationLabel(String reference) {
-    return 'Checkout havolasi: $reference';
-  }
-
-  @override
-  String get demoOrderConfirmationTitle => 'Demo tasdiq';
-
-  @override
-  String get demoOrderPreparedHeading => 'Demo buyurtma tayyorlandi';
-
-  @override
-  String demoOrderReferenceLabel(String referenceId) {
-    return 'Demo raqam: $referenceId';
-  }
-
-  @override
-  String get demoOrderNoRealSubmissionNotice =>
-      'Hech qanday biznesga haqiqiy buyurtma yuborilmadi. To‘lov olinmadi va yetkazib berish yoki bron rejalashtirilmadi.';
-
-  @override
-  String get demoOrderReturnHome => 'Bosh sahifaga qaytish';
-
-  @override
-  String get demoOrderInvalidTitle => 'Tasdiq mavjud emas';
-
-  @override
-  String get demoOrderInvalidBody =>
-      'Bu demo tasdiq topilmadi yoki muddati tugagan. Savatdan qayta boshlang.';
-
-  @override
-  String get demoOrdersTitle => 'Buyurtmalar';
-
-  @override
-  String get demoOrdersEmptyTitle => 'Hali demo buyurtmalar yo‘q';
-
-  @override
-  String get demoOrdersEmptyBody =>
-      'Mahalliy buyurtma ko‘rinishi uchun demo rasmiylashtirishni tasdiqlang. Bizneslarga hech narsa yuborilmaydi.';
-
-  @override
-  String demoOrdersListSummary(int lineCount, int unitCount) {
-    String _temp0 = intl.Intl.pluralLogic(
-      lineCount,
-      locale: localeName,
-      other: '$lineCount qator · $unitCount dona',
-      one: '1 qator · $unitCount dona',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get demoOrderDetailTitle => 'Demo buyurtma';
-
-  @override
-  String get demoOrderDetailNotFoundTitle => 'Buyurtma topilmadi';
-
-  @override
-  String get demoOrderDetailNotFoundBody =>
-      'Bu demo buyurtma joriy seans tarixida yo‘q. Yangi demo buyurtma tasdiqlang yoki bosh sahifaga qayting.';
-
-  @override
-  String get demoOrderStatusPreparedNotSent => 'Demo tayyor — yuborilmagan';
-
-  @override
-  String get demoOrderStatusLocalOnlyNote =>
-      'Holat faqat ushbu qurilmada demo uchun saqlanadi. Biznes tasdiqi, to‘lov, yetkazish yoki bron jarayoni yo‘q.';
-
-  @override
-  String get demoOrderViewHistory => 'Buyurtmalar tarixini ko‘rish';
-
-  @override
-  String profileDemoOrdersSavedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Bu seansda $count ta demo buyurtma',
-      one: 'Bu seansda 1 ta demo buyurtma',
-      zero: 'Bu seansda demo buyurtma yo‘q',
-    );
-    return '$_temp0';
-  }
+      'Buyurtma berish uchun telefon raqamingiz bilan kiring.';
 
   @override
   String get businessCenterTitle => 'Biznesni boshqarish';
@@ -5487,691 +5038,15 @@ class AppLocalizationsUz extends AppLocalizations {
   String get notificationInboxTitle => 'Bildirishnomalar';
 
   @override
-  String get notificationInboxDemoDisclaimer =>
-      'Faqat demo bildirishnomalar — xotiradagi maʼlumot; haqiqiy push, SMS yoki email yuborilmaydi.';
-
-  @override
-  String notificationInboxUnreadCount(int count) {
-    return 'Oʻqilmagan: $count';
-  }
-
-  @override
   String get notificationInboxOpenTooltip => 'Bildirishnomalarni ochish';
-
-  @override
-  String get notificationFilterAll => 'Hammasi';
-
-  @override
-  String get notificationFilterUnread => 'Oʻqilmagan';
-
-  @override
-  String get notificationCategoryFilter => 'Kategoriya';
-
-  @override
-  String get notificationCategoryAll => 'Barcha kategoriyalar';
-
-  @override
-  String get notificationClearFilters => 'Filtrlarni tozalash';
-
-  @override
-  String get notificationCategoryOrders => 'Buyurtmalar';
-
-  @override
-  String get notificationCategoryBookings => 'Bronlar';
-
-  @override
-  String get notificationCategoryDelivery => 'Yetkazib berish';
-
-  @override
-  String get notificationCategoryWalletPayments => 'Hamyon va toʻlovlar';
-
-  @override
-  String get notificationCategoryAiAlerts => 'AI ogohlantirishlari';
-
-  @override
-  String get notificationCategoryLocation => 'Joylashuv';
-
-  @override
-  String get notificationCategoryBusiness => 'Biznes';
-
-  @override
-  String get notificationCategoryTrustReviews => 'Ishonch va sharhlar';
-
-  @override
-  String get notificationCategorySecurity => 'Xavfsizlik';
-
-  @override
-  String get notificationCategoryPromotions => 'Aksiyalar';
-
-  @override
-  String get notificationChannelInApp => 'Ilova ichida';
-
-  @override
-  String get notificationChannelPushPreview => 'Push (preview)';
-
-  @override
-  String get notificationChannelSmsPreview => 'SMS (preview)';
-
-  @override
-  String get notificationChannelEmailPreview => 'Email (preview)';
-
-  @override
-  String get notificationPriorityLow => 'Past';
-
-  @override
-  String get notificationPriorityNormal => 'Oddiy';
-
-  @override
-  String get notificationPriorityHigh => 'Yuqori';
-
-  @override
-  String get notificationPriorityUrgent => 'Shoshilinch';
-
-  @override
-  String get notificationInboxEmptyBody =>
-      'Tanlangan filtrlarga mos bildirishnoma yoʻq.';
-
-  @override
-  String get notificationMarkReadAction => 'Oʻqilgan deb belgilash';
-
-  @override
-  String get notificationMarkAllReadAction => 'Hammasini oʻqilgan qilish';
-
-  @override
-  String get notificationMarkReadSuccess =>
-      'Bildirishnoma oʻqilgan deb belgilandi.';
-
-  @override
-  String get notificationMarkReadAlready =>
-      'Bildirishnoma allaqachon oʻqilgan.';
-
-  @override
-  String get notificationMarkReadNotFound => 'Bildirishnoma topilmadi.';
-
-  @override
-  String get notificationMarkReadInvalid =>
-      'Bildirishnoma identifikatori notoʻgʻri.';
-
-  @override
-  String get notificationMarkReadFailure =>
-      'Bildirishnomani oʻqilgan deb belgilab boʻlmadi.';
-
-  @override
-  String get notificationMarkAllReadSuccess =>
-      'Barcha bildirishnomalar oʻqilgan deb belgilandi.';
-
-  @override
-  String get notificationMarkAllReadFailure =>
-      'Barcha bildirishnomalarni oʻqilgan deb belgilab boʻlmadi.';
-
-  @override
-  String get notificationStatusUnread => 'Oʻqilmagan';
-
-  @override
-  String get notificationStatusRead => 'Oʻqilgan';
-
-  @override
-  String notificationCardMetaLine(
-    String category,
-    String timestamp,
-    String status,
-  ) {
-    return '$category · $timestamp · $status';
-  }
-
-  @override
-  String get notificationSyntheticBadge =>
-      'Sintetik demo bildirishnoma — haqiqiy xabar emas.';
-
-  @override
-  String get notificationOpenLinkedRouteAction =>
-      'Bogʻlangan ekranni ochish uchun bosing';
 
   @override
   String get profileNotificationsTitle => 'Bildirishnomalar';
 
   @override
   String profileNotificationsUnreadCount(int count) {
-    return 'Demo qutida oʻqilmagan: $count';
-  }
-
-  @override
-  String get notificationPreferencesTitle => 'Bildirishnoma sozlamalari';
-
-  @override
-  String get notificationPreferencesOpenTooltip => 'Bildirishnoma sozlamalari';
-
-  @override
-  String get notificationPreferencesDemoDisclaimer =>
-      'Faqat demo sozlamalar — xotirada; haqiqiy push, SMS yoki email yuborilmaydi.';
-
-  @override
-  String get notificationPreferencesInMemoryNote =>
-      'Oʻzgarishlar faqat shu sessiyada; backend bilan sinxronlanmaydi.';
-
-  @override
-  String get notificationPreferencesCategoriesSection => 'Kategoriyalar';
-
-  @override
-  String get notificationPreferencesChannelsSection => 'Kanallar';
-
-  @override
-  String get notificationChannelPreviewNote =>
-      'Preview kanali — haqiqiy provayderga ulanmagan.';
-
-  @override
-  String get notificationPromotionalConsentTitle =>
-      'Marketing va aksiyalar roziligi';
-
-  @override
-  String get notificationPromotionalConsentBody =>
-      'Promo bildirishnomalar uchun aksiyalar tugmasidan tashqari alohida rozilik kerak.';
-
-  @override
-  String get notificationQuietHoursSection => 'Tinch soatlar';
-
-  @override
-  String get notificationQuietHoursEnabled => 'Tinch soatlarni yoqish';
-
-  @override
-  String get notificationQuietHoursLocalTimeNote =>
-      'Demo baholovchi uchun qurilma mahalliy vaqti ishlatiladi.';
-
-  @override
-  String get notificationQuietHoursStart => 'Tinch soatlar boshlanishi';
-
-  @override
-  String get notificationQuietHoursEnd => 'Tinch soatlar tugashi';
-
-  @override
-  String get notificationPreferencesRestoreDefaults =>
-      'Demo standart sozlamalarni tiklash';
-
-  @override
-  String get notificationPreferenceSaveSuccess => 'Sozlamalar yangilandi.';
-
-  @override
-  String get notificationPreferenceSaveInvalid =>
-      'Saqlab boʻlmadi — notoʻgʻri qiymatlar.';
-
-  @override
-  String get notificationPreferenceSaveFailure =>
-      'Sozlamalarni saqlab boʻlmadi. Qayta urining.';
-
-  @override
-  String get notificationPreferenceRestoreSuccess =>
-      'Demo sozlamalar tiklandi.';
-
-  @override
-  String get notificationEligibilityPreviewSection =>
-      'Gipotetik yetkazish preview';
-
-  @override
-  String get notificationPreferencesPreviewChannel => 'Preview kanali';
-
-  @override
-  String get notificationPreferencesPreviewPriority => 'Preview ustuvorligi';
-
-  @override
-  String get notificationEligibilityPreviewTime =>
-      'Mahalliy vaqt bo\'yicha baholash';
-
-  @override
-  String get notificationEligibilityPreviewAction => 'Mosligini baholash';
-
-  @override
-  String get notificationEligibilityPreviewEligible => 'Mos (giipotetik)';
-
-  @override
-  String get notificationEligibilityPreviewSuppressed =>
-      'Bosib turilgan (giipotetik)';
-
-  @override
-  String get notificationEligibilityReasonEligible =>
-      'Barcha qoidalar yetkazishga ruxsat beradi.';
-
-  @override
-  String get notificationEligibilityReasonCategoryDisabled =>
-      'Kategoriya sozlamalarda oʻchirilgan.';
-
-  @override
-  String get notificationEligibilityReasonChannelDisabled =>
-      'Kanal sozlamalarda oʻchirilgan.';
-
-  @override
-  String get notificationEligibilityReasonPromoConsentDisabled =>
-      'Marketing roziligi oʻchirilgan.';
-
-  @override
-  String get notificationEligibilityReasonQuietHours =>
-      'Kritik boʻlmagan bildirishnomalar uchun tinch soatlarda bloklangan.';
-
-  @override
-  String get notificationEligibilityReasonInvalid =>
-      'Preview stsenariysi notoʻgʻri.';
-
-  @override
-  String get notificationDispatchDiagnosticsTitle => 'Dispatch diagnostikasi';
-
-  @override
-  String get notificationDispatchDiagnosticsOpenTooltip =>
-      'Dispatch diagnostikasi';
-
-  @override
-  String get notificationDispatchDemoDisclaimer =>
-      'Faqat demo dispatch — kanal natijalari simulyatsiya; haqiqiy Push, SMS yoki email yuborilmaydi.';
-
-  @override
-  String get notificationDispatchScenariosSection =>
-      'Sintetik dispatch stsenariylari';
-
-  @override
-  String get notificationDispatchScenarioOrderMidday =>
-      'Buyurtma (kunduzi, in-app)';
-
-  @override
-  String get notificationDispatchScenarioOrderQuiet =>
-      'Buyurtma (tinch soatlar)';
-
-  @override
-  String get notificationDispatchScenarioPromotion =>
-      'Aksiya (rozilik tekshiruvi)';
-
-  @override
-  String get notificationDispatchScenarioSecurityQuiet =>
-      'Xavfsizlik (tinch soatlarni chetlab oʻtish)';
-
-  @override
-  String get notificationDispatchLastResultTitle => 'Soʻnggi dispatch natijasi';
-
-  @override
-  String get notificationDispatchOutcomeFilter => 'Natija';
-
-  @override
-  String get notificationDispatchFilterAll => 'Hammasi';
-
-  @override
-  String get notificationDispatchAuditSection => 'Yetkazish audit jurnali';
-
-  @override
-  String get notificationDispatchAuditEmpty =>
-      'Hali dispatch audit yozuvlari yoʻq.';
-
-  @override
-  String notificationDispatchAuditMetaLine(
-    String outcome,
-    String category,
-    String channel,
-    String timestamp,
-  ) {
-    return '$outcome · $category · $channel · $timestamp';
-  }
-
-  @override
-  String notificationDispatchInboxLinkLine(String notificationId) {
-    return 'In-app bildirishnoma: $notificationId';
-  }
-
-  @override
-  String get notificationDispatchOutcomeDeliveredInbox =>
-      'In-app qutiga yetkazildi';
-
-  @override
-  String get notificationDispatchOutcomeSimulatedChannel =>
-      'Simulyatsiya qilingan kanal yetkazishi';
-
-  @override
-  String get notificationDispatchOutcomeSuppressed =>
-      'Siyosat tomonidan bosildi';
-
-  @override
-  String get notificationDispatchOutcomeDuplicate => 'Idempotency dublikati';
-
-  @override
-  String get notificationDispatchOutcomeValidationFailed =>
-      'Validatsiya xatosi';
-
-  @override
-  String get notificationDispatchOutcomeChannelFailure =>
-      'Simulyatsiya qilingan kanal xatosi';
-
-  @override
-  String get notificationDispatchOutcomeInboxFailure => 'Inbox saqlanmadi';
-
-  @override
-  String get notificationDispatchOutcomeCoordinatorFailure =>
-      'Dispatch koordinator xatosi';
-
-  @override
-  String get notificationDispatchSourceDiagnostics => 'Diagnostika';
-
-  @override
-  String get notificationDispatchSourceOrderScenario => 'Buyurtma stsenariysi';
-
-  @override
-  String get notificationDispatchSourcePromotionScenario =>
-      'Aksiya stsenariysi';
-
-  @override
-  String get notificationDispatchSourceSecurityScenario =>
-      'Xavfsizlik stsenariysi';
-
-  @override
-  String get notificationDispatchSourceTemplatePreview =>
-      'Shablon oldindan ko‘rish';
-
-  @override
-  String get notificationDispatchTemplatesSection =>
-      'Shablon orqali yuborish (demo)';
-
-  @override
-  String get notificationDispatchTemplateSimulateAction =>
-      'Render qilingan shablon bilan simulyatsiya';
-
-  @override
-  String get notificationDispatchTemplateRenderFailed =>
-      'Shablon renderi xato — yuborish bajarilmadi.';
-
-  @override
-  String get notificationTemplatesTitle => 'Bildirishnoma shablonlari';
-
-  @override
-  String get notificationTemplatesDemoDisclaimer =>
-      'Faqat demo shablonlar — oldindan ko‘rishlar sintetik; haqiqiy xabarlar yuborilmaydi.';
-
-  @override
-  String get notificationTemplatesFiltersSection => 'Filtrlar';
-
-  @override
-  String get notificationTemplatesClearFilters => 'Filtrlarni tozalash';
-
-  @override
-  String get notificationTemplatesLocaleSection => 'Oldindan ko‘rish tili';
-
-  @override
-  String notificationTemplatesLocaleFallbackLine(
-    String requested,
-    String resolved,
-  ) {
-    return 'So‘ralgan $requested — zaxira $resolved ishlatilmoqda.';
-  }
-
-  @override
-  String notificationTemplatesLocaleExactLine(String locale) {
-    return '$locale tili (zaxirasiz).';
-  }
-
-  @override
-  String get notificationTemplatesCatalogSection => 'Sintetik shablon katalogi';
-
-  @override
-  String get notificationTemplatesEmpty => 'Joriy filtrlarga mos shablon yo‘q.';
-
-  @override
-  String get notificationTemplatesPreviewSection =>
-      'Render (demo o‘zgaruvchilar)';
-
-  @override
-  String notificationTemplatesMetaLine(
-    String category,
-    String channel,
-    String status,
-    String locale,
-  ) {
-    return '$category · $channel · $status · $locale';
-  }
-
-  @override
-  String get notificationTemplateStatusFilter => 'Shablon holati';
-
-  @override
-  String get notificationTemplateStatusDraft => 'Qoralama';
-
-  @override
-  String get notificationTemplateStatusActive => 'Faol';
-
-  @override
-  String get notificationTemplateStatusArchived => 'Arxiv';
-
-  @override
-  String get notificationTemplateLocaleEnglish => 'Inglizcha';
-
-  @override
-  String get notificationTemplateLocaleRussian => 'Ruscha';
-
-  @override
-  String get notificationTemplateLocaleUzbek => 'O‘zbekcha';
-
-  @override
-  String get notificationTemplateErrorInactive =>
-      'Shablon faol emas — oldindan ko‘rish va yuborish bloklangan.';
-
-  @override
-  String notificationTemplateErrorMissingVariables(String names) {
-    return 'Majburiy o‘zgaruvchilar yetishmaydi: $names.';
-  }
-
-  @override
-  String get notificationTemplateErrorUndeclaredPlaceholder =>
-      'Shablonda e’lon qilinmagan placeholderlar bor.';
-
-  @override
-  String get notificationTemplateErrorMalformedPlaceholder =>
-      'Placeholder sintaksisi noto‘g‘ri.';
-
-  @override
-  String get notificationTemplateErrorSensitiveValue =>
-      'Qiymat maxfiy ma’lumotga o‘xshaydi va rad etildi.';
-
-  @override
-  String get notificationTemplateErrorUnresolvedPlaceholder =>
-      'Matnda hal qilinmagan placeholderlar qoldi.';
-
-  @override
-  String get notificationTemplateErrorIncompatibleChannel =>
-      'Kategoriya va kanal birikmalari ruxsat etilmagan.';
-
-  @override
-  String get notificationTemplateErrorGeneric =>
-      'Shablon renderi muvaffaqiyatsiz.';
-
-  @override
-  String get businessCenterNotificationTemplatesTitle =>
-      'Bildirishnoma shablonlari';
-
-  @override
-  String get businessCenterNotificationTemplatesBody =>
-      'Lokalizatsiyalangan sintetik shablonlarni ko‘rish (demo).';
-
-  @override
-  String get systemMessagesFeedTitle => 'Tizim xabarlari';
-
-  @override
-  String get systemMessagesDemoDisclaimer =>
-      'Faqat demo — sintetik e’lonlar; rasmiy yoki jonli xizmat ogohlantirishlari emas.';
-
-  @override
-  String get systemMessagesOpenTooltip => 'Tizim xabarlarini ochish';
-
-  @override
-  String get systemMessagesFeedEmpty => 'Hozir ko‘rinadigan e’lonlar yo‘q.';
-
-  @override
-  String systemMessageUnreadCount(int count) {
     return 'O‘qilmagan: $count';
   }
-
-  @override
-  String get systemMessageCategoryFilter => 'Xabar kategoriyasi';
-
-  @override
-  String get systemMessageCategoryGeneral => 'Umumiy e’lon';
-
-  @override
-  String get systemMessageCategoryMaintenance => 'Texnik xizmat';
-
-  @override
-  String get systemMessageCategoryServiceUpdate => 'Xizmat yangilanishi';
-
-  @override
-  String get systemMessageCategoryPolicy => 'Siyosat ma’lumoti';
-
-  @override
-  String get systemMessageLifecycleDraft => 'Qoralama';
-
-  @override
-  String get systemMessageLifecyclePublished => 'Nashr qilingan';
-
-  @override
-  String get systemMessageLifecycleWithdrawn => 'Qaytarilgan';
-
-  @override
-  String get systemMessageLifecycleArchived => 'Arxiv';
-
-  @override
-  String get systemMessageMarkReadAction => 'O‘qilgan deb belgilash';
-
-  @override
-  String get systemMessageMarkAllReadAction =>
-      'Hammasini o‘qilgan deb belgilash';
-
-  @override
-  String get systemMessageMarkReadSuccess => 'Xabar o‘qilgan deb belgilandi.';
-
-  @override
-  String get systemMessageMarkReadAlready => 'Xabar allaqachon o‘qilgan.';
-
-  @override
-  String get systemMessageMarkAllReadSuccess =>
-      'Ko‘rinadigan barcha xabarlar o‘qilgan deb belgilandi.';
-
-  @override
-  String get systemMessageOpenAction => 'Bog‘langan ekranni ochish';
-
-  @override
-  String get systemMessageSimulateNotificationAction =>
-      'In-app bildirishnomani simulyatsiya qilish (demo)';
-
-  @override
-  String systemMessageMetaLine(String category, String publishedAt) {
-    return '$category · $publishedAt';
-  }
-
-  @override
-  String get systemMessageContentUnavailable =>
-      'Lokalizatsiyalangan kontent mavjud emas.';
-
-  @override
-  String get systemMessagesDemoLifecycleTitle => 'Xabar hayot sikli (demo)';
-
-  @override
-  String get systemMessagesDemoLifecycleTooltip =>
-      'Demo hayot sikli boshqaruvi';
-
-  @override
-  String get systemMessagesDemoLifecycleDisclaimer =>
-      'Faqat demo publish/withdraw/archive — xotirada, doimiy emas.';
-
-  @override
-  String get systemMessagePublishAction => 'Nashr qilish';
-
-  @override
-  String get systemMessageWithdrawAction => 'Qaytarish';
-
-  @override
-  String get systemMessageArchiveAction => 'Arxivlash';
-
-  @override
-  String get systemMessageMutationSuccess => 'OK';
-
-  @override
-  String get systemMessageMutationInvalidTransition =>
-      'Hayot sikli o‘tishi ruxsat etilmagan.';
-
-  @override
-  String get systemMessageMutationValidationFailed =>
-      'Validatsiya xato — o‘zgarishlar saqlanmadi.';
-
-  @override
-  String get systemMessageMutationNotFound => 'Xabar topilmadi.';
-
-  @override
-  String get demoConversationsListTitle => 'Xabarlar';
-
-  @override
-  String get demoConversationsDisclaimer =>
-      'Faqat demo — xabarlar xotirada; haqiqiy mijoz yoki qo‘llab-quvvatlash muloqoti yo‘q.';
-
-  @override
-  String get demoConversationsEmpty =>
-      'Bu ishtirokchi uchun demo suhbatlar yo‘q.';
-
-  @override
-  String get demoConversationDetailTitle => 'Suhbat';
-
-  @override
-  String get demoConversationNotFound => 'Suhbat topilmadi yoki ruxsat yo‘q.';
-
-  @override
-  String demoConversationListMetaLine(String state, String preview) {
-    return '$state · $preview';
-  }
-
-  @override
-  String get demoConversationTypeCustomerBusiness => 'Mijoz ↔ biznes (demo)';
-
-  @override
-  String get demoConversationTypeSupportDemo => 'Qo‘llab-quvvatlash demo';
-
-  @override
-  String get demoConversationStateOpen => 'Ochiq';
-
-  @override
-  String get demoConversationStateClosed => 'Yopiq';
-
-  @override
-  String get demoConversationStateArchived => 'Arxiv';
-
-  @override
-  String get demoConversationRoleCustomer => 'Demo mijoz';
-
-  @override
-  String get demoConversationRoleBusinessAgent => 'Demo biznes agenti';
-
-  @override
-  String get demoConversationRoleSupportAgent => 'Demo qo‘llab-quvvatlash';
-
-  @override
-  String get demoConversationComposerHint => 'Oddiy matn xabari';
-
-  @override
-  String get demoConversationComposerDisabledClosed =>
-      'Suhbat yopiq yoki arxivda — yuborish o‘chirilgan.';
-
-  @override
-  String get demoConversationSendAction => 'Yuborish';
-
-  @override
-  String get demoConversationSendValidationError =>
-      'To‘g‘ri matn xabarini kiriting.';
-
-  @override
-  String get demoConversationSendNotOpen =>
-      'Suhbat ochiq emas — yuborib bo‘lmaydi.';
-
-  @override
-  String get demoConversationSendUnsafeContent =>
-      'Xabar xavfsizlik sababli rad etildi.';
-
-  @override
-  String get demoConversationSendFailure => 'Xabar yuborilmadi.';
-
-  @override
-  String get profileDemoConversationsTitle => 'Demo xabarlar';
-
-  @override
-  String get profileDemoConversationsSubtitle =>
-      'Xotiradagi suhbatlar (chat chegarasi)';
 
   @override
   String get platformAdminRolesTitle => 'Platforma admin rollari';
@@ -6270,13 +5145,6 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get platformScopeKindBranch => 'Tayinlangan filial';
-
-  @override
-  String get profilePlatformAdminGovernanceTitle => 'Demo platforma admini';
-
-  @override
-  String get profilePlatformAdminGovernanceSubtitle =>
-      'Rollar, ruxsatlar va siyosat ko‘rinishi (xotirada)';
 
   @override
   String get platformRoleViewerName => 'Platforma kuzatuvchisi';
@@ -8019,4 +6887,68 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get legalPrivacy => 'Maxfiylik siyosati';
+
+  @override
+  String get shopsTitle => 'Hamma do‘konlar';
+
+  @override
+  String get shopsEmptyTitle => 'Hozircha do‘konlar yo‘q';
+
+  @override
+  String get shopsEmptyBody =>
+      'Birinchi do‘konlar tez orada shu yerda paydo bo‘ladi.';
+
+  @override
+  String get shopsLoadFailedTitle => 'Do‘konlar yuklanmadi';
+
+  @override
+  String get shopsLoadFailedBody =>
+      'Internetni tekshirib, qayta urinib ko‘ring.';
+
+  @override
+  String shopDistanceMeters(String meters) {
+    return '$meters m';
+  }
+
+  @override
+  String shopDistanceKm(String km) {
+    return '$km km';
+  }
+
+  @override
+  String get shopNoAddress => 'Do‘kon hali manzil kiritmagan.';
+
+  @override
+  String get shopItemSoldOut => 'Tugagan';
+
+  @override
+  String get shopItemNotOrderable => 'Hozircha buyurtma berib bo‘lmaydi';
+
+  @override
+  String get cartOtherShopTitle => 'Savat almashtirilsinmi?';
+
+  @override
+  String cartOtherShopBody(String shop) {
+    return 'Savatda “$shop” do‘konining mahsulotlari bor. Bitta buyurtma faqat bitta do‘kondan beriladi. Davom etsangiz, eski savat tozalanadi.';
+  }
+
+  @override
+  String get cartOtherShopConfirm => 'Almashtirish';
+
+  @override
+  String get cartLimitReached => 'Savatga bundan ko‘p qo‘shib bo‘lmaydi.';
+
+  @override
+  String get cartTotalNote =>
+      'Chegirma va yetkazib berish narxi keyingi sahifada hisoblanadi.';
+
+  @override
+  String get checkoutSignInAction => 'Kirish';
+
+  @override
+  String get notificationsSignInTitle => 'Hisobingizga kiring';
+
+  @override
+  String get notificationsSignInBody =>
+      'Buyurtma xabarlarini ko‘rish uchun kiring.';
 }

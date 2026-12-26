@@ -44,7 +44,7 @@ void main() {
       final ok = repo.updateDraft(
         id: id,
         businessName: 'B',
-        categoryId: ServiceCategoryId.pharmacy,
+        categoryId: ServiceCategoryId.shops,
         description: 'D2',
         addressDescription: 'Ad2',
         workingHours: 'H2',

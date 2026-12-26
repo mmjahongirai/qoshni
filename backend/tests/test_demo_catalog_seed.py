@@ -176,7 +176,7 @@ def test_catalog_endpoint_hides_inactive_items_and_unknown_businesses(seeded: En
         assert missing.json()["code"] == "business_not_found"
 
 
-def test_catalog_endpoint_requires_auth_and_enabled_catalog(
+def test_catalog_endpoint_is_open_but_needs_an_enabled_catalog(
     seeded: Engine,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -184,12 +184,11 @@ def test_catalog_endpoint_requires_auth_and_enabled_catalog(
     client = _client(seeded, provider)
     path = f"/api/v1/catalog/businesses/{demo_business_stable_id('baraka-market')}/items"
 
-    assert client.get(path).status_code == 401
+    assert client.get(path).status_code == 200
 
-    headers = _auth_headers(client, provider)
     monkeypatch.setenv("QOSHNI_CONSUMER_CATALOG_ENABLED", "false")
     get_settings.cache_clear()
-    disabled = client.get(path, headers=headers)
+    disabled = client.get(path)
     assert disabled.status_code == 503
     assert disabled.json()["code"] == "authoritative_catalog_unavailable"
 
@@ -231,21 +230,3 @@ def test_cli_seeds_configured_database(engine: Engine, capsys: pytest.CaptureFix
     assert '"businesses_created": 9' in capsys.readouterr().out
     with Session(engine) as session:
         assert _count(session, ConsumerCatalogItem) == _OFFERING_COUNT
-
-
-def test_flutter_bridge_ids_match_seed() -> None:
-    """lib/features/checkout/data/demo_catalog_backend_ids.dart must match the seed."""
-    import re
-
-    dart = (
-        Path(__file__).resolve().parents[2]
-        / "lib/features/checkout/data/demo_catalog_backend_ids.dart"
-    ).read_text(encoding="utf-8")
-    pairs = dict(re.findall(r"MockBusinessId\.(\w+):\s*'(business:onboarding:[0-9a-f-]+)'", dart))
-
-    def camel(key: str) -> str:
-        head, *rest = key.split("-")
-        return head + "".join(part.capitalize() for part in rest)
-
-    expected = {camel(b.key): demo_business_stable_id(b.key) for b in DEMO_BUSINESSES}
-    assert pairs == expected

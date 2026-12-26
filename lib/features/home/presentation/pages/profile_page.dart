@@ -8,7 +8,6 @@ import 'package:qoshni/di/injection.dart';
 import 'package:qoshni/features/auth/presentation/auth_controller.dart';
 import 'package:qoshni/features/auth/presentation/delete_account_tile.dart';
 import 'package:qoshni/features/home/presentation/favorites/favorites_controller.dart';
-import 'package:qoshni/features/home/presentation/orders/demo_order_controller.dart';
 import 'package:qoshni/core/theme/app_tokens.dart';
 import 'package:qoshni/core/widgets/app_message_banner.dart';
 import 'package:qoshni/core/widgets/app_surface_card.dart';
@@ -17,9 +16,8 @@ import 'package:qoshni/core/widgets/profile_avatar_fallback.dart';
 import 'package:qoshni/features/user_profile/data/user_profile_dtos.dart';
 import 'package:qoshni/features/user_profile/presentation/user_profile_controller.dart';
 import 'package:qoshni/features/user_profile/presentation/user_profile_messages.dart';
-import 'package:qoshni/features/conversations/presentation/qoshni_conversation_controller.dart';
 import 'package:qoshni/features/legal/legal_page.dart';
-import 'package:qoshni/features/notifications/presentation/qoshni_notification_controller.dart';
+import 'package:qoshni/features/notifications/account/account_notification_controller.dart';
 import 'package:qoshni/routing/route_paths.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -47,9 +45,7 @@ class _ProfilePageState extends State<ProfilePage> {
     final themeController = getIt<ThemeController>();
     final localeController = getIt<LocaleController>();
     final favoritesController = getIt<FavoritesController>();
-    final demoOrderController = getIt<DemoOrderController>();
-    final notificationController = getIt<QoshniNotificationController>();
-    final conversationController = getIt<QoshniConversationController>();
+    final notificationController = getIt<AccountNotificationController>();
     final authController = getIt<AuthController>();
     final userProfileController = getIt<UserProfileController>();
 
@@ -66,9 +62,7 @@ class _ProfilePageState extends State<ProfilePage> {
               themeController,
               localeController,
               favoritesController,
-              demoOrderController,
               notificationController,
-              conversationController,
               authController,
               userProfileController,
             ]),
@@ -80,9 +74,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   themeController: themeController,
                   localeController: localeController,
                   favoritesController: favoritesController,
-                  demoOrderController: demoOrderController,
                   notificationController: notificationController,
-                  conversationController: conversationController,
                   authController: authController,
                   userProfileController: userProfileController,
                 ),
@@ -92,9 +84,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   themeController: themeController,
                   localeController: localeController,
                   favoritesController: favoritesController,
-                  demoOrderController: demoOrderController,
                   notificationController: notificationController,
-                  conversationController: conversationController,
                   authController: authController,
                   userProfileController: userProfileController,
                 ),
@@ -114,9 +104,7 @@ class _ProfileBody extends StatelessWidget {
     required this.themeController,
     required this.localeController,
     required this.favoritesController,
-    required this.demoOrderController,
     required this.notificationController,
-    required this.conversationController,
     required this.authController,
     required this.userProfileController,
   });
@@ -126,9 +114,7 @@ class _ProfileBody extends StatelessWidget {
   final ThemeController themeController;
   final LocaleController localeController;
   final FavoritesController favoritesController;
-  final DemoOrderController demoOrderController;
-  final QoshniNotificationController notificationController;
-  final QoshniConversationController conversationController;
+  final AccountNotificationController notificationController;
   final AuthController authController;
   final UserProfileController userProfileController;
 
@@ -136,8 +122,7 @@ class _ProfileBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final favoriteCount = favoritesController.favoriteIds.length;
-    final demoOrderCount = demoOrderController.orderCount;
+    final favoriteCount = favoritesController.shopIds.length;
     final notificationUnreadCount = notificationController.unreadCount;
     final signedIn = authController.isSignedIn;
     final displayName = userProfileController.profile?.displayName;
@@ -354,19 +339,6 @@ class _ProfileBody extends StatelessWidget {
                       contentPadding:
                           const EdgeInsets.symmetric(horizontal: 8),
                       leading: Icon(
-                        Icons.chat_bubble_outline,
-                        color: colorScheme.primary,
-                      ),
-                      title: Text(l10n.profileDemoConversationsTitle),
-                      subtitle: Text(l10n.profileDemoConversationsSubtitle),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () =>
-                          context.pushNamed(RouteNames.demoConversations),
-                    ),
-                    ListTile(
-                      contentPadding:
-                          const EdgeInsets.symmetric(horizontal: 8),
-                      leading: Icon(
                         Icons.shopping_bag_outlined,
                         color: colorScheme.primary,
                       ),
@@ -386,34 +358,6 @@ class _ProfileBody extends StatelessWidget {
                       subtitle: Text(l10n.helpProfileSubtitle),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => context.pushNamed(RouteNames.help),
-                    ),
-                    ListTile(
-                      contentPadding:
-                          const EdgeInsets.symmetric(horizontal: 8),
-                      leading: Icon(
-                        Icons.receipt_long_outlined,
-                        color: colorScheme.primary,
-                      ),
-                      title: Text(l10n.demoOrdersTitle),
-                      subtitle: Text(
-                        l10n.profileDemoOrdersSavedCount(demoOrderCount),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => context.pushNamed(RouteNames.demoOrders),
-                    ),
-                    ListTile(
-                      contentPadding:
-                          const EdgeInsets.symmetric(horizontal: 8),
-                      leading: Icon(
-                        Icons.admin_panel_settings_outlined,
-                        color: colorScheme.primary,
-                      ),
-                      title: Text(l10n.profilePlatformAdminGovernanceTitle),
-                      subtitle: Text(l10n.profilePlatformAdminGovernanceSubtitle),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => context.pushNamed(
-                        RouteNames.platformAdminGovernanceRoles,
-                      ),
                     ),
                     ListTile(
                       contentPadding:

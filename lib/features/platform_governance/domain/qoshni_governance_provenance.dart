@@ -1,0 +1,3 @@
+enum QoshniGovernanceProvenance {
+  syntheticDemo,
+}

@@ -70,11 +70,10 @@ def _refused(response) -> str:
     return response.json()["code"]
 
 
-def test_branch_list_needs_sign_in_and_a_known_business(client: TestClient) -> None:
-    assert client.get(_BRANCHES_URL).status_code == 401
-    buyer = _sign_in(client, _BUYER)
+def test_branch_list_is_open_and_needs_a_known_business(client: TestClient) -> None:
+    assert client.get(_BRANCHES_URL).status_code == 200
     unknown = f"/api/v1/catalog/businesses/business:onboarding:{uuid.uuid4()}/branches"
-    assert client.get(unknown, headers=buyer).status_code == 404
+    assert client.get(unknown).status_code == 404
 
 
 def test_business_without_branches_still_takes_orders(client: TestClient) -> None:

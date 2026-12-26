@@ -1,4 +1,4 @@
-import 'package:qoshni/features/notifications/domain/qoshni_notification_provenance.dart';
+import 'package:qoshni/features/platform_governance/domain/qoshni_governance_provenance.dart';
 import 'package:qoshni/features/platform_governance/domain/qoshni_platform_permission.dart';
 import 'package:qoshni/features/platform_governance/domain/qoshni_platform_permission_scope_requirement.dart';
 
@@ -15,8 +15,8 @@ class QoshniPlatformPermissionDefinition {
 
   String get permissionId => permission.permissionId;
 
-  QoshniNotificationProvenance get provenance =>
-      QoshniNotificationProvenance.syntheticDemo;
+  QoshniGovernanceProvenance get provenance =>
+      QoshniGovernanceProvenance.syntheticDemo;
 }
 
 List<QoshniPlatformPermissionDefinition> buildQoshniPlatformPermissionCatalog() {

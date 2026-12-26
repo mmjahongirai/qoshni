@@ -3,6 +3,7 @@ import 'package:qoshni/features/location/application/qoshni_location_service.dar
 import 'package:qoshni/features/location/domain/qoshni_current_location_snapshot.dart';
 import 'package:qoshni/features/location/domain/qoshni_location_failure.dart';
 import 'package:qoshni/features/location/domain/qoshni_location_permission_status.dart';
+import 'package:qoshni/features/search/domain/qoshni_search_location.dart';
 
 enum QoshniMapLocationUiPhase {
   idle,
@@ -26,6 +27,18 @@ class QoshniMapLocationController extends ChangeNotifier {
 
   bool get showDefaultMapViewLabel =>
       deviceSnapshot == null || !deviceSnapshot!.isDeviceDerived;
+
+  /// Where the device is, once the user has let the app ask.
+  QoshniSearchLocation? get devicePlace {
+    final snapshot = deviceSnapshot;
+    if (snapshot == null || !snapshot.isDeviceDerived) {
+      return null;
+    }
+    return QoshniSearchLocation(
+      latitude: snapshot.coordinates.latitude,
+      longitude: snapshot.coordinates.longitude,
+    );
+  }
 
   bool get isAcquiring => phase == QoshniMapLocationUiPhase.acquiring;
 

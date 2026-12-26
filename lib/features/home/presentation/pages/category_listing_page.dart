@@ -1,125 +1,76 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qoshni/core/localization/generated/app_localizations.dart';
-import 'package:qoshni/core/responsive/responsive_layout.dart';
-import 'package:qoshni/features/home/presentation/data/home_mock_data.dart';
-import 'package:qoshni/features/home/presentation/data/service_category_id.dart';
 import 'package:qoshni/core/widgets/app_empty_state.dart';
-import 'package:qoshni/features/home/presentation/widgets/search_result_tile.dart';
+import 'package:qoshni/di/injection.dart';
+import 'package:qoshni/features/home/presentation/data/service_category_id.dart';
+import 'package:qoshni/features/location/application/qoshni_map_location_controller.dart';
+import 'package:qoshni/features/shops/shop_api.dart';
+import 'package:qoshni/features/shops/shop_list_controller.dart';
+import 'package:qoshni/features/shops/shop_widgets.dart';
 
-class CategoryListingPage extends StatelessWidget {
+class CategoryListingPage extends StatefulWidget {
   const CategoryListingPage({
     required this.categoryId,
     super.key,
   });
 
+  /// Null for a link to a category that does not exist.
   final ServiceCategoryId? categoryId;
+
+  @override
+  State<CategoryListingPage> createState() => _CategoryListingPageState();
+}
+
+class _CategoryListingPageState extends State<CategoryListingPage> {
+  final _shops = ShopListController(getIt<ShopApi>().list);
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.categoryId case final category?) {
+      _shops.load(
+        ShopQuery(
+          category: category,
+          near: getIt<QoshniMapLocationController>().devicePlace,
+        ),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _shops.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
-    final id = categoryId;
-
-    final title = id == null
-        ? l10n.categoryListingUnknownTitle
-        : serviceCategoryLabel(id, l10n);
-    final listings = id == null
-        ? const <NearbyBusinessItem>[]
-        : filterMockBusinessesByCategory(
-            buildAllMockBusinesses(l10n, colorScheme),
-            id,
+    final category = widget.categoryId;
+    final body = category == null
+        ? Center(
+            child: AppEmptyState(
+              icon: Icons.storefront_outlined,
+              title: l10n.categoryListingUnknownTitle,
+              message: l10n.categoryListingUnknownBody,
+            ),
+          )
+        : ShopList(
+            controller: _shops,
+            emptyTitle: l10n.categoryListingEmptyTitle,
+            emptyBody: l10n.categoryListingEmptyBody,
           );
-
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(onPressed: () => context.pop()),
-        title: Text(title),
-      ),
-      body: SafeArea(
-        child: ResponsiveLayout(
-          phone: _CategoryListingBody(
-            maxWidth: 520,
-            l10n: l10n,
-            listings: listings,
-            showUnknownCategory: id == null,
-          ),
-          tablet: _CategoryListingBody(
-            maxWidth: 760,
-            l10n: l10n,
-            listings: listings,
-            showUnknownCategory: id == null,
-          ),
+        title: Text(
+          category == null
+              ? l10n.categoryListingUnknownTitle
+              : serviceCategoryLabel(category, l10n),
         ),
       ),
-    );
-  }
-}
-
-class _CategoryListingBody extends StatelessWidget {
-  const _CategoryListingBody({
-    required this.maxWidth,
-    required this.l10n,
-    required this.listings,
-    required this.showUnknownCategory,
-  });
-
-  final double maxWidth;
-  final AppLocalizations l10n;
-  final List<NearbyBusinessItem> listings;
-  final bool showUnknownCategory;
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.topCenter,
-      child: Padding(
-        padding: responsivePagePadding(context),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth),
-          child: listings.isEmpty
-              ? _CategoryListingEmptyState(
-                  title: showUnknownCategory
-                      ? l10n.categoryListingUnknownTitle
-                      : l10n.categoryListingEmptyTitle,
-                  body: showUnknownCategory
-                      ? l10n.categoryListingUnknownBody
-                      : l10n.categoryListingEmptyBody,
-                )
-              : ListView.separated(
-                  itemCount: listings.length,
-                  separatorBuilder: (context, index) => const SizedBox(height: 10),
-                  itemBuilder: (context, index) {
-                    final entry = searchCatalogEntryFromBusiness(
-                      listings[index],
-                      l10n,
-                    );
-                    return SearchResultTile(entry: entry);
-                  },
-                ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CategoryListingEmptyState extends StatelessWidget {
-  const _CategoryListingEmptyState({
-    required this.title,
-    required this.body,
-  });
-
-  final String title;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: AppEmptyState(
-        icon: Icons.storefront_outlined,
-        title: title,
-        message: body,
-      ),
+      body: SafeArea(child: ShopPageWidth(child: body)),
     );
   }
 }

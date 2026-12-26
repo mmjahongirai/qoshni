@@ -16,7 +16,6 @@ const _config = AppConfig(
   enableLogging: false,
   enableBusinessProfileSamples: false,
   enableBusinessOfferingSamples: false,
-  enableRemoteSearchDiscovery: false,
 );
 
 SessionTokensDto _tokens(String suffix) => SessionTokensDto(

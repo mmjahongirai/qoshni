@@ -224,7 +224,11 @@ class _OnboardingFormTabState extends State<OnboardingFormTab> {
                     labelText: l10n.onboardingFieldServiceCategory,
                   ),
                   items: [
-                    for (final cat in OnboardingServiceCategories.all)
+                    for (final cat in {
+                      ...OnboardingServiceCategories.all,
+                      // An earlier choice that is no longer offered.
+                      if (_serviceCategory case final current?) current,
+                    })
                       DropdownMenuItem(
                         value: cat,
                         child: Text(_categoryLabel(l10n, cat)),

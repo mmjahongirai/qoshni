@@ -1,371 +1,341 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qoshni/core/localization/generated/app_localizations.dart';
-import 'package:qoshni/core/responsive/responsive_layout.dart';
-import 'package:qoshni/features/home/presentation/data/home_mock_data.dart';
-import 'package:qoshni/features/home/presentation/data/mock_business_id.dart';
-import 'package:qoshni/di/injection.dart';
-import 'package:qoshni/features/home/presentation/data/service_category_id.dart';
-import 'package:qoshni/features/home/presentation/data/business_catalog_mock_data.dart';
-import 'package:qoshni/features/home/presentation/favorites/favorites_controller.dart';
+import 'package:qoshni/core/network/json_api.dart';
 import 'package:qoshni/core/theme/app_tokens.dart';
 import 'package:qoshni/core/widgets/app_empty_state.dart';
-import 'package:qoshni/core/widgets/app_image_placeholder.dart';
+import 'package:qoshni/core/widgets/app_price_text.dart';
 import 'package:qoshni/core/widgets/app_surface_card.dart';
-import 'package:qoshni/core/widgets/demo_content_badge.dart';
-import 'package:qoshni/features/checkout/data/demo_catalog_backend_ids.dart';
-import 'package:qoshni/features/home/presentation/widgets/catalog_offering_tile.dart';
+import 'package:qoshni/di/injection.dart';
+import 'package:qoshni/features/checkout/data/branch_availability_api.dart';
+import 'package:qoshni/features/checkout/domain/qoshni_branch_availability.dart';
+import 'package:qoshni/features/home/presentation/cart/cart_currency_format.dart';
+import 'package:qoshni/features/home/presentation/data/service_category_id.dart';
+import 'package:qoshni/features/home/presentation/widgets/checkout_branch_section.dart';
+import 'package:qoshni/features/home/presentation/widgets/home_cart_header_button.dart';
+import 'package:qoshni/features/location/application/qoshni_map_location_controller.dart';
 import 'package:qoshni/features/reviews/presentation/shop_reviews_section.dart';
+import 'package:qoshni/features/search/application/qoshni_search_map_focus_controller.dart';
+import 'package:qoshni/features/search/domain/qoshni_search_location.dart';
+import 'package:qoshni/features/shops/shop.dart';
+import 'package:qoshni/features/shops/shop_api.dart';
+import 'package:qoshni/features/shops/shop_widgets.dart';
+import 'package:qoshni/routing/route_paths.dart';
 
-class BusinessDetailPage extends StatelessWidget {
+/// One shop: where it is, when it is open, what it sells, what buyers say.
+class BusinessDetailPage extends StatefulWidget {
   const BusinessDetailPage({
     required this.businessId,
     super.key,
   });
 
-  final MockBusinessId? businessId;
+  final String businessId;
+
+  @override
+  State<BusinessDetailPage> createState() => _BusinessDetailPageState();
+}
+
+class _BusinessDetailPageState extends State<BusinessDetailPage> {
+  bool _loading = true;
+  bool _failed = false;
+
+  /// Null when the shop is not open to buyers.
+  ShopCatalog? _catalog;
+  Shop? _shop;
+  QoshniBranchAvailability? _branches;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final api = getIt<ShopApi>();
+    final id = widget.businessId;
+    final near = getIt<QoshniMapLocationController>().devicePlace;
+    try {
+      final results = await Future.wait<Object?>([
+        api.catalog(id),
+        api.list(ShopQuery(shopIds: [id], near: near)),
+        getIt<BranchAvailabilityApi>().fetch(id),
+      ]);
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _loading = false;
+        _catalog = results[0] as ShopCatalog?;
+        // Missing when the shop has nothing on sale.
+        _shop = (results[1]! as ShopPage).shops.firstOrNull;
+        _branches = results[2] as QoshniBranchAvailability?;
+      });
+    } on ApiFailure {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _failed = true;
+        });
+      }
+    }
+  }
+
+  void _retry() {
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+    _load();
+  }
+
+  void _showOnMap(Shop shop) {
+    getIt<QoshniSearchMapFocusController>().focusOn(
+      resultTitle: shop.title,
+      searchLocation: QoshniSearchLocation(
+        latitude: shop.latitude!,
+        longitude: shop.longitude!,
+      ),
+    );
+    context.push(RoutePaths.map);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
-    final business = businessId == null
-        ? null
-        : findMockBusinessById(l10n, colorScheme, businessId!);
-    final favoritesController = getIt<FavoritesController>();
-    final resolvedId = businessId;
-
+    final catalog = _catalog;
+    final Widget body;
+    if (_loading) {
+      body = const Center(child: CircularProgressIndicator());
+    } else if (_failed) {
+      body = Center(child: ShopLoadFailed(onRetry: _retry));
+    } else if (catalog == null) {
+      body = Center(
+        child: AppEmptyState(
+          icon: Icons.store_mall_directory_outlined,
+          title: l10n.businessDetailNotFoundTitle,
+          message: l10n.businessDetailNotFoundBody,
+        ),
+      );
+    } else {
+      body = _details(l10n, catalog);
+    }
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(onPressed: () => context.pop()),
         title: Text(
-          business?.name ?? l10n.businessDetailNotFoundTitle,
+          catalog?.title ??
+              (_loading || _failed ? '' : l10n.businessDetailNotFoundTitle),
         ),
         actions: [
-          if (business != null && resolvedId != null)
-            ListenableBuilder(
-              listenable: favoritesController,
-              builder: (context, _) {
-                final isFavorite = favoritesController.isFavorite(resolvedId);
-                return IconButton(
-                  tooltip: isFavorite
-                      ? l10n.favoritesRemoveTooltip
-                      : l10n.favoritesAddTooltip,
-                  onPressed: () =>
-                      favoritesController.toggleFavorite(resolvedId),
-                  icon: Icon(
-                    isFavorite ? Icons.favorite : Icons.favorite_border,
-                    color: isFavorite ? colorScheme.primary : null,
-                  ),
-                );
-              },
-            ),
+          if (catalog != null) ShopFavoriteButton(shopId: widget.businessId),
+          const HomeCartHeaderButton(),
         ],
       ),
-      body: SafeArea(
-        child: ResponsiveLayout(
-          phone: _BusinessDetailBody(
-            maxWidth: 520,
-            l10n: l10n,
-            business: business,
-          ),
-          tablet: _BusinessDetailBody(
-            maxWidth: 760,
-            l10n: l10n,
-            business: business,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BusinessDetailBody extends StatelessWidget {
-  const _BusinessDetailBody({
-    required this.maxWidth,
-    required this.l10n,
-    required this.business,
-  });
-
-  final double maxWidth;
-  final AppLocalizations l10n;
-  final NearbyBusinessItem? business;
-
-  @override
-  Widget build(BuildContext context) {
-    final item = business;
-    if (item == null) {
-      return _BusinessNotFoundState(l10n: l10n);
-    }
-
-    final textTheme = Theme.of(context).textTheme;
-    final categoryLabel = serviceCategoryLabel(item.categoryId, l10n);
-
-    return Align(
-      alignment: Alignment.topCenter,
-      child: SingleChildScrollView(
-        padding: responsivePagePadding(context),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AppSurfaceCard(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AppImagePlaceholder(
-                      icon: item.icon,
-                      accent: item.accent,
-                      height: 140,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    const DemoContentBadge(),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      item.name,
-                      style: textTheme.headlineSmall,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Wrap(
-                      spacing: AppSpacing.xs,
-                      runSpacing: AppSpacing.xs,
-                      children: [
-                        _InfoChip(
-                          icon: Icons.category_outlined,
-                          label: categoryLabel,
-                        ),
-                        _InfoChip(
-                          icon: Icons.near_me_outlined,
-                          label: item.distanceLabel,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              _DetailSection(
-                title: l10n.businessDetailSectionAbout,
-                icon: Icons.info_outline_rounded,
-                body: _sectionBody(context, item.description),
-              ),
-              const SizedBox(height: 12),
-              _DetailSection(
-                title: l10n.businessDetailSectionLocation,
-                icon: Icons.place_outlined,
-                body: _sectionBody(context, item.address),
-              ),
-              const SizedBox(height: 12),
-              _DetailSection(
-                title: l10n.businessDetailSectionHours,
-                icon: Icons.schedule_outlined,
-                body: _sectionBody(context, item.hours),
-              ),
-              const SizedBox(height: 12),
-              _BusinessCatalogSection(
-                l10n: l10n,
-                businessId: item.id,
-              ),
-              const SizedBox(height: 12),
-              if (kDemoBusinessBackendStableIds[item.id] case final stableId?)
-                ShopReviewsSection(
-                  key: ValueKey(stableId),
-                  businessStableId: stableId,
-                ),
-              const SizedBox(height: 12),
-            ],
-          ),
-        ),
-      ),
+      body: SafeArea(child: body),
     );
   }
 
-  String _sectionBody(BuildContext context, String? value) {
-    final trimmed = value?.trim();
-    if (trimmed == null || trimmed.isEmpty) {
-      return l10n.businessDetailInfoNotAvailable;
-    }
-    return trimmed;
-  }
-}
-
-class _InfoChip extends StatelessWidget {
-  const _InfoChip({
-    required this.icon,
-    required this.label,
-  });
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+  Widget _details(AppLocalizations l10n, ShopCatalog catalog) {
+    final shop = _shop;
     final textTheme = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final closed = shop == null ? null : shopClosedLabel(l10n, shop);
+    final branches = _branches?.branches ?? const <QoshniBranchOption>[];
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+    return ShopPageWidth(
+      child: ListView(
         children: [
-          Icon(icon, size: 16, color: colorScheme.onSurfaceVariant),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              label,
-              style: textTheme.labelLarge?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w500,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DetailSection extends StatelessWidget {
-  const _DetailSection({
-    required this.title,
-    required this.icon,
-    required this.body,
-  });
-
-  final String title;
-  final IconData icon;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return AppSurfaceCard(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, size: 20, color: colorScheme.primary),
-              const SizedBox(width: AppSpacing.xs),
-              Text(
-                title,
-                style: textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            body,
-            style: textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-              height: 1.4,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BusinessCatalogSection extends StatelessWidget {
-  const _BusinessCatalogSection({
-    required this.l10n,
-    required this.businessId,
-  });
-
-  final AppLocalizations l10n;
-  final MockBusinessId businessId;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-    final offerings = catalogItemsForBusiness(l10n, businessId);
-
-    return AppSurfaceCard(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.inventory_2_outlined,
-                  size: 20, color: colorScheme.primary),
-              const SizedBox(width: AppSpacing.xs),
-              Text(
-                l10n.businessDetailSectionCatalog,
-                style: textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          if (offerings.isEmpty)
-            Column(
+          AppSurfaceCard(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  l10n.businessDetailCatalogEmptyTitle,
-                  style: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                ShopPhotoView(
+                  url: shop?.cover?.mediumUrl,
+                  icon: serviceCategoryIcon(shop?.category),
+                  height: 160,
                 ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  l10n.businessDetailCatalogEmptyBody,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    height: 1.35,
-                  ),
-                ),
-              ],
-            )
-          else
-            Column(
-              children: [
-                for (var i = 0; i < offerings.length; i++) ...[
-                  if (i > 0) const SizedBox(height: AppSpacing.sm),
-                  CatalogOfferingTile(
-                    item: offerings[i],
-                    businessId: businessId,
-                    l10n: l10n,
+                const SizedBox(height: AppSpacing.md),
+                Text(catalog.title, style: textTheme.headlineSmall),
+                if (shop != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  ShopFacts(shop: shop),
+                ],
+                if (closed != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    closed,
+                    key: const ValueKey('shop-closed'),
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: scheme.error,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ],
             ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _Section(
+            title: l10n.businessDetailSectionCatalog,
+            icon: Icons.inventory_2_outlined,
+            children: [
+              if (catalog.items.isEmpty)
+                Text(
+                  l10n.businessDetailCatalogEmptyTitle,
+                  style: textTheme.bodyMedium,
+                ),
+                for (final item in catalog.items)
+                  _ItemTile(shopId: widget.businessId, item: item),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _Section(
+            title: l10n.businessDetailSectionLocation,
+            icon: Icons.place_outlined,
+            children: [
+              if (branches.isEmpty)
+                Text(
+                  shop?.address ?? l10n.shopNoAddress,
+                  style: textTheme.bodyMedium,
+                ),
+              for (final branch in branches) _BranchTile(branch: branch),
+              if (shop?.latitude != null && shop?.longitude != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () => _showOnMap(shop!),
+                    icon: const Icon(Icons.map_outlined),
+                    label: Text(l10n.searchShowOnMapAction),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          ShopReviewsSection(businessStableId: widget.businessId),
+          const SizedBox(height: AppSpacing.sm),
         ],
       ),
     );
   }
 }
 
-class _BusinessNotFoundState extends StatelessWidget {
-  const _BusinessNotFoundState({required this.l10n});
+class _Section extends StatelessWidget {
+  const _Section({
+    required this.title,
+    required this.icon,
+    required this.children,
+  });
 
-  final AppLocalizations l10n;
+  final String title;
+  final IconData icon;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: AppEmptyState(
-        icon: Icons.store_mall_directory_outlined,
-        title: l10n.businessDetailNotFoundTitle,
-        message: l10n.businessDetailNotFoundBody,
+    return AppSurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                title,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleSmall
+                    ?.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          ...children,
+        ],
+      ),
+    );
+  }
+}
+
+class _BranchTile extends StatelessWidget {
+  const _BranchTile({required this.branch});
+
+  final QoshniBranchOption branch;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final status = checkoutBranchStatusLabel(l10n, branch);
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(branch.name, style: textTheme.titleSmall),
+          Text(
+            [branch.address, branch.landmark]
+                .whereType<String>()
+                .where((part) => part.isNotEmpty)
+                .join(' · '),
+            style: textTheme.bodyMedium,
+          ),
+          if (status != null)
+            Text(
+              status,
+              style: textTheme.bodySmall?.copyWith(
+                color: branch.acceptsOrders ? scheme.primary : scheme.error,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ItemTile extends StatelessWidget {
+  const _ItemTile({required this.shopId, required this.item});
+
+  final String shopId;
+  final ShopItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    return ListTile(
+      key: ValueKey('shop-item-${item.stableId}'),
+      contentPadding: EdgeInsets.zero,
+      leading: ShopPhotoView(
+        url: item.photos.firstOrNull?.thumbnailUrl,
+        icon: shopItemIcon(item.kind),
+        width: 56,
+        height: 56,
+      ),
+      title: Text(item.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppPriceText(
+            label: formatSom(l10n, item.priceSom),
+            emphasis: PriceEmphasis.primary,
+          ),
+          if (!item.inStock)
+            Text(
+              shopItemUnavailableLabel(l10n, item),
+              style: textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
+            ),
+        ],
+      ),
+      trailing: const Icon(Icons.chevron_right_rounded),
+      onTap: () => context.pushNamed(
+        RouteNames.catalogItemDetail,
+        pathParameters: {'businessId': shopId, 'catalogItemId': item.stableId},
       ),
     );
   }

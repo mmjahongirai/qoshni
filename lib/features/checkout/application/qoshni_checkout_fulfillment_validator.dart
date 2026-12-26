@@ -1,5 +1,5 @@
+import 'package:qoshni/features/checkout/domain/qoshni_cart_item.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_fulfillment_type.dart';
-import 'package:qoshni/features/home/presentation/data/business_catalog_mock_data.dart';
 
 enum QoshniCheckoutFulfillmentValidation {
   supported,
@@ -10,14 +10,14 @@ enum QoshniCheckoutFulfillmentValidation {
 
 QoshniCheckoutFulfillmentValidation validateCheckoutFulfillment({
   required QoshniCheckoutFulfillmentType fulfillment,
-  required List<CatalogItemKind> catalogItemKinds,
+  required List<QoshniCartItem> items,
 }) {
-  if (catalogItemKinds.isEmpty) {
+  if (items.isEmpty) {
     return QoshniCheckoutFulfillmentValidation.emptyCart;
   }
 
-  final hasService = catalogItemKinds.any((k) => k == CatalogItemKind.service);
-  final hasProduct = catalogItemKinds.any((k) => k == CatalogItemKind.product);
+  final hasService = items.any((item) => item.product.isService);
+  final hasProduct = items.any((item) => !item.product.isService);
 
   switch (fulfillment) {
     case QoshniCheckoutFulfillmentType.delivery:

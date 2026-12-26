@@ -16,7 +16,6 @@ AppConfig _config({String apiBaseUrl = 'https://api.example.test'}) => AppConfig
       enableLogging: false,
       enableBusinessProfileSamples: false,
       enableBusinessOfferingSamples: false,
-      enableRemoteSearchDiscovery: false,
     );
 
 void main() {

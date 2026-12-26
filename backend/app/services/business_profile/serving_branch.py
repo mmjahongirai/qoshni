@@ -72,13 +72,21 @@ def _day_hours(row: BranchOpeningHours | BranchHourException) -> DayHours:
 
 
 def buyer_branches(session: Session, *, application_id: uuid.UUID, now: datetime) -> BuyerBranches:
-    rows: Sequence[BusinessBranch] = session.scalars(
-        select(BusinessBranch)
+    return buyer_branches_of(session, application_ids=[application_id], now=now)[application_id]
+
+
+def buyer_branches_of(
+    session: Session, *, application_ids: Sequence[uuid.UUID], now: datetime
+) -> dict[uuid.UUID, BuyerBranches]:
+    """The same for several businesses at once, one entry for each."""
+    rows = session.execute(
+        select(BusinessBranch, Business.application_id)
         .join(Business, Business.id == BusinessBranch.business_id)
-        .where(Business.application_id == application_id)
+        .where(Business.application_id.in_(application_ids))
         .order_by(BusinessBranch.created_at, BusinessBranch.id)
     ).all()
-    shown = [row for row in rows if row.status != BranchStatus.INACTIVE.value]
+    owners = {branch.id: application_id for branch, application_id in rows}
+    shown = [branch for branch, _ in rows if branch.status != BranchStatus.INACTIVE.value]
     ids = [row.id for row in shown]
 
     weekly: dict[uuid.UUID, dict[int, DayHours]] = defaultdict(dict)
@@ -97,7 +105,7 @@ def buyer_branches(session: Session, *, application_id: uuid.UUID, now: datetime
         ):
             exceptions[day.branch_id][day.day] = _day_hours(day)
 
-    options: list[OrderableBranch] = []
+    options: dict[uuid.UUID, list[OrderableBranch]] = defaultdict(list)
     for branch in shown:
         schedule = {
             "status": branch.status,
@@ -109,7 +117,7 @@ def buyer_branches(session: Session, *, application_id: uuid.UUID, now: datetime
         open_now = is_open_at(**schedule)
         opening = next_opening(**schedule) if open_now is False else None
         today = now.astimezone(branch_zone(branch.timezone)).date()
-        options.append(
+        options[owners[branch.id]].append(
             OrderableBranch(
                 branch=branch,
                 is_open_now=open_now,
@@ -117,7 +125,14 @@ def buyer_branches(session: Session, *, application_id: uuid.UUID, now: datetime
                 next_opening_in_days=None if opening is None else (opening.date() - today).days,
             )
         )
-    return BuyerBranches(branches=options, has_any_branch=bool(rows))
+    with_branches = set(owners.values())
+    return {
+        application_id: BuyerBranches(
+            branches=options.get(application_id, []),
+            has_any_branch=application_id in with_branches,
+        )
+        for application_id in application_ids
+    }
 
 
 def serving_branch(

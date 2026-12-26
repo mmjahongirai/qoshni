@@ -1,4 +1,4 @@
-import 'package:qoshni/features/notifications/domain/qoshni_notification_provenance.dart';
+import 'package:qoshni/features/platform_governance/domain/qoshni_governance_provenance.dart';
 import 'package:qoshni/features/platform_governance/domain/qoshni_platform_governance_history_entry.dart';
 import 'package:qoshni/features/platform_governance/domain/qoshni_platform_support_case_status.dart';
 
@@ -56,8 +56,8 @@ class QoshniPlatformSupportCase {
   final List<QoshniPlatformGovernanceHistoryEntry> history;
   final List<QoshniPlatformSupportInternalNote> internalNotes;
 
-  QoshniNotificationProvenance get provenance =>
-      QoshniNotificationProvenance.syntheticDemo;
+  QoshniGovernanceProvenance get provenance =>
+      QoshniGovernanceProvenance.syntheticDemo;
 
   QoshniPlatformSupportCase copyWith({
     QoshniPlatformSupportCaseStatus? status,

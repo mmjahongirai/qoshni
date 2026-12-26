@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:qoshni/core/config/app_config.dart';
 import 'package:qoshni/core/network/api_client.dart';
 import 'package:qoshni/features/checkout/data/checkout_quote_dtos.dart';
-import 'package:qoshni/features/checkout/data/demo_catalog_backend_ids.dart';
 import 'package:qoshni/features/checkout/data/order_placement_dtos.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_checkout_fulfillment_type.dart';
 import 'package:qoshni/features/checkout/domain/qoshni_delivery_target.dart';
@@ -44,7 +43,7 @@ class CheckoutPriceApi {
           lines: [
             for (final line in lines)
               PlaceOrderLineRequestDto(
-                businessStableId: backendBusinessStableId(line.businessStableId),
+                businessStableId: line.businessStableId,
                 catalogItemStableId: line.catalogItemStableId,
                 quantity: line.quantity,
               ),

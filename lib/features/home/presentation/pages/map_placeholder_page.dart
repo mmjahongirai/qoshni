@@ -3,24 +3,21 @@ import 'package:go_router/go_router.dart';
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
 import 'package:qoshni/core/localization/generated/app_localizations.dart';
 import 'package:qoshni/core/theme/app_tokens.dart';
+import 'package:qoshni/core/network/json_api.dart';
 import 'package:qoshni/di/injection.dart';
-import 'package:qoshni/features/home/presentation/data/home_mock_data.dart';
 import 'package:qoshni/features/home/presentation/map/qoshni_map_branch_marker.dart';
 import 'package:qoshni/features/home/presentation/map/qoshni_map_location_messages.dart';
-import 'package:qoshni/features/home/presentation/map/qoshni_map_nearby_loader.dart';
 import 'package:qoshni/features/home/presentation/map/qoshni_map_route_intent.dart';
 import 'package:qoshni/features/home/presentation/map/qoshni_map_viewport_actions.dart';
 import 'package:qoshni/features/home/presentation/widgets/qoshni_mapbox_view.dart';
 import 'package:qoshni/features/location/application/qoshni_geocoding_service.dart';
 import 'package:qoshni/features/location/application/qoshni_map_location_controller.dart';
 import 'package:qoshni/features/location/application/qoshni_saved_places_controller.dart';
-import 'package:qoshni/features/location/domain/qoshni_current_location_snapshot.dart';
 import 'package:qoshni/features/location/domain/qoshni_location_failure.dart';
 import 'package:qoshni/features/location/presentation/qoshni_geocode_save_sheet.dart';
-import 'package:qoshni/features/search/application/qoshni_search_execution_coordinator.dart';
 import 'package:qoshni/features/search/application/qoshni_search_map_focus_controller.dart';
-import 'package:qoshni/features/search/application/qoshni_search_query_processor.dart';
 import 'package:qoshni/features/search/domain/qoshni_search_location.dart';
+import 'package:qoshni/features/shops/shop_api.dart';
 
 /// Full-screen map route — Mapbox when configured, otherwise setup placeholder.
 class MapPlaceholderPage extends StatefulWidget {
@@ -42,6 +39,8 @@ class _MapPlaceholderPageState extends State<MapPlaceholderPage> {
 
   List<QoshniMapBranchMarker> _verifiedBranchMarkers = const [];
   bool _loadingNearby = false;
+  bool _shopsFailed = false;
+  QoshniSearchLocation? _loadedNear;
   int _nearbyLoadGeneration = 0;
 
   @override
@@ -54,10 +53,9 @@ class _MapPlaceholderPageState extends State<MapPlaceholderPage> {
     getIt<QoshniSavedPlacesController>().refresh();
     _applySearchMapFocusIfNeeded();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final snapshot = _locationController.deviceSnapshot;
-      if (snapshot != null && snapshot.isDeviceDerived) {
-        _refreshVerifiedNearbyMarkers(snapshot);
-      } else if (widget.intent.requestDeviceLocationOnOpen &&
+      _loadShops();
+      if (_locationController.devicePlace == null &&
+          widget.intent.requestDeviceLocationOnOpen &&
           _locationController.phase != QoshniMapLocationUiPhase.deviceFixReady) {
         _locationController.requestDeviceLocation();
       }
@@ -91,44 +89,51 @@ class _MapPlaceholderPageState extends State<MapPlaceholderPage> {
     final snapshot = _locationController.deviceSnapshot;
     if (snapshot != null && snapshot.isDeviceDerived) {
       qoshniMapViewportFlyToDeviceSnapshot(_viewportController, snapshot);
-      _refreshVerifiedNearbyMarkers(snapshot);
+      if (_locationController.devicePlace != _loadedNear) {
+        _loadShops();
+      }
     }
     if (mounted) {
       setState(() {});
     }
   }
 
-  Future<void> _refreshVerifiedNearbyMarkers(
-    QoshniCurrentLocationSnapshot snapshot,
-  ) async {
+  /// Shops with a place on the map; the nearest ones when the place is known.
+  Future<void> _loadShops() async {
     final generation = ++_nearbyLoadGeneration;
+    _loadedNear = _locationController.devicePlace;
     setState(() => _loadingNearby = true);
-    final l10n = AppLocalizations.of(context);
-    final catalog = buildSearchCatalog(l10n, Theme.of(context).colorScheme);
-    final markers = await qoshniLoadVerifiedMapBranchMarkers(
-      execution: getIt<QoshniSearchExecutionCoordinator>(),
-      queryProcessor: getIt<QoshniSearchQueryProcessor>(),
-      catalog: catalog,
-      deviceSnapshot: snapshot,
-    );
+    var markers = const <QoshniMapBranchMarker>[];
+    var failed = false;
+    try {
+      final page = await getIt<ShopApi>().list(
+        ShopQuery(near: _locationController.devicePlace),
+        limit: ShopApi.maxPageSize,
+      );
+      markers = [
+        for (final shop in page.shops)
+          if ((shop.latitude, shop.longitude)
+              case (final latitude?, final longitude?))
+            QoshniMapBranchMarker(
+              stableId: shop.stableId,
+              title: shop.title,
+              location: QoshniSearchLocation(
+                latitude: latitude,
+                longitude: longitude,
+              ),
+            ),
+      ];
+    } on ApiFailure {
+      failed = true;
+    }
     if (!mounted || generation != _nearbyLoadGeneration) {
       return;
     }
     setState(() {
       _loadingNearby = false;
+      _shopsFailed = failed;
       _verifiedBranchMarkers = markers;
     });
-  }
-
-  QoshniSearchLocation? _userMapLocation() {
-    final snapshot = _locationController.deviceSnapshot;
-    if (snapshot == null || !snapshot.isDeviceDerived) {
-      return null;
-    }
-    return QoshniSearchLocation(
-      latitude: snapshot.coordinates.latitude,
-      longitude: snapshot.coordinates.longitude,
-    );
   }
 
   @override
@@ -174,7 +179,7 @@ class _MapPlaceholderPageState extends State<MapPlaceholderPage> {
                       )
                     : (showDeviceLabel ? l10n.mapLocationDeviceFixLabel : null),
                 viewportController: _viewportController,
-                userLocation: _userMapLocation(),
+                userLocation: _locationController.devicePlace,
                 branchMarkers: _verifiedBranchMarkers,
               ),
             ),
@@ -185,11 +190,11 @@ class _MapPlaceholderPageState extends State<MapPlaceholderPage> {
                 message: l10n.mapNearbyLoadingVerified,
                 showProgress: true,
               ),
-            if (showDeviceLabel &&
-                !_loadingNearby &&
-                _verifiedBranchMarkers.isEmpty)
+            if (!_loadingNearby && _verifiedBranchMarkers.isEmpty)
               _MapLocationStatusBar(
-                message: l10n.mapNearbyNoVerifiedBranches,
+                message: _shopsFailed
+                    ? l10n.shopsLoadFailedBody
+                    : l10n.mapNearbyNoVerifiedBranches,
                 showProgress: false,
               ),
             _MapSavedPlacesToolbar(

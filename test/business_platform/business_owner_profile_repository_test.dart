@@ -25,7 +25,7 @@ void main() {
       legalBusinessName: 'New Legal',
       displayName: 'New Display',
       description: 'Updated description',
-      categoryId: ServiceCategoryId.pharmacy,
+      categoryId: ServiceCategoryId.shops,
       contactPhone: '+998901234567',
     );
 

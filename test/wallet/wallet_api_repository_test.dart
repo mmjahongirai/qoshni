@@ -17,7 +17,6 @@ const _configured = AppConfig(
   enableLogging: false,
   enableBusinessProfileSamples: false,
   enableBusinessOfferingSamples: false,
-  enableRemoteSearchDiscovery: false,
 );
 
 Map<String, dynamic> walletJson({

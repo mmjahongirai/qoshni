@@ -22,7 +22,6 @@ const _line = QoshniPriceLineSnapshot(
   unitPriceSom: 8000,
   lineSubtotalSom: 8000,
   currencyCode: 'UZS',
-  isDemoPricing: true,
 );
 
 QoshniServerPrice _price(int total, {int discount = 0, int? minimum, bool meets = true}) =>
