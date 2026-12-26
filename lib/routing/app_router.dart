@@ -14,6 +14,7 @@ import 'package:qoshni/features/home/presentation/pages/checkout_page.dart';
 import 'package:qoshni/features/home/presentation/pages/demo_order_confirmation_page.dart';
 import 'package:qoshni/features/home/presentation/pages/demo_order_detail_page.dart';
 import 'package:qoshni/features/home/presentation/pages/demo_orders_page.dart';
+import 'package:qoshni/features/legal/legal_page.dart';
 import 'package:qoshni/features/notifications/presentation/pages/notification_inbox_page.dart';
 import 'package:qoshni/features/notifications/presentation/pages/notification_dispatch_diagnostics_page.dart';
 import 'package:qoshni/features/notifications/presentation/pages/notification_preferences_page.dart';
@@ -293,6 +294,15 @@ class AppRouter {
         path: RoutePaths.help,
         name: RouteNames.help,
         builder: (context, state) => const HelpPage(),
+      ),
+      GoRoute(
+        path: RoutePaths.legal,
+        name: RouteNames.legal,
+        builder: (context, state) => LegalPage(
+          document: LegalDocument.values
+                  .asNameMap()[state.pathParameters['document']] ??
+              LegalDocument.terms,
+        ),
       ),
       GoRoute(
         path: RoutePaths.staff,

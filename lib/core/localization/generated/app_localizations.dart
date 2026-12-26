@@ -115,7 +115,7 @@ abstract class AppLocalizations {
   /// Temporary home subtitle
   ///
   /// In en, this message translates to:
-  /// **'Scalable architecture for local services and marketplace.'**
+  /// **'Shops and services near you.'**
   String get homeSubtitle;
 
   /// Shows the active build environment
@@ -14102,6 +14102,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Write the whole phone number, starting with +998. Each phone search is recorded.'**
   String get staffSearchHint;
+
+  /// No description provided for @legalTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get legalTerms;
+
+  /// No description provided for @legalPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get legalPrivacy;
 }
 
 class _AppLocalizationsDelegate

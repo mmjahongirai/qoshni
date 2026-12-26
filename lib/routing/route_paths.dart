@@ -18,6 +18,7 @@ abstract final class RoutePaths {
   static const String demoOrders = '/orders';
   static const String myOrders = '/my-orders';
   static const String help = '/help';
+  static const String legal = '/legal/:document';
   static const String staff = '/admin';
   static const String demoOrderDetail = '/orders/:referenceId';
   static const String notificationsInbox = '/notifications';
@@ -194,6 +195,7 @@ abstract final class RouteNames {
   static const String demoOrders = 'demoOrders';
   static const String myOrders = 'myOrders';
   static const String help = 'help';
+  static const String legal = 'legal';
   static const String staff = 'staff';
   static const String demoOrderDetail = 'demoOrderDetail';
   static const String notificationsInbox = 'notificationsInbox';
