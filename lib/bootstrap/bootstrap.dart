@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/widgets.dart';
 import 'package:qoshni/app/app.dart';
@@ -12,8 +13,32 @@ import 'package:qoshni/core/network/backend_warmup.dart';
 import 'package:qoshni/di/injection.dart';
 import 'package:qoshni/features/auth/presentation/auth_controller.dart';
 
-Future<void> bootstrap(AppEnvironment environment) async {
+/// Everything runs in one guarded zone. The binding must start inside it: taps and
+/// timers run in the zone the binding was created in, and their errors go there too.
+void bootstrap(AppEnvironment environment) {
+  final reporter = ErrorReporter(environment: environment.name);
+
+  void onUncaught(Object error, StackTrace? stackTrace) {
+    if (getIt.isRegistered<AppLogger>()) {
+      getIt<AppLogger>().error('Uncaught error', error: error, stackTrace: stackTrace);
+    }
+    unawaited(reporter.report(error, stackTrace));
+  }
+
+  runZonedGuarded(() => _start(environment, reporter, onUncaught), onUncaught);
+}
+
+Future<void> _start(
+  AppEnvironment environment,
+  ErrorReporter reporter,
+  void Function(Object error, StackTrace? stackTrace) onUncaught,
+) async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Errors the engine finds outside the zone, such as in plugin callbacks.
+  PlatformDispatcher.instance.onError = (error, stackTrace) {
+    onUncaught(error, stackTrace);
+    return true;
+  };
   initializeMapboxIfConfigured();
 
   final config = AppConfig.forEnvironment(environment);
@@ -34,8 +59,6 @@ Future<void> bootstrap(AppEnvironment environment) async {
   // Sign back in with a session saved by an earlier run; never blocks startup.
   unawaited(getIt<AuthController>().restoreSession());
 
-  final reporter = ErrorReporter(environment: config.environment.name);
-
   FlutterError.onError = (details) {
     logger.error(
       'Flutter framework error',
@@ -48,11 +71,5 @@ Future<void> bootstrap(AppEnvironment environment) async {
     }
   };
 
-  runZonedGuarded(
-    () => runApp(const QoshniApp()),
-    (error, stackTrace) {
-      logger.error('Uncaught zone error', error: error, stackTrace: stackTrace);
-      unawaited(reporter.report(error, stackTrace));
-    },
-  );
+  runApp(const QoshniApp());
 }

@@ -77,6 +77,9 @@ class _QoshniMapboxViewState extends State<QoshniMapboxView> {
   }
 
   Future<void> _syncPointAnnotations(MapboxMap map) async {
+    // The map package throws UnimplementedError for every annotation call on the web,
+    // so the site's map has no markers.
+    if (kIsWeb) return;
     _pointManager ??= await map.annotations.createPointAnnotationManager();
     await _pointManager!.deleteAll();
 
