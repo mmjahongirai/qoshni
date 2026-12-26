@@ -44,8 +44,16 @@ if [ -n "${MAPBOX_ACCESS_TOKEN:-}" ]; then
   )
 fi
 
+if [ -n "${QOSHNI_SENTRY_DSN:-}" ]; then
+  DART_DEFINES+=(
+    "--dart-define=QOSHNI_SENTRY_DSN=${QOSHNI_SENTRY_DSN}"
+    "--dart-define=QOSHNI_RELEASE=${VERCEL_GIT_COMMIT_SHA:0:12}"
+  )
+fi
+
 flutter pub get
-flutter build web --release -t "$ENTRY_TARGET" "${DART_DEFINES[@]}"
+# Source maps let Sentry show Dart file names; browsers fetch them only for developer tools.
+flutter build web --release --source-maps -t "$ENTRY_TARGET" "${DART_DEFINES[@]}"
 
 if [ ! -f "$ROOT_DIR/build/web/index.html" ]; then
   echo "Expected build output at build/web/index.html was not found." >&2

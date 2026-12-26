@@ -14,6 +14,8 @@ from starlette.datastructures import MutableHeaders
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app.core.error_reports import report_crash
+
 logger = logging.getLogger(__name__)
 
 
@@ -39,8 +41,9 @@ class RequestLogMiddleware:
 
         try:
             await self._app(scope, receive, send_with_id)
-        except Exception:
+        except Exception as error:
             logger.exception("request %s crashed: %s %s", request_id, *_route(scope))
+            report_crash(error, request_id=request_id, route=" ".join(_route(scope)))
             if status is not None:
                 raise
             response = JSONResponse(

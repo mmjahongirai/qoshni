@@ -13,6 +13,7 @@ from app.api.router import api_router
 from app.api.routes.health import router as health_router
 from app.core.config import get_settings
 from app.core.database import dispose_engine
+from app.core.error_reports import finish_error_reports, start_error_reports
 from app.core.rate_limit import RateLimitMiddleware
 from app.core.request_log import RequestLogMiddleware
 
@@ -23,12 +24,14 @@ async def lifespan(_: FastAPI):
 
     yield
     dispose_engine()
+    finish_error_reports()
 
 
 def create_app() -> FastAPI:
     """Create and configure the QO'SHNI backend application."""
 
     settings = get_settings()
+    start_error_reports(settings)
     # Interactive API docs and the OpenAPI schema are not served in production.
     expose_docs = settings.environment != "production"
     application = FastAPI(

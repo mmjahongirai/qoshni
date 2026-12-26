@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:qoshni/app/app.dart';
 import 'package:qoshni/core/config/app_config.dart';
 import 'package:qoshni/core/config/app_environment.dart';
+import 'package:qoshni/core/error/error_reporter.dart';
 import 'package:qoshni/core/logging/app_logger.dart';
 import 'package:qoshni/core/mapbox/mapbox_initializer.dart';
 import 'package:qoshni/core/network/api_client.dart';
@@ -33,18 +34,25 @@ Future<void> bootstrap(AppEnvironment environment) async {
   // Sign back in with a session saved by an earlier run; never blocks startup.
   unawaited(getIt<AuthController>().restoreSession());
 
+  final reporter = ErrorReporter(environment: config.environment.name);
+
   FlutterError.onError = (details) {
     logger.error(
       'Flutter framework error',
       error: details.exception,
       stackTrace: details.stack,
     );
+    // A picture that does not load is a connection problem, not a crash.
+    if (!details.silent && details.library != 'image resource service') {
+      unawaited(reporter.report(details.exception, details.stack));
+    }
   };
 
   runZonedGuarded(
     () => runApp(const QoshniApp()),
     (error, stackTrace) {
       logger.error('Uncaught zone error', error: error, stackTrace: stackTrace);
+      unawaited(reporter.report(error, stackTrace));
     },
   );
 }
