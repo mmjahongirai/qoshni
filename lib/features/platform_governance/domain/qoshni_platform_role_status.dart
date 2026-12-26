@@ -1,4 +1,0 @@
-enum QoshniPlatformRoleStatus {
-  enabled,
-  disabled,
-}

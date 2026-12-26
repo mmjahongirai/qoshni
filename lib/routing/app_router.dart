@@ -10,14 +10,6 @@ import 'package:qoshni/features/home/presentation/pages/cart_page.dart';
 import 'package:qoshni/features/home/presentation/pages/checkout_page.dart';
 import 'package:qoshni/features/legal/legal_page.dart';
 import 'package:qoshni/features/notifications/account/notification_inbox_page.dart';
-import 'package:qoshni/features/platform_governance/presentation/pages/platform_admin_roles_page.dart';
-import 'package:qoshni/features/platform_governance/presentation/pages/platform_business_verification_queue_page.dart';
-import 'package:qoshni/features/platform_governance/presentation/pages/platform_moderation_queue_page.dart';
-import 'package:qoshni/features/platform_governance/presentation/pages/platform_support_cases_page.dart';
-import 'package:qoshni/features/platform_governance/presentation/pages/platform_governance_audit_trail_page.dart';
-import 'package:qoshni/features/platform_governance/presentation/pages/platform_governance_configuration_page.dart';
-import 'package:qoshni/features/platform_governance/presentation/pages/platform_governance_approvals_page.dart';
-import 'package:qoshni/features/platform_governance/presentation/pages/platform_governance_operations_page.dart';
 import 'package:qoshni/features/home/presentation/pages/catalog_item_detail_page.dart';
 import 'package:qoshni/features/home/presentation/pages/favorites_page.dart';
 import 'package:qoshni/features/home/presentation/pages/profile_page.dart';
@@ -139,48 +131,6 @@ class AppRouter {
         path: RoutePaths.checkout,
         name: RouteNames.checkout,
         builder: (context, state) => const CheckoutPage(),
-      ),
-      GoRoute(
-        path: RoutePaths.platformAdminGovernanceRoles,
-        name: RouteNames.platformAdminGovernanceRoles,
-        builder: (context, state) => const PlatformAdminRolesPage(),
-      ),
-      GoRoute(
-        path: RoutePaths.platformAdminBusinessVerification,
-        name: RouteNames.platformAdminBusinessVerification,
-        builder: (context, state) =>
-            const PlatformBusinessVerificationQueuePage(),
-      ),
-      GoRoute(
-        path: RoutePaths.platformAdminModeration,
-        name: RouteNames.platformAdminModeration,
-        builder: (context, state) => const PlatformModerationQueuePage(),
-      ),
-      GoRoute(
-        path: RoutePaths.platformAdminSupportCases,
-        name: RouteNames.platformAdminSupportCases,
-        builder: (context, state) => const PlatformSupportCasesPage(),
-      ),
-      GoRoute(
-        path: RoutePaths.platformAdminGovernanceAudit,
-        name: RouteNames.platformAdminGovernanceAudit,
-        builder: (context, state) => const PlatformGovernanceAuditTrailPage(),
-      ),
-      GoRoute(
-        path: RoutePaths.platformAdminGovernanceConfiguration,
-        name: RouteNames.platformAdminGovernanceConfiguration,
-        builder: (context, state) =>
-            const PlatformGovernanceConfigurationPage(),
-      ),
-      GoRoute(
-        path: RoutePaths.platformAdminGovernanceApprovals,
-        name: RouteNames.platformAdminGovernanceApprovals,
-        builder: (context, state) => const PlatformGovernanceApprovalsPage(),
-      ),
-      GoRoute(
-        path: RoutePaths.platformAdminGovernanceOperations,
-        name: RouteNames.platformAdminGovernanceOperations,
-        builder: (context, state) => const PlatformGovernanceOperationsPage(),
       ),
       GoRoute(
         path: RoutePaths.notificationsInbox,
