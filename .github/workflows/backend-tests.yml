@@ -80,3 +80,8 @@ jobs:
         env:
           QOSHNI_TEST_POSTGRES_URL: postgresql+psycopg://postgres@localhost:5432/qoshni_test
         run: python -m pytest -v tests/test_online_payments_postgres.py
+
+      - name: Check that a backup can be restored
+        env:
+          QOSHNI_TEST_POSTGRES_URL: postgresql+psycopg://postgres@localhost:5432/qoshni_test
+        run: python -m pytest -v tests/test_database_backup.py

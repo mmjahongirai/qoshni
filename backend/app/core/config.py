@@ -68,6 +68,29 @@ class Settings(BaseSettings):
     )
     auth_otp_request_max_per_window: int = Field(default=5, ge=1, le=20)
     auth_otp_request_window_seconds: int = Field(default=900, ge=60, le=86400)
+    auth_otp_sms_max_per_hour: int = Field(
+        default=300,
+        ge=1,
+        description="Sign-in SMS for all numbers together, so an attack cannot spend the balance.",
+    )
+    client_ip_header: str = Field(
+        default="",
+        pattern=r"^[A-Za-z0-9-]*$",
+        description=(
+            "Header the hosting edge sets to the caller's address, e.g. cf-connecting-ip. "
+            "Only name one the edge overwrites. Empty uses the connection's address."
+        ),
+    )
+    rate_limit_otp_requests_per_ip: int = Field(default=30, ge=1, description="Per 15 minutes.")
+    rate_limit_otp_verifies_per_ip: int = Field(default=100, ge=1, description="Per 15 minutes.")
+    rate_limit_writes_per_ip: int = Field(default=600, ge=1, description="Per minute.")
+    rate_limit_writes_per_token: int = Field(default=60, ge=1, description="Per minute.")
+    slow_request_ms: int = Field(default=1500, ge=1, description="Log requests at least this slow.")
+    release: str = Field(
+        default="",
+        validation_alias=AliasChoices("QOSHNI_RELEASE", "RENDER_GIT_COMMIT"),
+        description="Commit this process runs; Render sets it.",
+    )
     auth_secret_digest_key: SecretStr | None = Field(
         default=None,
         description=(

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -24,6 +25,8 @@ from app.services.auth.errors import AuthServiceError, AuthServiceErrorCode, Otp
 from app.services.auth.otp_provider import OtpDeliveryProvider, OtpDeliveryResult
 from app.services.profile.provisioning import ensure_user_profile_resources
 
+logger = logging.getLogger(__name__)
+
 _DIGEST_DOMAIN_OTP = "otp"
 _DIGEST_DOMAIN_ACCESS = "access_token"
 _DIGEST_DOMAIN_REFRESH = "refresh_token"
@@ -41,6 +44,18 @@ def _as_utc(value: datetime) -> datetime:
 
 def _window_start(now: datetime, window_seconds: int) -> datetime:
     return now - timedelta(seconds=window_seconds)
+
+
+def _sms_budget_spent(session: Session, settings: Settings, now: datetime) -> bool:
+    sent = session.scalar(
+        select(func.count())
+        .select_from(OtpChallenge)
+        .where(
+            OtpChallenge.created_at >= _as_utc(_window_start(now, 3600)),
+            OtpChallenge.phone_e164.not_in(settings.test_otp_phones),
+        )
+    )
+    return (sent or 0) >= settings.auth_otp_sms_max_per_hour
 
 
 async def request_otp_challenge(
@@ -89,6 +104,13 @@ async def request_otp_challenge(
     if is_test_phone:
         # Pre-launch test account: fixed code, no SMS. Rate limits and attempts still apply.
         code = settings.auth_test_otp_code.get_secret_value()
+    elif _sms_budget_spent(session, settings, now):
+        logger.error("Sign-in SMS stopped: the hourly total is used up.")
+        return AuthServiceError(
+            code=AuthServiceErrorCode.RATE_LIMITED,
+            message="Too many verification requests. Try again later.",
+            retry_after_seconds=900,
+        )
     else:
         code = generate_numeric_otp(settings.auth_otp_code_length)
     code_digest = compute_secret_digest(

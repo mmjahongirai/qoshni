@@ -13,6 +13,8 @@ from app.api.router import api_router
 from app.api.routes.health import router as health_router
 from app.core.config import get_settings
 from app.core.database import dispose_engine
+from app.core.rate_limit import RateLimitMiddleware
+from app.core.request_log import RequestLogMiddleware
 
 
 @asynccontextmanager
@@ -52,6 +54,11 @@ def create_app() -> FastAPI:
     ):
         return authorization_error_response(exc.error)
 
+    # The last one added runs first: CORS must wrap the other two, or a browser
+    # sees their 429 and 500 answers as a network failure.
+    if settings.environment != "development":
+        application.add_middleware(RateLimitMiddleware, settings=settings)
+    application.add_middleware(RequestLogMiddleware, slow_ms=settings.slow_request_ms)
     if settings.cors_origins or settings.cors_allowed_origin_regex:
         # Bearer-token auth only: no cookies, so credentials stay disabled.
         application.add_middleware(
@@ -66,6 +73,7 @@ def create_app() -> FastAPI:
                 "Idempotency-Key",
                 "X-Correlation-ID",
             ],
+            expose_headers=["Retry-After", "X-Request-ID"],
             max_age=600,
         )
 

@@ -1,0 +1,33 @@
+name: Uptime
+
+# GitHub e-mails the repository owner when a scheduled run fails.
+# Schedules can start late, so this finds an outage in minutes, not seconds.
+on:
+  schedule:
+    - cron: "4,14,24,34,44,54 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: uptime
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Site, API and database
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      # The free API instance can need a minute to wake up, hence the retries.
+      - name: API and database answer
+        run: >-
+          curl --fail --silent --show-error --max-time 60
+          --retry 3 --retry-delay 20 --retry-all-errors
+          https://qoshni-backend.onrender.com/api/v1/health/ready
+      - name: Site answers
+        if: always()
+        run: >-
+          curl --fail --silent --show-error --max-time 60 --output /dev/null
+          --retry 3 --retry-delay 20 --retry-all-errors
+          https://qoshni-sigma.vercel.app/main.dart.js

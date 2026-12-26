@@ -559,12 +559,13 @@ def test_failed_transition_rolls_back_status(review_client, monkeypatch: pytest.
         "app.services.business_onboarding.review_service._record_audit",
         _fail_audit,
     )
-    with pytest.raises(RuntimeError):
-        client.post(
-            f"{_REVIEW_PREFIX}/{application_id}/begin-review",
-            json={},
-            headers=_auth(reviewer_token),
-        )
+    response = client.post(
+        f"{_REVIEW_PREFIX}/{application_id}/begin-review",
+        json={},
+        headers=_auth(reviewer_token),
+    )
+    assert response.status_code == 500
+    assert "audit write failed" not in response.text
     with factory() as session:
         row = session.get(BusinessOnboardingApplication, application_id)
         assert row is not None
