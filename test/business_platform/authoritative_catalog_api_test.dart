@@ -19,8 +19,6 @@ const _configured = AppConfig(
   appName: 'test',
   apiBaseUrl: 'https://api.example.test',
   enableLogging: false,
-  enableBusinessProfileSamples: true,
-  enableBusinessOfferingSamples: true,
 );
 
 const _unconfigured = AppConfig(
@@ -28,8 +26,6 @@ const _unconfigured = AppConfig(
   appName: 'test',
   apiBaseUrl: '',
   enableLogging: false,
-  enableBusinessProfileSamples: true,
-  enableBusinessOfferingSamples: true,
 );
 
 Map<String, dynamic> _item({int price = 8000, int revision = 1}) {

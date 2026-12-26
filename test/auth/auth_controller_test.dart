@@ -106,8 +106,6 @@ void main() {
         appName: 'test',
         apiBaseUrl: 'https://api.example.test',
         enableLogging: false,
-        enableBusinessProfileSamples: false,
-        enableBusinessOfferingSamples: false,
       ),
     );
 
@@ -126,8 +124,6 @@ void main() {
         appName: 'test',
         apiBaseUrl: 'https://api.example.test',
         enableLogging: false,
-        enableBusinessProfileSamples: false,
-        enableBusinessOfferingSamples: false,
       ),
     );
 
@@ -153,8 +149,6 @@ void main() {
         appName: 'test',
         apiBaseUrl: 'https://api.example.test',
         enableLogging: false,
-        enableBusinessProfileSamples: false,
-        enableBusinessOfferingSamples: false,
       ),
     );
 
@@ -174,8 +168,6 @@ void main() {
         appName: 'test',
         apiBaseUrl: 'https://api.example.test',
         enableLogging: false,
-        enableBusinessProfileSamples: false,
-        enableBusinessOfferingSamples: false,
       ),
     );
 
@@ -209,8 +201,6 @@ void main() {
         appName: 'test',
         apiBaseUrl: 'https://api.example.test',
         enableLogging: false,
-        enableBusinessProfileSamples: false,
-        enableBusinessOfferingSamples: false,
       ),
     );
 
@@ -230,8 +220,6 @@ void main() {
         appName: 'test',
         apiBaseUrl: 'https://api.example.test',
         enableLogging: false,
-        enableBusinessProfileSamples: false,
-        enableBusinessOfferingSamples: false,
       ),
     );
 

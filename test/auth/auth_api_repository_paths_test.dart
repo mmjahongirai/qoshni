@@ -38,8 +38,6 @@ void main() {
       appName: 'test',
       apiBaseUrl: 'https://api.example.test',
       enableLogging: false,
-      enableBusinessProfileSamples: false,
-      enableBusinessOfferingSamples: false,
     );
 
     final repository = AuthApiRepository(

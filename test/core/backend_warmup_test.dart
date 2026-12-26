@@ -14,8 +14,6 @@ AppConfig _config({String apiBaseUrl = 'https://api.example.test'}) => AppConfig
       appName: 'test',
       apiBaseUrl: apiBaseUrl,
       enableLogging: false,
-      enableBusinessProfileSamples: false,
-      enableBusinessOfferingSamples: false,
     );
 
 void main() {

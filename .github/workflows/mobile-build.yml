@@ -26,8 +26,6 @@ env:
   BUILD_ARGS: >-
     --release -t lib/main_production.dart
     --dart-define=QOSHNI_API_BASE_URL=https://qoshni-backend.onrender.com
-    --dart-define=ENABLE_BUSINESS_PROFILE_SAMPLES=false
-    --dart-define=ENABLE_BUSINESS_OFFERING_SAMPLES=false
 
 jobs:
   test:

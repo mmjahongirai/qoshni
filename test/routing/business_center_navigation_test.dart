@@ -7,6 +7,8 @@ import 'package:qoshni/core/localization/locale_controller.dart';
 import 'package:qoshni/core/theme/app_theme.dart';
 import 'package:qoshni/core/theme/theme_controller.dart';
 import 'package:qoshni/di/injection.dart';
+import 'package:qoshni/features/business_onboarding/presentation/pages/onboarding_hub_page.dart';
+import 'package:qoshni/features/business_platform/presentation/pages/business_center_page.dart';
 import 'package:qoshni/routing/route_paths.dart';
 
 void main() {
@@ -48,8 +50,9 @@ void main() {
     await tester.tap(find.text('Business Center'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Manage your business (preview)'), findsOneWidget);
+    expect(find.byType(BusinessCenterPage), findsOneWidget);
     expect(find.text('Business registration'), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsNothing);
   });
 
   testWidgets('business registration card opens onboarding hub', (tester) async {
@@ -70,8 +73,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Business registration'), findsWidgets);
-    expect(find.text('Manage your business (preview)'), findsNothing);
-    expect(find.text('New business profile'), findsNothing);
+    expect(find.byType(OnboardingHubPage), findsOneWidget);
     expect(
       find.text(
         'Registration server is not configured for this build. '
@@ -104,17 +106,9 @@ void main() {
 
     final scheme = AppTheme.dark().colorScheme;
 
-    final previewTitle = tester.widget<Text>(
-      find.text('Manage your business (preview)'),
-    );
-    expect(previewTitle.style?.color, scheme.onSurface);
-
     final registrationTitle = tester.widget<Text>(
       find.text('Business registration'),
     );
     expect(registrationTitle.style?.color, scheme.onSurface);
-
-    final emptyDraftsTitle = tester.widget<Text>(find.text('No drafts yet'));
-    expect(emptyDraftsTitle.style?.color, scheme.onSurface);
   });
 }

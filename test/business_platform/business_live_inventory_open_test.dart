@@ -21,8 +21,6 @@ const _configured = AppConfig(
   appName: 'test',
   apiBaseUrl: 'https://api.example.test',
   enableLogging: false,
-  enableBusinessProfileSamples: true,
-  enableBusinessOfferingSamples: true,
 );
 
 class _Token implements AccessTokenReader {

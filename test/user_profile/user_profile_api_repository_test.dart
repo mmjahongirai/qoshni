@@ -13,8 +13,6 @@ const _config = AppConfig(
   appName: 'test',
   apiBaseUrl: 'https://api.example.test',
   enableLogging: false,
-  enableBusinessProfileSamples: false,
-  enableBusinessOfferingSamples: false,
 );
 
 const _profileJson = {
@@ -264,8 +262,6 @@ void main() {
       appName: 'test',
       apiBaseUrl: '',
       enableLogging: false,
-      enableBusinessProfileSamples: false,
-      enableBusinessOfferingSamples: false,
     );
     final repo = UserProfileApiRepository(
       apiClient: ApiClient(

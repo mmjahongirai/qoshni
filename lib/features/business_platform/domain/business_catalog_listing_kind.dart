@@ -1,4 +1,0 @@
-enum BusinessCatalogListingKind {
-  product,
-  service,
-}

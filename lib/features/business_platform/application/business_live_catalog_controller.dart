@@ -14,7 +14,7 @@ const int liveCatalogMaxImages = 5;
 const int liveCatalogMaxImageBytes = 10 * 1024 * 1024;
 
 /// Live catalog list and edits. Values shown after a write come from the
-/// server response. Sample offerings are never inserted here.
+/// server response.
 class BusinessLiveCatalogController extends ChangeNotifier {
   BusinessLiveCatalogController(this.integration);
 
