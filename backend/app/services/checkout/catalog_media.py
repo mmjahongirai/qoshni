@@ -8,6 +8,7 @@ import uuid
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.error_reports import report_crash
 from app.db.models.consumer_catalog import CatalogItemMedia, ConsumerCatalogItem
 from app.domain.consumer_catalog import PRODUCT_IMAGE_SIZES, PRODUCT_IMAGES_PER_ITEM
 from app.services.checkout.consumer_catalog_service import (
@@ -94,8 +95,9 @@ def add_catalog_image(
         session.commit()
         saved = True
         return item
-    except StorageError:
+    except StorageError as error:
         logger.exception("Storing a product photo failed")
+        report_crash(error)
         return ConsumerCatalogWriteError(
             code=ConsumerCatalogWriteErrorCode.IMAGE_STORAGE_UNAVAILABLE,
             message="The photo could not be stored.",

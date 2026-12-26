@@ -48,6 +48,19 @@ deploy went live. `.github/workflows/uptime.yml` calls it, and the site, every
 10 minutes; GitHub e-mails the repository owner when a run fails. GitHub turns
 scheduled workflows off in a public repository after 60 days without activity.
 
+## Crash reports
+
+`QOSHNI_SENTRY_DSN` holds the address of a Sentry project; without it nothing is
+sent. Set the server's in Render and the app's in Vercel (Production), each with its
+own Sentry project. The app's address is compiled into the site, so it needs a new
+build and is not a secret.
+
+Reports hold the error type, the place in the code, the release and, from the server,
+the route template and `request_id`. They leave out requests, variables and users.
+Server error texts stay in the server log: search it for the `request_id`. App error
+texts lose their digits and quoted parts. A process sends at most 30 reports an hour,
+an app run at most 10. In Sentry also turn on **Prevent Storing of IP Addresses**.
+
 ## Request limits
 
 Active whenever `QOSHNI_ENVIRONMENT` is not `development`. A refused request

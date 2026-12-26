@@ -38,6 +38,9 @@ services:
       # Render sits behind Cloudflare, which overwrites this header itself.
       - key: QOSHNI_CLIENT_IP_HEADER
         value: cf-connecting-ip
+      # Entered in the dashboard. Without it no crash reports are sent.
+      - key: QOSHNI_SENTRY_DSN
+        sync: false
       # Secret: entered in the dashboard, never stored here.
       - key: QOSHNI_DATABASE_URL
         sync: false

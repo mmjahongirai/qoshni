@@ -91,6 +91,9 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("QOSHNI_RELEASE", "RENDER_GIT_COMMIT"),
         description="Commit this process runs; Render sets it.",
     )
+    sentry_dsn: SecretStr | None = Field(
+        default=None, description="Sentry project address for crash reports. Empty sends none."
+    )
     auth_secret_digest_key: SecretStr | None = Field(
         default=None,
         description=(
