@@ -94,7 +94,14 @@ the file's `manifest.json`, set `QOSHNI_RESTORE_DATABASE_URL` and run:
 It refuses the live database and any database that already has accounts, and
 keeps nothing unless every row count matches. CI saves and restores a small
 database on every backend change. Photos and documents live in object storage
-and are not in the file. Nothing runs this on a schedule yet.
+and are not in the file.
+
+`save <folder> --keep 30` also deletes all but the 30 newest files.
+`scripts/daily_backup.ps1` does this for Windows Task Scheduler. It runs from a private
+folder outside the repository, beside a copy of `app/jobs/database_backup.py`, so a
+change of branch cannot stop it. It tries three times, writes `log.txt` and shows a
+message on the screen when no backup could be saved. One computer holds these files:
+its disk is a single point of failure.
 
 ## Environment variables
 
