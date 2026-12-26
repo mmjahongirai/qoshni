@@ -212,6 +212,11 @@ class Settings(BaseSettings):
         hide_input_in_errors=True,
     )
 
+    @property
+    def staff_second_factor_required(self) -> bool:
+        """Staff screens need a code from an authenticator app, except in local work."""
+        return self.environment != "development"
+
     @field_validator("database_url", mode="before")
     @classmethod
     def validate_database_url(cls, value: object) -> SecretStr | None:

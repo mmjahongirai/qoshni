@@ -37,6 +37,7 @@ from app.db.models.notifications import UserNotification
 from app.db.models.profile import UserPreferences, UserProfile
 from app.db.models.push_devices import PushDeviceToken
 from app.db.models.saved_places import UserSavedPlace
+from app.db.models.staff_second_factor import StaffSecondFactor
 from app.db.models.support import SupportTicket
 from app.db.models.trust import Report, Review
 from app.db.models.wallet import Wallet
@@ -137,6 +138,7 @@ def delete_account(
     session.execute(delete(OtpChallenge).where(OtpChallenge.phone_e164 == phone))
     session.execute(delete(UserProfile).where(UserProfile.user_id == user_id))
     session.execute(delete(UserPreferences).where(UserPreferences.user_id == user_id))
+    session.execute(delete(StaffSecondFactor).where(StaffSecondFactor.user_id == user_id))
     session.execute(delete(SupportTicket).where(SupportTicket.user_id == user_id))
     session.execute(update(Review).where(Review.author_user_id == user_id).values(text=None))
     session.execute(update(Report).where(Report.reporter_user_id == user_id).values(text=None))

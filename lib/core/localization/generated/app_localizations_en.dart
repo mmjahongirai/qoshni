@@ -2446,6 +2446,41 @@ class AppLocalizationsEn extends AppLocalizations {
       'Preview team members, roles, and branch access for this session only.';
 
   @override
+  String get staffCodeTitle => 'Confirm your sign-in';
+
+  @override
+  String get staffCodeHint =>
+      'Enter the 6-digit code from your authenticator app.';
+
+  @override
+  String get staffCodeConnectHint =>
+      'The staff page needs Google Authenticator or a similar app on your phone. Install it, then connect it.';
+
+  @override
+  String get staffCodeKeyHint =>
+      'Type this key into the app and show it to nobody. It is visible only now. Then enter the code the app shows.';
+
+  @override
+  String get staffCodeCopyKey => 'Copy the key';
+
+  @override
+  String get staffCodeField => '6-digit code';
+
+  @override
+  String get staffConfirmCode => 'Confirm';
+
+  @override
+  String get staffCodeConnect => 'Connect the app';
+
+  @override
+  String get staffCodeWrong =>
+      'The code is wrong or out of date. Enter the new code from the app.';
+
+  @override
+  String get staffCodeLocked =>
+      'Too many wrong codes. Try again in 15 minutes.';
+
+  @override
   String get staffListTitle => 'Staff & roles';
 
   @override

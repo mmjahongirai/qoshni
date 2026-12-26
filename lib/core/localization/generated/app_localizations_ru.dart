@@ -2440,6 +2440,41 @@ class AppLocalizationsRu extends AppLocalizations {
       'Предпросмотр команды, ролей и доступа к филиалам только в этой сессии.';
 
   @override
+  String get staffCodeTitle => 'Подтвердите вход';
+
+  @override
+  String get staffCodeHint =>
+      'Введите 6-значный код из приложения-аутентификатора.';
+
+  @override
+  String get staffCodeConnectHint =>
+      'Для страницы сотрудников установите на телефон Google Authenticator или похожее приложение, затем подключите его.';
+
+  @override
+  String get staffCodeKeyHint =>
+      'Введите этот ключ в приложение и никому его не показывайте. Он виден только сейчас. Затем введите код из приложения.';
+
+  @override
+  String get staffCodeCopyKey => 'Скопировать ключ';
+
+  @override
+  String get staffCodeField => '6-значный код';
+
+  @override
+  String get staffConfirmCode => 'Подтвердить';
+
+  @override
+  String get staffCodeConnect => 'Подключить приложение';
+
+  @override
+  String get staffCodeWrong =>
+      'Код неверный или устарел. Введите новый код из приложения.';
+
+  @override
+  String get staffCodeLocked =>
+      'Слишком много неверных кодов. Попробуйте через 15 минут.';
+
+  @override
   String get staffListTitle => 'Сотрудники и роли';
 
   @override

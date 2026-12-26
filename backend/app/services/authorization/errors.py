@@ -8,6 +8,7 @@ from enum import StrEnum
 
 class AuthorizationErrorCode(StrEnum):
     AUTHORIZATION_DENIED = "authorization_denied"
+    SECOND_FACTOR_REQUIRED = "second_factor_required"
 
 
 @dataclass(frozen=True, slots=True)
@@ -25,3 +26,9 @@ class AuthorizationDenied(Exception):
             message="You do not have permission to perform this action.",
         )
         super().__init__(self.error.message)
+
+
+SECOND_FACTOR_REQUIRED = AuthorizationError(
+    code=AuthorizationErrorCode.SECOND_FACTOR_REQUIRED,
+    message="Confirm your sign-in with a code from your authenticator app.",
+)

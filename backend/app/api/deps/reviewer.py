@@ -6,6 +6,8 @@ from fastapi import Depends
 from sqlalchemy.orm import Session
 
 from app.api.deps.access import get_current_principal
+from app.api.deps.platform_role import check_second_factor
+from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.db.models.identity import User
 from app.domain.identity import AccountStatus
@@ -28,6 +30,7 @@ _ALLOWED_ACCOUNT_STATUSES = frozenset({AccountStatus.ACTIVE.value})
 def require_business_onboarding_reviewer(
     db: Session = Depends(get_db),
     principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    settings: Settings = Depends(get_settings),
 ) -> BusinessOnboardingReviewerPrincipal:
     """Require a valid session and an active database role assignment."""
 
@@ -49,6 +52,7 @@ def require_business_onboarding_reviewer(
                 message="You do not have permission to perform this action.",
             ),
         )
+    check_second_factor(db, settings, principal)
 
     return BusinessOnboardingReviewerPrincipal(
         user_id=principal.user_id,
