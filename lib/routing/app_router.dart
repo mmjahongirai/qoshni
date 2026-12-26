@@ -36,7 +36,6 @@ import 'package:qoshni/features/business_onboarding/presentation/pages/onboardin
 import 'package:qoshni/features/business_onboarding/presentation/pages/onboarding_hub_page.dart';
 import 'package:qoshni/features/business_platform/presentation/pages/business_owner_profile_editor_page.dart';
 import 'package:qoshni/features/business_platform/presentation/pages/business_owner_profile_overview_page.dart';
-import 'package:qoshni/features/business_platform/presentation/pages/business_branch_permissions_page.dart';
 import 'package:qoshni/features/business_platform/presentation/pages/business_catalog_home_page.dart';
 import 'package:qoshni/features/business_platform/presentation/pages/business_catalog_category_list_page.dart';
 import 'package:qoshni/features/business_platform/presentation/pages/business_catalog_category_detail_page.dart';
@@ -55,8 +54,6 @@ import 'package:qoshni/features/business_platform/presentation/pages/business_ca
 import 'package:qoshni/features/business_platform/presentation/pages/business_catalog_promo_code_page.dart';
 import 'package:qoshni/features/business_platform/presentation/pages/business_catalog_commercial_fee_page.dart';
 import 'package:qoshni/features/business_platform/presentation/pages/business_reviews_page.dart';
-import 'package:qoshni/features/business_platform/presentation/pages/business_complaints_disputes_page.dart';
-import 'package:qoshni/features/business_platform/presentation/pages/business_reputation_events_page.dart';
 import 'package:qoshni/features/business_platform/presentation/pages/business_delivery_task_page.dart';
 import 'package:qoshni/features/business_platform/presentation/pages/business_fulfillment_page.dart';
 import 'package:qoshni/features/business_platform/presentation/pages/business_catalog_service_detail_page.dart';
@@ -285,16 +282,6 @@ class AppRouter {
             redirect: (context, state) => RoutePaths.businessCenter,
           ),
           GoRoute(
-            path: 'branch-permissions',
-            name: RouteNames.businessBranchPermissions,
-            builder: (context, state) {
-              return BusinessBranchPermissionsPage(
-                initialStaffId: state.uri.queryParameters['staffId'],
-                initialBranchId: state.uri.queryParameters['branchId'],
-              );
-            },
-          ),
-          GoRoute(
             path: 'catalog',
             name: RouteNames.businessCatalog,
             builder: (context, state) => const BusinessCatalogHomePage(),
@@ -502,17 +489,6 @@ class AppRouter {
             path: 'reviews',
             name: RouteNames.businessReviews,
             builder: (context, state) => const BusinessReviewsPage(),
-          ),
-          GoRoute(
-            path: 'complaints-disputes',
-            name: RouteNames.businessComplaintsDisputes,
-            builder: (context, state) =>
-                const BusinessComplaintsDisputesPage(),
-          ),
-          GoRoute(
-            path: 'reputation-events',
-            name: RouteNames.businessReputationEvents,
-            builder: (context, state) => const BusinessReputationEventsPage(),
           ),
           GoRoute(
             path: 'staff',

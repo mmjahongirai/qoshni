@@ -21,7 +21,6 @@ import 'package:qoshni/features/auth/presentation/auth_controller.dart';
 import 'package:qoshni/features/business_platform/data/in_memory_business_inventory_repository.dart';
 import 'package:qoshni/features/business_platform/data/in_memory_business_offering_repository.dart';
 import 'package:qoshni/features/business_platform/data/in_memory_business_branch_repository.dart';
-import 'package:qoshni/features/business_platform/data/in_memory_business_branch_permission_repository.dart';
 import 'package:qoshni/features/business_platform/data/in_memory_business_catalog_category_repository.dart';
 import 'package:qoshni/features/business_platform/data/in_memory_business_catalog_demo_item_repository.dart';
 import 'package:qoshni/features/business_platform/data/in_memory_business_catalog_product_repository.dart';
@@ -39,11 +38,6 @@ import 'package:qoshni/features/business_platform/data/in_memory_business_catalo
 import 'package:qoshni/features/business_platform/data/in_memory_business_catalog_commercial_fee_repository.dart';
 import 'package:qoshni/features/business_platform/data/in_memory_business_delivery_exception_repository.dart';
 import 'package:qoshni/features/business_platform/data/in_memory_business_delivery_proof_repository.dart';
-import 'package:qoshni/features/business_platform/data/in_memory_business_review_repository.dart';
-import 'package:qoshni/features/business_platform/data/in_memory_business_complaint_repository.dart';
-import 'package:qoshni/features/business_platform/data/in_memory_business_dispute_repository.dart';
-import 'package:qoshni/features/business_platform/data/in_memory_business_reputation_event_repository.dart';
-import 'package:qoshni/features/business_platform/data/in_memory_demo_review_transaction_eligibility_provider.dart';
 import 'package:qoshni/features/business_platform/data/in_memory_business_delivery_task_repository.dart';
 import 'package:qoshni/features/business_platform/data/in_memory_business_fulfillment_repository.dart';
 import 'package:qoshni/features/business_platform/data/in_memory_business_staff_repository.dart';
@@ -52,7 +46,6 @@ import 'package:qoshni/features/business_platform/data/in_memory_business_profil
 import 'package:qoshni/features/business_platform/domain/repositories/business_inventory_repository.dart';
 import 'package:qoshni/features/business_platform/domain/repositories/business_offering_repository.dart';
 import 'package:qoshni/features/business_platform/domain/repositories/business_branch_repository.dart';
-import 'package:qoshni/features/business_platform/domain/repositories/business_branch_permission_repository.dart';
 import 'package:qoshni/features/business_platform/domain/repositories/business_catalog_category_repository.dart';
 import 'package:qoshni/features/business_platform/domain/repositories/business_catalog_demo_item_repository.dart';
 import 'package:qoshni/features/business_platform/domain/repositories/business_catalog_product_repository.dart';
@@ -70,11 +63,6 @@ import 'package:qoshni/features/business_platform/domain/repositories/business_c
 import 'package:qoshni/features/business_platform/domain/repositories/business_catalog_commercial_fee_repository.dart';
 import 'package:qoshni/features/business_platform/domain/repositories/business_delivery_exception_repository.dart';
 import 'package:qoshni/features/business_platform/domain/repositories/business_delivery_proof_repository.dart';
-import 'package:qoshni/features/business_platform/domain/repositories/business_review_repository.dart';
-import 'package:qoshni/features/business_platform/domain/repositories/business_complaint_repository.dart';
-import 'package:qoshni/features/business_platform/domain/repositories/business_dispute_repository.dart';
-import 'package:qoshni/features/business_platform/domain/repositories/business_reputation_event_repository.dart';
-import 'package:qoshni/features/business_platform/domain/review_transaction_eligibility_provider.dart';
 import 'package:qoshni/features/business_platform/domain/repositories/business_delivery_task_repository.dart';
 import 'package:qoshni/features/business_platform/domain/repositories/business_fulfillment_repository.dart';
 import 'package:qoshni/features/business_platform/domain/repositories/business_staff_repository.dart';
@@ -107,7 +95,6 @@ import 'package:qoshni/features/business_platform/domain/authoritative_catalog/a
 import 'package:qoshni/features/business_onboarding/domain/onboarding_repository.dart';
 import 'package:qoshni/features/business_onboarding/presentation/onboarding_controller.dart';
 import 'package:qoshni/features/business_platform/presentation/business_branch_controller.dart';
-import 'package:qoshni/features/business_platform/presentation/business_branch_permission_controller.dart';
 import 'package:qoshni/features/business_platform/presentation/business_catalog_controller.dart';
 import 'package:qoshni/features/business_platform/presentation/business_catalog_category_controller.dart';
 import 'package:qoshni/features/business_platform/presentation/business_catalog_product_controller.dart';
@@ -125,10 +112,6 @@ import 'package:qoshni/features/business_platform/presentation/business_catalog_
 import 'package:qoshni/features/business_platform/presentation/business_catalog_commercial_fee_controller.dart';
 import 'package:qoshni/features/business_platform/presentation/business_delivery_exception_controller.dart';
 import 'package:qoshni/features/business_platform/presentation/business_delivery_proof_controller.dart';
-import 'package:qoshni/features/business_platform/presentation/business_complaint_controller.dart';
-import 'package:qoshni/features/business_platform/presentation/business_dispute_controller.dart';
-import 'package:qoshni/features/business_platform/presentation/business_reputation_event_controller.dart';
-import 'package:qoshni/features/business_platform/presentation/business_reputation_signal_collector.dart';
 import 'package:qoshni/features/business_platform/presentation/business_delivery_task_controller.dart';
 import 'package:qoshni/features/business_platform/presentation/business_fulfillment_controller.dart';
 import 'package:qoshni/features/business_platform/presentation/business_staff_controller.dart';
@@ -440,17 +423,6 @@ Future<void> configureDependencies(AppConfig config) async {
     ..registerLazySingleton<BusinessStaffController>(
       () => BusinessStaffController(getIt<BusinessStaffRepository>()),
     )
-    ..registerLazySingleton<BusinessBranchPermissionRepository>(
-      () => InMemoryBusinessBranchPermissionRepository(
-        getIt<BusinessStaffRepository>(),
-        getIt<BusinessBranchRepository>(),
-      ),
-    )
-    ..registerLazySingleton<BusinessBranchPermissionController>(
-      () => BusinessBranchPermissionController(
-        getIt<BusinessBranchPermissionRepository>(),
-      ),
-    )
     ..registerLazySingleton<BusinessCatalogCategoryRepository>(
       () => InMemoryBusinessCatalogCategoryRepository(
         getIt<BusinessOwnerProfileRepository>(),
@@ -572,42 +544,6 @@ Future<void> configureDependencies(AppConfig config) async {
         getIt<BusinessDeliveryTaskRepository>(),
       ),
     )
-    ..registerLazySingleton<ReviewTransactionEligibilityProvider>(
-      () => InMemoryDemoReviewTransactionEligibilityProvider(
-        getIt<BusinessOwnerProfileRepository>(),
-      ),
-    )
-    ..registerLazySingleton<BusinessReputationEventRepository>(
-      () => InMemoryBusinessReputationEventRepository(
-        getIt<BusinessOwnerProfileRepository>(),
-      ),
-    )
-    ..registerLazySingleton<BusinessReputationSignalCollector>(
-      () => BusinessReputationSignalCollector(
-        getIt<BusinessReputationEventRepository>(),
-      ),
-    )
-    ..registerLazySingleton<BusinessReviewRepository>(
-      () => InMemoryBusinessReviewRepository(
-        getIt<BusinessOwnerProfileRepository>(),
-        getIt<ReviewTransactionEligibilityProvider>(),
-        signalCollector: getIt<BusinessReputationSignalCollector>(),
-      ),
-    )
-    ..registerLazySingleton<BusinessComplaintRepository>(
-      () => InMemoryBusinessComplaintRepository(
-        getIt<BusinessOwnerProfileRepository>(),
-        getIt<BusinessReviewRepository>(),
-        signalCollector: getIt<BusinessReputationSignalCollector>(),
-      ),
-    )
-    ..registerLazySingleton<BusinessDisputeRepository>(
-      () => InMemoryBusinessDisputeRepository(
-        getIt<BusinessOwnerProfileRepository>(),
-        getIt<BusinessComplaintRepository>(),
-        signalCollector: getIt<BusinessReputationSignalCollector>(),
-      ),
-    )
     ..registerLazySingleton<BusinessCatalogDemoItemRepository>(
       () => InMemoryBusinessCatalogOverviewRepository(
         getIt<BusinessCatalogProductRepository>(),
@@ -703,21 +639,6 @@ Future<void> configureDependencies(AppConfig config) async {
     ..registerLazySingleton<BusinessDeliveryProofController>(
       () => BusinessDeliveryProofController(
         getIt<BusinessDeliveryProofRepository>(),
-      ),
-    )
-    ..registerLazySingleton<BusinessComplaintController>(
-      () => BusinessComplaintController(
-        getIt<BusinessComplaintRepository>(),
-      ),
-    )
-    ..registerLazySingleton<BusinessDisputeController>(
-      () => BusinessDisputeController(
-        getIt<BusinessDisputeRepository>(),
-      ),
-    )
-    ..registerLazySingleton<BusinessReputationEventController>(
-      () => BusinessReputationEventController(
-        getIt<BusinessReputationEventRepository>(),
       ),
     )
     ..registerLazySingleton<BusinessCatalogController>(
