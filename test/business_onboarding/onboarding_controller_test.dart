@@ -1,6 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qoshni/core/config/app_config.dart';
 import 'package:qoshni/core/config/app_environment.dart';
+import 'package:qoshni/di/injection.dart';
 import 'package:qoshni/features/auth/data/auth_credential_store.dart';
 import 'package:qoshni/features/auth/data/auth_dtos.dart';
 import 'package:qoshni/features/auth/domain/auth_failure.dart';
@@ -10,6 +12,9 @@ import 'package:qoshni/features/business_onboarding/data/onboarding_dtos.dart';
 import 'package:qoshni/features/business_onboarding/domain/onboarding_failure.dart';
 import 'package:qoshni/features/business_onboarding/domain/onboarding_repository.dart';
 import 'package:qoshni/features/business_onboarding/presentation/onboarding_controller.dart';
+import 'package:qoshni/features/business_onboarding/presentation/tabs/onboarding_form_tab.dart';
+
+import '../support/fake_json_api.dart';
 
 const _configured = AppConfig(
   environment: AppEnvironment.development,
@@ -239,6 +244,37 @@ Future<AuthController> _signedInAuth() async {
 }
 
 void main() {
+  testWidgets('the application links to the terms for shops', (tester) async {
+    getIt.registerSingleton(
+      OnboardingController(
+        repository: _MockOnboardingRepository(),
+        authController: AuthController(
+          repository: _SigningAuthRepository(),
+          credentialStore: InMemoryAuthCredentialStore(),
+          config: _configured,
+        ),
+        config: _configured,
+      ),
+    );
+    addTearDown(getIt.reset);
+    await pumpPage(
+      tester,
+      Material(
+        child: OnboardingFormTab(
+          applicationId: 'app-1',
+          application: OwnerApplicationViewDto(
+            applicationId: 'app-1',
+            registrationJurisdiction: 'UZ',
+            verificationStatus: 'draft',
+            createdAt: DateTime.utc(2026, 12),
+            updatedAt: DateTime.utc(2026, 12),
+          ),
+        ),
+      ),
+    );
+    expect(find.widgetWithText(TextButton, 'Terms for shops'), findsOneWidget);
+  });
+
   test('guest refresh sets authenticationRequired', () async {
     final repo = _MockOnboardingRepository();
     final controller = OnboardingController(

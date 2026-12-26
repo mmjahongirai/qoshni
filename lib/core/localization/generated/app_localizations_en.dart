@@ -55,11 +55,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapPlaceholderTitle => 'Map';
 
   @override
-  String get mapboxConfigRequiredTitle => 'Mapbox access token required';
+  String get mapboxConfigRequiredTitle => 'Map unavailable';
 
   @override
   String get mapboxConfigRequiredBody =>
-      'Pass a public pk token at build or run time using --dart-define=MAPBOX_ACCESS_TOKEN=…. Nearby markers and GPS are not part of this preview.';
+      'The map is not turned on in this version yet. Use search to find shops.';
 
   @override
   String get mapboxDefaultViewNotYourLocation =>
@@ -161,7 +161,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapboxLoadErrorBody =>
-      'The map could not load. Check your Mapbox token and network, then try again.';
+      'The map could not load. Check your internet connection and try again.';
 
   @override
   String get categoryGroceries => 'Groceries';
@@ -2722,6 +2722,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacy => 'Privacy policy';
+
+  @override
+  String get legalBusiness => 'Terms for shops';
 
   @override
   String get shopsTitle => 'All shops';

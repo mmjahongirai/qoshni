@@ -94,6 +94,6 @@ void main() {
 
     expect(find.text('Map'), findsOneWidget);
     expect(find.byType(BackButton), findsOneWidget);
-    expect(find.text('Mapbox access token required'), findsWidgets);
+    expect(find.text('Map unavailable'), findsWidgets);
   });
 }

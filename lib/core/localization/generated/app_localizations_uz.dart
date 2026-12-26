@@ -56,11 +56,11 @@ class AppLocalizationsUz extends AppLocalizations {
   String get mapPlaceholderTitle => 'Xarita';
 
   @override
-  String get mapboxConfigRequiredTitle => 'Mapbox token kerak';
+  String get mapboxConfigRequiredTitle => 'Xarita ochilmadi';
 
   @override
   String get mapboxConfigRequiredBody =>
-      '--dart-define=MAPBOX_ACCESS_TOKEN=… orqali pk token bering.';
+      'Xarita bu versiyada hali yoqilmagan. Do‘konlarni qidiruv orqali toping.';
 
   @override
   String get mapboxDefaultViewNotYourLocation =>
@@ -162,7 +162,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get mapboxLoadErrorBody =>
-      'Xarita yuklanmadi. Token va tarmoqni tekshiring.';
+      'Xarita yuklanmadi. Internetni tekshirib, qayta urinib ko‘ring.';
 
   @override
   String get categoryGroceries => 'Oziq-ovqat';
@@ -2738,6 +2738,9 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get legalPrivacy => 'Maxfiylik siyosati';
+
+  @override
+  String get legalBusiness => 'Do‘konlar uchun shartlar';
 
   @override
   String get shopsTitle => 'Hamma do‘konlar';

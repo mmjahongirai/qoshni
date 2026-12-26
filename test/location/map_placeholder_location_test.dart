@@ -61,7 +61,7 @@ void main() {
     expect(fakeProvider.requestPermissionCalls, 0);
     expect(fakeProvider.getCurrentPositionCalls, 0);
     expect(find.text('Map'), findsOneWidget);
-    expect(find.text('Mapbox access token required'), findsOneWidget);
+    expect(find.text('Map unavailable'), findsOneWidget);
   });
 
   testWidgets('map remains usable when permission denied', (tester) async {
@@ -79,7 +79,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(BackButton), findsOneWidget);
-    expect(find.text('Mapbox access token required'), findsOneWidget);
+    expect(find.text('Map unavailable'), findsOneWidget);
   });
 
   testWidgets('open with intent requests device location once', (tester) async {

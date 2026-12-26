@@ -17,11 +17,17 @@ const String legalTextVersion = '';
 /// `tool/legal_html.dart` makes the public web pages from the same files.
 enum LegalDocument {
   terms,
-  privacy;
+  privacy,
+
+  /// For sellers; shown where they apply to open a shop.
+  business;
+
+  static const forEveryone = [terms, privacy];
 
   String title(AppLocalizations l10n) => switch (this) {
         terms => l10n.legalTerms,
         privacy => l10n.legalPrivacy,
+        business => l10n.legalBusiness,
       };
 
   String asset(String language) => 'assets/legal/${name}_$language.md';
@@ -131,9 +137,15 @@ class _LegalPageState extends State<LegalPage> {
   }
 }
 
-/// Links to every document, for the profile and sign-in pages.
+/// Links to the documents: those for everyone unless [documents] says otherwise.
 class LegalLinks extends StatelessWidget {
-  const LegalLinks({this.onOpen, super.key});
+  const LegalLinks({
+    this.documents = LegalDocument.forEveryone,
+    this.onOpen,
+    super.key,
+  });
+
+  final List<LegalDocument> documents;
 
   /// Opens a document; the router does it when null.
   final ValueChanged<LegalDocument>? onOpen;
@@ -144,7 +156,7 @@ class LegalLinks extends StatelessWidget {
     return Wrap(
       alignment: WrapAlignment.center,
       children: [
-        for (final document in LegalDocument.values)
+        for (final document in documents)
           TextButton(
             onPressed: () => onOpen != null
                 ? onOpen!(document)

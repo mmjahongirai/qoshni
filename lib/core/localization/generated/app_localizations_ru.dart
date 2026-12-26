@@ -55,11 +55,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mapPlaceholderTitle => 'Карта';
 
   @override
-  String get mapboxConfigRequiredTitle => 'Нужен токен Mapbox';
+  String get mapboxConfigRequiredTitle => 'Карта недоступна';
 
   @override
   String get mapboxConfigRequiredBody =>
-      'Передайте pk-токен через --dart-define=MAPBOX_ACCESS_TOKEN=…';
+      'В этой версии карта ещё не включена. Найдите магазин через поиск.';
 
   @override
   String get mapboxDefaultViewNotYourLocation =>
@@ -163,7 +163,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mapboxLoadErrorBody =>
-      'Карта не загрузилась. Проверьте токен и сеть.';
+      'Карта не загрузилась. Проверьте интернет и попробуйте ещё раз.';
 
   @override
   String get categoryGroceries => 'Продукты';
@@ -2717,6 +2717,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get legalPrivacy => 'Политика конфиденциальности';
+
+  @override
+  String get legalBusiness => 'Условия для магазинов';
 
   @override
   String get shopsTitle => 'Все магазины';
